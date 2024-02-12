@@ -1,4 +1,5 @@
 import './App.css';
+import NewUser from './components/NewUser';
 
 function App() {
   return (
@@ -6,6 +7,7 @@ function App() {
       <h1 className="text-3xl font-bold underline">
         Hello world!
       </h1>
+      <NewUser />
     </div>
   );
 }

@@ -9,3 +9,66 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
+model User2 {
+  id               Int               @id @default(autoincrement())
+  firstName        String
+  lastName         String
+  email            String
+  password         String
+}
+
+model User {
+  id               Int               @id @default(autoincrement())
+  firstName        String
+  lastName         String
+  email            String            @unique
+  password         String
+  phone            BigInt
+  address          String
+  postalCode       Int
+  dateOfBirth      DateTime
+  creationDate     DateTime          @default(now())
+  profilePicture   String
+  lenderListings   LenderListing[]
+  borrowerListings BorrowerListing[]
+}
+
+model LenderListing {
+  id           Int           @id @default(autoincrement())
+  itemName     String
+  description  String
+  condition    String
+  category     Category[]
+  pricePerDay  Int
+  status       ListingStatus @default(AVAILABLE)
+  creationDate DateTime      @default(now())
+  lender       User          @relation(fields: [lenderId], references: [id])
+  lenderId     Int
+}
+
+model BorrowerListing {
+  id           Int           @id @default(autoincrement())
+  itemName     String
+  description  String
+  condition    String
+  category     Category[]
+  pricePerDay  Int
+  status       ListingStatus @default(STILL_LOOKING)
+  creationDate DateTime      @default(now())
+  lender       User          @relation(fields: [lenderId], references: [id])
+  lenderId     Int
+}
+
+model Category {
+  id               Int               @id @default(autoincrement())
+  name             String
+  lenderListings   LenderListing[]
+  borrowerListings BorrowerListing[]
+}
+
+enum ListingStatus {
+  AVAILABLE
+  STILL_LOOKING
+  ON_LOAN
+}
