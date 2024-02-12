@@ -1,4 +1,5 @@
-# BorrowBuddies
+# BorrowBuddies 
+<img width="100%" alt="Logo (2)" src="https://github.com/yash-bhojwani/BorrowBuddies/assets/124962784/523f9d61-d1bf-4234-8457-98814e2ace19">
 
 ## Table of Contents
 - [Team](#team)
@@ -33,12 +34,83 @@ BorrowBuddies addresses these issues by enabling community members to lend and b
 - A rating and review mechanism to ensure transparent and fair transactions.
 
 ## Features
-- **User Authentication:** Secure sign-up and login functionality.
-- **Interactive Map:** Visualize the location of available items.
-- **Advanced Search:** Filter items by category, distance, availability, and more.
-- **User Profiles:** Manage your lending listings, borrow requests, and transaction history.
-- **Rating & Review System:** Build trust within the community through user feedback.
-- **Price Negotiation:** Communicate and agree on terms directly with lenders/borrowers.
+<table>
+    <tr>
+        <td>
+            <strong>User Authentication:</strong> Secure sign-up and login functionality.
+            <br><br>
+            <img src="https://github.com/yash-bhojwani/BorrowBuddies/assets/124962784/17ec69ad-6f60-46a6-aa79-a9eef7ed3e50"
+                alt="Login" width="100%">
+        </td>
+        <td>
+            <strong>Interactive Map:</strong> Visualize the location of available items.
+            <br><br>
+            <img src="https://github.com/yash-bhojwani/BorrowBuddies/assets/124962784/67098ff3-819d-4de2-b33e-b3124b3c3f70"
+                alt="Homepage (AFTER LOGIN)" width="100%">
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <strong>Advanced Search:</strong> Filter items by category, distance, availability, and more.
+            <br><br>
+            <img src="https://github.com/yash-bhojwani/BorrowBuddies/assets/124962784/7d052447-b013-46a8-b26d-424c224e4f8f"
+                alt="Items" width="100%">
+        </td>
+        <td>
+            <strong>Wishlist Functionality:</strong> Never lose track of items you're interested in with our Wishlist
+            feature.
+            <br><br>
+            <img src="https://github.com/yash-bhojwani/BorrowBuddies/assets/124962784/3daa2b9c-54b8-4fe4-8573-0c643657d3fd"
+                alt="Wishlist" width="100%">
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <strong>User Profiles:</strong> Manage your lending listings, borrow requests, and transaction history.
+            <br><br>
+            <img src="https://github.com/yash-bhojwani/BorrowBuddies/assets/124962784/bb310e43-4299-4142-8042-2013f218e825"
+                alt="Profile" width="100%">
+        </td>
+        <td>
+            <strong>Price Negotiation:</strong> Communicate and agree on terms directly with lenders/borrowers.
+            <br><br>
+            <img src="https://github.com/yash-bhojwani/BorrowBuddies/assets/124962784/ef042d1e-6304-4151-a89e-d958b348bfbc"
+                alt="Offer" width="100%">
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <strong>Order History Management:</strong> Easily access and review your past and current orders, including
+            detailed information about each transaction.
+            <br><br>
+            <img src="https://github.com/yash-bhojwani/BorrowBuddies/assets/124962784/2ba1af68-a6db-4267-aa65-53cbd7f446e7"
+                alt="Orders2" width="100%">
+        </td>
+        <td>
+            <strong>Photo Verification System:</strong> Enhance trust and security with a built-in feature that allows
+            users to upload photos of items before collection and after return.
+            <br><br>
+            <img src="https://github.com/yash-bhojwani/BorrowBuddies/assets/124962784/10afd4c2-aa42-42c3-a167-ee9885d8e3d3"
+                alt="Listing Component" width="100%">
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <strong>Rating & Review System:</strong> Build trust within the community through user feedback.
+            <br><br>
+            <img src="https://github.com/yash-bhojwani/BorrowBuddies/assets/124962784/d8b0b686-8543-4d04-905d-b5b1d7fe1f30"
+                alt="Profile Review" width="100%">
+        </td>
+        <td>
+            <strong>Intuitive Listing Creation:</strong> Our platform offers a streamlined process for creating
+            listings, catering
+            to both lenders and borrowers.
+            <br><br>
+            <img src="https://github.com/yash-bhojwani/BorrowBuddies/assets/124962784/d8e65dcc-ab5a-4e38-ad3e-d479f47889bb"
+                alt="borrowing req" width="100%">
+        </td>
+    </tr>
+</table>
 
 ## Target Audience
 - Individuals in need of temporary access to items.
