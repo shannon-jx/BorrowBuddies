@@ -10,10 +10,7 @@ function NewUser() {
 
     const handleChange = (e) => {
         const { name, value } = e.target;
-        setFormData(prevState => ({
-            ...prevState,
-            [name]: value,
-        }));
+        setFormData(prevState => ({ ...prevState, [name]: value }));
     };
 
     const handleSubmit = async (e) => {
@@ -21,12 +18,12 @@ function NewUser() {
         try {
             const response = await fetch('http://localhost:3001/user', {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(formData),
             });
-            if (!response.ok) throw new Error('Something went wrong with the request.');
+            if (!response.ok) {
+                throw new Error('Something went wrong with the request.');
+            }
             const data = await response.json();
             console.log(data);
             alert('User created successfully!');
