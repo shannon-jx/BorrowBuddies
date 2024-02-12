@@ -1,13 +1,23 @@
-# Node modules
+# Dependencies
 node_modules/
 
-# Environment variables
-.env
+# Testing
+/coverage
 
-# Build output
+# Production Build Output
 /build
 /dist
 
-# System files
+# Environment Variables and Configuration Files
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Misc Files and Directories
 .DS_Store
 Thumbs.db
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
