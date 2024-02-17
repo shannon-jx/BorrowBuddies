@@ -4,7 +4,19 @@ module.exports = {
     "./src/**/*.{js,jsx,ts,tsx}",
   ],
   theme: {
-    extend: {},
+    extend: {
+      colors: {
+        'dark-blue': '#252B42',
+        'white': '#FFFFFF',
+        'turquoise': '#639599',
+        'light-grey': '#ECECEC',
+        'dark-grey': '#A5A5A5',
+      },
+      fontFamily: {
+        'poppins': ['Poppins', 'sans-serif'], 
+      },
+
+    },
   },
   plugins: [],
 }
