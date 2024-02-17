@@ -4,6 +4,7 @@ function NewUser() {
     const [formData, setFormData] = useState({
         firstName: '',
         lastName: '',
+        username: '',
         email: '',
         password: '',
     });
@@ -37,19 +38,23 @@ function NewUser() {
         <div className="App">
             <form onSubmit={handleSubmit}>
                 <div>
-                    <label>First Name</label>
+                    <label>First Name: </label>
                     <input type="text" name="firstName" value={formData.firstName} onChange={handleChange} />
                 </div>
                 <div>
-                    <label>Last Name</label>
+                    <label>Last Name: </label>
                     <input type="text" name="lastName" value={formData.lastName} onChange={handleChange} />
                 </div>
                 <div>
-                    <label>Email</label>
+                    <label>Username: </label>
+                    <input type="text" name="username" value={formData.username} onChange={handleChange} />
+                </div>
+                <div>
+                    <label>Email: </label>
                     <input type="email" name="email" value={formData.email} onChange={handleChange} />
                 </div>
                 <div>
-                    <label>Password</label>
+                    <label>Password: </label>
                     <input type="password" name="password" value={formData.password} onChange={handleChange} />
                 </div>
                 <button type="submit">Submit</button>

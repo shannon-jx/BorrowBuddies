@@ -12,12 +12,13 @@ app.use(express.json());
 const router = express.Router();
 
 router.post('/user', async (req, res) => {
-  const { firstName, lastName, email, password } = req.body;
+  const { firstName, lastName, username, email, password } = req.body;
   try {
-    const user = await prisma.user2.create({
+    const user = await prisma.user.create({
       data: {
         firstName,
         lastName,
+        username,
         email,
         password,
       },
@@ -34,5 +35,5 @@ app.use(router);
 const PORT = process.env.PORT || 3001;
 
 app.listen(PORT, () => {
-    console.log(`Server is running on port ${PORT}`);
+  console.log(`Server is running on port ${PORT}`);
 });
