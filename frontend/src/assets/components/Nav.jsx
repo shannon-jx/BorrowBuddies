@@ -1,0 +1,278 @@
+import React, { useState } from "react";
+import { NavLink } from "react-router-dom";
+import Button from "./Button";
+import Logo from "../images/BBLogo.png";
+import Bell from "../images/bell.png";
+import Heart from "../images/Heart.png";
+import Profile from "../images/profile.png";
+import Chat from "../images/message-circle.png";
+import MyProfile from "../images/user.png";
+import MyListings from "../images/clipboard-list.png";
+import MyOrders from "../images/briefcase.png";
+import Logout from "../images/log-out.png";
+import Hamburger from "../images/hamburger.png";
+import Close from "../images/close.png";
+
+const Nav = () => {
+  let Links = [
+    { name: "Home", link: "/homepage" },
+    { name: "All Categories", hasSidebar: true },
+  ];
+  let [open, setOpen] = useState(false);
+  const [openSidebar, setOpenSidebar] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [openDropdown, setOpenDropdown] = useState(false);
+
+  const toggleSidebar = () => {
+    setOpenSidebar(!openSidebar);
+  };
+
+  const handleLogout = () => {
+    setIsAuthenticated(false);
+  };
+
+  const openDropDown = () => {
+    setOpenDropdown(!openDropdown);
+  };
+
+  if (isAuthenticated) {
+    return (
+      <div className="shadow-md w-full fixed top-0 left-0 font-poppins font-semibold">
+        <div className="md:flex items-center bg-dark-blue py-4 md:px-10 px-7">
+          {openSidebar && (
+            <div
+              className="fixed top-0 left-0 md:w-3/4 h-full bg-black opacity-50 z-1"
+              onClick={toggleSidebar}
+            ></div>
+          )}
+          <img
+            src={Logo}
+            className="sm: w-1/3 md:w-1/8 lg:w-1/12 lg:ml-40"
+            alt="Logo"
+          />
+          <div
+            onClick={() => setOpen(!open)}
+            className="text-3xl absolute right-8 top-6 cursor-pointer md:hidden"
+          >
+            <img
+              src={open ? Close : Hamburger}
+              alt={open ? "Close" : "Menu"}
+              className="w-6 h-6" // Adjust width and height as needed
+            />
+          </div>
+
+          <ul
+            className={`md:flex md:items-center md:justify-between md:pb-0 pb-12 absolute md:static bg-dark-blue md:z-auto z-[-1] left-0 w-full md:w-auto md:pl-0 pl-9 transition-all duration-500 ease-in ${
+              open ? "top-20 " : "top-[-490px]"
+            }`}
+          >
+            <div className="flex items-center">
+              {Links.map((link) => (
+                <li
+                  key={link.name}
+                  className="md:ml-8 text-base md:my-0 my-7"
+                  onClick={link.hasSidebar ? toggleSidebar : null}
+                >
+                  <a
+                    href={link.link}
+                    className="text-white hover:text-turquoise duration-500"
+                  >
+                    {link.name}
+                  </a>
+                </li>
+              ))}
+            </div>
+            <div
+              className="flex items-center justify-around"
+              style={{ marginLeft: "500px" }}
+            >
+              <li className="ml-auto text-base">
+                <a href="/login" className="text-white hover:text-turquoise">
+                  Login
+                </a>
+              </li>
+              <div className="ml-4">
+                <Button>Create Listing</Button>
+              </div>
+            </div>
+          </ul>
+        </div>
+        {openSidebar && (
+          <div className="fixed top-0 right-0 h-full w-1/4 bg-white p-10">
+            <div className="flex justify-between mb-8">
+              <h1 className="text-xl md:text-2xl lg:text-3xl">
+                All Categories
+              </h1>
+              <ion-icon
+                name={"close"}
+                onClick={toggleSidebar}
+                className="cursor-pointer"
+              ></ion-icon>
+            </div>
+            <ul className="text-black">
+              <li className="py-3 font-normal">Electronics and Gadgets</li>
+              <li className="py-3 font-normal">Women's Fashion</li>
+              <li className="py-3 font-normal">Men's Fashion</li>
+              <li className="py-3 font-normal">Luxury</li>
+              <li className="py-3 font-normal">Audio</li>
+              <li className="py-3 font-normal">Video Gaming</li>
+              <li className="py-3 font-normal">Furniture and Home Living</li>
+              <li className="py-3 font-normal">Sports Equipment</li>
+              <li className="py-3 font-normal">Pet Supplies</li>
+              <li className="py-3 font-normal">Everything Else</li>
+            </ul>
+          </div>
+        )}
+      </div>
+    );
+  } else {
+    return (
+      <div className="shadow-md w-full fixed top-0 left-0 font-poppins font-semibold">
+        <div className="md:flex items-center bg-dark-blue py-4 md:px-10 px-7">
+          {openSidebar && (
+            <div
+              className="fixed top-0 left-0 w-3/4 h-full bg-black opacity-50 z-0"
+              onClick={toggleSidebar}
+            ></div>
+          )}
+          <img
+            src={Logo}
+            className="sm: w-1/3 md:w-1/8 lg:w-1/12 lg:ml-40"
+            alt="Logo"
+          />
+          <div
+            onClick={() => setOpen(!open)}
+            className="text-3xl absolute right-8 top-6 cursor-pointer md:hidden"
+          >
+            <img
+              src={open ? Close : Hamburger}
+              alt={open ? "Close" : "Menu"}
+              className="w-6 h-6" // Adjust width and height as needed
+            />
+          </div>
+
+          <ul
+            className={`md:flex md:items-center md:justify-between md:pb-0 pb-12 absolute md:static bg-dark-blue md:z-auto z-[-1] left-0 w-full md:w-auto md:pl-0 pl-9 transition-all duration-500 ease-in ${
+              open ? "top-20 " : "top-[-490px]"
+            }`}
+          >
+            <div className="md:flex items-center">
+              {Links.map((link) => (
+                <li
+                  key={link.name}
+                  className="md:ml-8 text-base md:my-0 my-7"
+                  onClick={link.hasSidebar ? toggleSidebar : null}
+                >
+                  <a
+                    href={link.link}
+                    className="text-white hover:text-turquoise duration-500"
+                  >
+                    {link.name}
+                  </a>
+                </li>
+              ))}
+            </div>
+            <div className="md:flex items-center justify-between md:ml-64">
+              <div className="md:ml-20">
+                <Button>Create Listing</Button>
+              </div>
+              <div className="flex justify-between">
+                <div
+                  id="shortcuts"
+                  className="flex items-center justify-start md:pl-10 md:pr-10 "
+                >
+                  <li>
+                    <NavLink to="/notification">
+                      <img src={Bell} alt="Notification" />
+                    </NavLink>
+                  </li>
+                  <li>
+                    <NavLink to="/likes">
+                      <img src={Heart} alt="Likes" />
+                    </NavLink>
+                  </li>
+                  <li>
+                    <NavLink to="/chat">
+                      <img src={Chat} alt="Chat" />
+                    </NavLink>
+                  </li>
+                </div>
+                <li>
+                  <div
+                    className="relative cursor-pointer"
+                    onClick={openDropDown}
+                  >
+                    <div className="mr-10">
+                      <img src={Profile} alt="Profile" />
+                    </div>
+                    {openDropdown && (
+                      <div className="absolute w-48 top-20 right-0 mt-2 bg-white shadow-md p-5 rounded-lg">
+                        <ul>
+                          <div className="flex items-center ml-3">
+                            <img src={MyProfile} alt="My Profile" />
+                            <li className="py-2 font-normal ml-4">
+                              <NavLink to="/profile">My Profile</NavLink>
+                            </li>
+                          </div>
+                          <div className="flex items-center ml-3">
+                            <img src={MyListings} alt="My Listings" />
+                            <li className="py-2 font-normal ml-4">
+                              <NavLink to="/settings">My Listings</NavLink>
+                            </li>
+                          </div>
+                          <div className="flex items-center ml-3">
+                            <img src={MyOrders} alt="My Orders" />
+                            <li className="py-2 font-normal ml-4">
+                              <NavLink to="/settings">My Orders</NavLink>
+                            </li>
+                          </div>
+                          <div className="flex items-center ml-3">
+                            <img src={Logout} alt="Logout" />
+                            <li className="py-2 font-normal ml-4">
+                              <NavLink to="/homepage" onClick={handleLogout}>
+                                Logout
+                              </NavLink>
+                            </li>
+                          </div>
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                </li>
+              </div>
+            </div>
+          </ul>
+        </div>
+
+        {openSidebar && (
+          <div className="fixed top-0 right-0 h-full md:w-1/4 bg-white p-10 z-10">
+            <div className="flex justify-between mb-8">
+              <h1 className="text-xl md:text-2xl lg:text-3xl">
+                All Categories
+              </h1>
+              <ion-icon
+                name={"close"}
+                onClick={toggleSidebar}
+                className="cursor-pointer"
+              ></ion-icon>
+            </div>
+            <ul className="text-black">
+              <li className="py-3 font-normal">Electronics and Gadgets</li>
+              <li className="py-3 font-normal">Women's Fashion</li>
+              <li className="py-3 font-normal">Men's Fashion</li>
+              <li className="py-3 font-normal">Luxury</li>
+              <li className="py-3 font-normal">Audio</li>
+              <li className="py-3 font-normal">Video Gaming</li>
+              <li className="py-3 font-normal">Furniture and Home Living</li>
+              <li className="py-3 font-normal">Sports Equipment</li>
+              <li className="py-3 font-normal">Pet Supplies</li>
+              <li className="py-3 font-normal">Everything Else</li>
+            </ul>
+          </div>
+        )}
+      </div>
+    );
+  }
+};
+
+export default Nav;
