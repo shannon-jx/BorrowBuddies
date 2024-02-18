@@ -4,6 +4,9 @@ This PR creates...
 ## Issue(s) Fixed
 Issue #...
 
+## Things to Note:
+NA
+
 ## Type of Change
 - [ ] Feature: Used when adding a new feature to the project
 - [ ] Fix: Used when fixing a bug
