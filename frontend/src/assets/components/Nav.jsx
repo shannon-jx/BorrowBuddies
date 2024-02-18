@@ -35,7 +35,7 @@ const Nav = () => {
     setOpenDropdown(!openDropdown);
   };
 
-  if (isAuthenticated) {
+  if (!isAuthenticated) {
     return (
       <div className="shadow-md w-full fixed top-0 left-0 font-poppins font-semibold">
         <div className="md:flex items-center bg-dark-blue py-4 md:px-10 px-7">
@@ -66,7 +66,7 @@ const Nav = () => {
               open ? "top-20 " : "top-[-490px]"
             }`}
           >
-            <div className="flex items-center">
+            <div className="md:flex items-center">
               {Links.map((link) => (
                 <li
                   key={link.name}
@@ -83,15 +83,14 @@ const Nav = () => {
               ))}
             </div>
             <div
-              className="flex items-center justify-around"
-              style={{ marginLeft: "500px" }}
+              className="md:flex items-center justify-between md:ml-128"
             >
-              <li className="ml-auto text-base">
+              <li className="ml-auto text-base md:my-0 my-7">
                 <a href="/login" className="text-white hover:text-turquoise">
                   Login
                 </a>
               </li>
-              <div className="ml-4">
+              <div className="md:ml-4">
                 <Button>Create Listing</Button>
               </div>
             </div>
@@ -173,7 +172,7 @@ const Nav = () => {
               ))}
             </div>
             <div className="md:flex items-center justify-between md:ml-64">
-              <div className="md:ml-20">
+              <div className="md:ml-20 md:my-0 my-7">
                 <Button>Create Listing</Button>
               </div>
               <div className="flex justify-between">
