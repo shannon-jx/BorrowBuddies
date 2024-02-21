@@ -7,11 +7,14 @@ module.exports = {
         "dark-blue": "#252B42",
         "white": "#FFFFFF",
         "turquoise": "#639599",
-        "light-blue": "#23A6F0",
+        "light-blue": "23A6F0#",
         "light-grey": "#ECECEC",
         "mid-grey": "#B6B6B6",
         "dark-grey": "#A5A5A5",
-        "dark-turqoise": "#23856D"
+        "dark-turqoise": "#23856D",
+        "green": "#2DC071",
+        "pink": "#FFE4E6",
+        "red": "#F43F5E",
       },
       fontFamily: {
         poppins: ["Poppins", "sans-serif"],
