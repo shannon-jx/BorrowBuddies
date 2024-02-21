@@ -1,5 +1,5 @@
 import React from 'react';
-import Nav from '../../assets/components/Nav';
+import Nav from '../../components/Nav';
 
 const Home = () => {
     return (

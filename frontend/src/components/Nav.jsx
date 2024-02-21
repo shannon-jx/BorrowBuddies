@@ -1,17 +1,17 @@
 import React, { useState } from "react";
 import { NavLink } from "react-router-dom";
 import Button from "./Button";
-import Logo from "../images/BBLogo.png";
-import Bell from "../images/bell.png";
-import Heart from "../images/Heart.png";
-import Profile from "../images/profile.png";
-import Chat from "../images/message-circle.png";
-import MyProfile from "../images/user.png";
-import MyListings from "../images/clipboard-list.png";
-import MyOrders from "../images/briefcase.png";
-import Logout from "../images/log-out.png";
-import Hamburger from "../images/hamburger.png";
-import Close from "../images/close.png";
+import Logo from "../assets/images/BBLogo.png";
+import Bell from "../assets/images/bell.png";
+import Heart from "../assets/images/Heart.png";
+import Profile from "../assets/images/profile.png";
+import Chat from "../assets/images/message-circle.png";
+import MyProfile from "../assets/images/user.png";
+import MyListings from "../assets/images/clipboard-list.png";
+import MyOrders from "../assets/images/briefcase.png";
+import Logout from "../assets/images/log-out.png";
+import Hamburger from "../assets/images/hamburger.png";
+import Close from "../assets/images/close.png";
 
 const Nav = () => {
   let Links = [
@@ -35,7 +35,7 @@ const Nav = () => {
     setOpenDropdown(!openDropdown);
   };
 
-  if (!isAuthenticated) {
+  if (isAuthenticated) {
     return (
       <div className="shadow-md w-full fixed top-0 left-0 font-poppins font-semibold">
         <div className="md:flex items-center bg-dark-blue py-4 md:px-10 px-7">
@@ -47,7 +47,7 @@ const Nav = () => {
           )}
           <img
             src={Logo}
-            className="sm: w-1/3 md:w-1/8 lg:w-1/12 lg:ml-40"
+            className="xs:w-1/3 sm:w-1/6 md:w-1/8 lg:w-1/12 lg:ml-40"
             alt="Logo"
           />
           <div
@@ -63,7 +63,7 @@ const Nav = () => {
 
           <ul
             className={`md:flex md:items-center md:justify-between md:pb-0 pb-12 absolute md:static bg-dark-blue md:z-auto z-[-1] left-0 w-full md:w-auto md:pl-0 pl-9 transition-all duration-500 ease-in ${
-              open ? "top-20 " : "top-[-490px]"
+              open ? "md:top-20 " : "top-[-490px]"
             }`}
           >
             <div className="md:flex items-center">
@@ -83,9 +83,9 @@ const Nav = () => {
               ))}
             </div>
             <div
-              className="md:flex items-center justify-between md:ml-128"
+              className="md:flex items-center justify-between md:ml-20 xl:ml-128"
             >
-              <li className="ml-auto text-base md:my-0 my-7">
+              <li className="ml-auto ld:text-base md:my-0 my-7">
                 <a href="/login" className="text-white hover:text-turquoise">
                   Login
                 </a>
@@ -97,7 +97,7 @@ const Nav = () => {
           </ul>
         </div>
         {openSidebar && (
-          <div className="fixed top-0 right-0 h-full w-1/4 bg-white p-10">
+          <div className="fixed top-0 right-0 h-full lg:w-1/3 sm:w-1/2 xs:w-full bg-white p-10">
             <div className="flex justify-between mb-8">
               <h1 className="text-xl md:text-2xl lg:text-3xl">
                 All Categories
@@ -136,7 +136,7 @@ const Nav = () => {
           )}
           <img
             src={Logo}
-            className="sm: w-1/3 md:w-1/8 lg:w-1/12 lg:ml-40"
+            className="xs:w-1/3 sm:w-1/6 md:w-1/8 lg:w-1/12 lg:ml-40"
             alt="Logo"
           />
           <div
@@ -152,7 +152,7 @@ const Nav = () => {
 
           <ul
             className={`md:flex md:items-center md:justify-between md:pb-0 pb-12 absolute md:static bg-dark-blue md:z-auto z-[-1] left-0 w-full md:w-auto md:pl-0 pl-9 transition-all duration-500 ease-in ${
-              open ? "top-20 " : "top-[-490px]"
+              open ? "md:top-20 " : "top-[-490px]"
             }`}
           >
             <div className="md:flex items-center">
@@ -171,14 +171,14 @@ const Nav = () => {
                 </li>
               ))}
             </div>
-            <div className="md:flex items-center justify-between md:ml-64">
-              <div className="md:ml-20 md:my-0 my-7">
+            <div className="md:flex items-center justify-between xl:ml-64">
+              <div className="xl:ml-20 md:my-0 my-7">
                 <Button>Create Listing</Button>
               </div>
               <div className="flex justify-between">
                 <div
                   id="shortcuts"
-                  className="flex items-center justify-start md:pl-10 md:pr-10 "
+                  className="flex items-center justify-start lg:pl-10 lg:pr-10 md:pl-2 md:pr-2"
                 >
                   <li>
                     <NavLink to="/notification">
@@ -201,7 +201,7 @@ const Nav = () => {
                     className="relative cursor-pointer"
                     onClick={openDropDown}
                   >
-                    <div className="mr-10">
+                    <div className="lg:mr-10">
                       <img src={Profile} alt="Profile" />
                     </div>
                     {openDropdown && (
@@ -244,7 +244,7 @@ const Nav = () => {
         </div>
 
         {openSidebar && (
-          <div className="fixed top-0 right-0 h-full md:w-1/4 bg-white p-10 z-10">
+          <div className="fixed top-0 right-0 h-full lg:w-1/3 sm:w-1/2 xs:w-full bg-white p-10">
             <div className="flex justify-between mb-8">
               <h1 className="text-xl md:text-2xl lg:text-3xl">
                 All Categories
