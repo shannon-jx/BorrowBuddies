@@ -35,7 +35,7 @@ const Nav = () => {
     setOpenDropdown(!openDropdown);
   };
 
-  if (isAuthenticated) {
+  if (!isAuthenticated) {
     return (
       <div className="shadow-md w-full fixed top-0 left-0 font-poppins font-semibold">
         <div className="md:flex items-center bg-dark-blue py-4 md:px-10 px-7">
