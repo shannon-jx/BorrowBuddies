@@ -40,7 +40,7 @@ function ListingDetail() {
         <p className="font-poppins text-[12px] md:ml-1">Listing</p>
       </span>
       <div className="flex flex-grow justify-center items-center md:justify-end flex-col md:flex-row">
-        <div className="flex flex-col w-1/2 items-center justify-end lg:translate-x-[10%]">
+        <div className="pt-5 flex flex-col w-1/2 items-center justify-end lg:translate-x-[10%]">
             <div className="flex justify-end">
             {/* <img className="w-1/2" src={skater} /> */}
                 <div className="md:w-[70%] w-full md:mr-10">
