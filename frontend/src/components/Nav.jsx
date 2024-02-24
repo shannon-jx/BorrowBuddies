@@ -82,9 +82,7 @@ const Nav = () => {
                 </li>
               ))}
             </div>
-            <div
-              className="md:flex items-center justify-between md:ml-20 xl:ml-128"
-            >
+            <div className="md:flex items-center justify-between md:ml-20 xl:ml-128">
               <li className="ml-auto ld:text-base md:my-0 my-7">
                 <a href="/login" className="text-white hover:text-turquoise">
                   Login

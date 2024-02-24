@@ -19,8 +19,9 @@ module.exports = {
 
       spacing: {
         '128': '32rem',
+        '1/11': 'calc((100vh - 100px) / 11)',
       },
-      
+
       screens: {
         'xs': '320px', // Custom breakpoint for screens smaller than 640px
       },
