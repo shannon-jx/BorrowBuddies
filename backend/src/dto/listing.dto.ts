@@ -1,5 +1,4 @@
-import Joi from 'joi';
-import { Prisma, ListingType, ProductCategory, ListingStatus } from '@prisma/client';
+import { Prisma } from '@prisma/client';
 
 class ListingDTO {
 

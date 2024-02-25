@@ -2,7 +2,7 @@ import express, { Request, Response, NextFunction } from 'express';
 import asyncWrapper from '../../utils/asyncWrapper';
 
 import ListingDTO from '../../dto/listing.dto';
-import { createListing, getListings, getListingById } from '../../services/listing.service';
+import { createListing, getListings, getListingById, deleteListing } from '../../services/listing.service';
 
 const router = express.Router();
 
@@ -25,6 +25,12 @@ router.get('/listings/:listingId', asyncWrapper(async (req: Request, res: Respon
     } else {
         res.status(404).json({ message: 'Listing not found' });
     }
+}));
+
+router.delete('/listings/:listingId', asyncWrapper(async (req: Request, res: Response) => {
+    const listingId = parseInt(req.params.listingId);
+    await deleteListing(listingId);
+    res.status(204).json({ message: 'Listing deleted successfully' });
 }));
 
 export default router;

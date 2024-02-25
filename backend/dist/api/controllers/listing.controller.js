@@ -36,4 +36,9 @@ router.get('/listings/:listingId', (0, asyncWrapper_1.default)((req, res, next) 
         res.status(404).json({ message: 'Listing not found' });
     }
 })));
+router.delete('/listings/:listingId', (0, asyncWrapper_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const listingId = parseInt(req.params.listingId);
+    yield (0, listing_service_1.deleteListing)(listingId);
+    res.status(204).json({ message: 'Listing deleted successfully' });
+})));
 exports.default = router;

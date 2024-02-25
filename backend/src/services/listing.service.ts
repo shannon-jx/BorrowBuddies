@@ -44,3 +44,11 @@ export const getListingById = async (listingId: number) => {
         throw error;
     }
 };
+
+export const deleteListing = async (listingId: number) => {
+    await prisma.listing.delete({
+        where: {
+            id: listingId,
+        },
+    });
+};

@@ -12,7 +12,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getListingById = exports.getListings = exports.createListing = void 0;
+exports.deleteListing = exports.getListingById = exports.getListings = exports.createListing = void 0;
 const prismaClient_1 = __importDefault(require("../utils/prismaClient"));
 const createListing = (newListing) => __awaiter(void 0, void 0, void 0, function* () {
     try {
@@ -60,3 +60,11 @@ const getListingById = (listingId) => __awaiter(void 0, void 0, void 0, function
     }
 });
 exports.getListingById = getListingById;
+const deleteListing = (listingId) => __awaiter(void 0, void 0, void 0, function* () {
+    yield prismaClient_1.default.listing.delete({
+        where: {
+            id: listingId,
+        },
+    });
+});
+exports.deleteListing = deleteListing;
