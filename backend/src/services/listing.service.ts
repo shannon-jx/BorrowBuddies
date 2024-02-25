@@ -1,0 +1,46 @@
+import prisma from '../utils/prismaClient';
+import ListingDTO from '../dto/listing.dto';
+
+export const createListing = async (newListing: ListingDTO) => {
+    try {
+        const listing = await prisma.listing.create({
+            data: newListing.data,
+        });
+
+        return listing;
+    } catch (error) {
+        console.error('Error creating listing:', error);
+        throw error;
+    }
+};
+
+export const getListings = async () => {
+    try {
+        const listings = await prisma.listing.findMany({
+            include: {
+                user: true,
+            },
+        });
+        return listings;
+    } catch (error) {
+        console.error('Error fetching listings:', error);
+        throw error;
+    }
+};
+
+export const getListingById = async (listingId: number) => {
+    try {
+        const listing = await prisma.listing.findUnique({
+            where: {
+                id: listingId,
+            },
+            include: {
+                user: true,
+            },
+        });
+        return listing;
+    } catch (error) {
+        console.error(`Error fetching listing with ID ${listingId}:`, error);
+        throw error;
+    }
+};

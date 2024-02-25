@@ -1,0 +1,61 @@
+import prisma from '../utils/prismaClient';
+import UserDTO from '../dto/user.dto';
+
+export const createUser = async (newUser: UserDTO) => {
+    try {
+        await newUser.validate();
+        await newUser.hashPassword();
+        const user = await prisma.user.create({
+            data: newUser.data,
+            select: {
+                id: true,
+                firstName: true,
+                lastName: true,
+                username: true,
+                email: true,
+            }
+        });
+        return user;
+    } catch (error) {
+        console.error('Error creating user:', error);
+        throw error;
+    }
+};
+
+export const getUsers = async () => {
+    try {
+        const users = await prisma.user.findMany();
+        return users;
+    } catch (error) {
+        console.error('Error fetching users:', error);
+        throw error;
+    }
+};
+
+export const getUserById = async (userId: number) => {
+    try {
+        const user = await prisma.user.findUnique({
+            where: {
+                id: userId,
+            },
+        });
+        return user;
+    } catch (error) {
+        console.error(`Error fetching user with ID ${userId}:`, error);
+        throw error;
+    }
+};
+
+export const getListingsByUserId = async (userId: number) => {
+    try {
+        const listings = await prisma.listing.findMany({
+            where: {
+                userId: userId,
+            },
+        });
+        return listings;
+    } catch (error) {
+        console.error(`Error fetching listings with User ID ${userId}:`, error);
+        throw error;
+    }
+};
