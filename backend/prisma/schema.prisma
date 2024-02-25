@@ -9,3 +9,200 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
+model User {
+  id                 Int       @id @default(autoincrement())
+  username           String    @unique
+  email              String    @unique
+  password           String
+  firstName          String
+  lastName           String
+  defaultPostalCode  Int?
+  profileDescription String?
+  isBanned           Boolean   @default(false)
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  profilePicture     Bytes?
+  listings           Listing[]
+  lenderOffers       Offer[]   @relation("LenderOffers")
+  borrowerOffers     Offer[]   @relation("BorrowerOffers")
+  lenderOrders       Order[]   @relation("LenderOrders")
+  borrowerOrders     Order[]   @relation("BorrowerOrders")
+  chatsAsLender      Chat[]    @relation("LenderChats")
+  chatsAsBorrower    Chat[]    @relation("BorrowerChats")
+  messages           Message[]
+  reviewsWritten     Review[]  @relation("ReviewsWritten")
+  reviewsReceived    Review[]  @relation("ReviewsReceived")
+  wishlist           Wishlist?
+}
+
+model Listing {
+  id              Int             @id @default(autoincrement())
+  type            ListingType
+  itemName        String
+  description     String
+  condition       String
+  productCategory ProductCategory
+  images          Bytes[]
+  pricePerDay     Float
+  depositAmount   Float?
+  postalCode      Int
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  listingStatus   ListingStatus
+  userId          Int
+  user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  chats           Chat[]
+  offers          Offer[]
+  orders          Order[]
+  wishlists       WishlistItem[]
+
+  @@index([type])
+  @@index([itemName])
+  @@index([productCategory])
+  @@index([postalCode])
+}
+
+model Offer {
+  id            Int         @id @default(autoincrement())
+  requestedAt   DateTime    @default(now())
+  startDate     DateTime
+  endDate       DateTime
+  pricePerDay   Float
+  depositAmount Float
+  offerStatus   OfferStatus
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  listingId     Int
+  listing       Listing     @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  lenderId      Int
+  lender        User        @relation(name: "LenderOffers", fields: [lenderId], references: [id], onDelete: Cascade)
+  borrowerId    Int
+  borrower      User        @relation(name: "BorrowerOffers", fields: [borrowerId], references: [id], onDelete: Cascade)
+  orderId       Int?
+  order         Order?
+
+  @@unique([lenderId, borrowerId, listingId])
+  @@index([listingId])
+  @@index([lenderId])
+  @@index([borrowerId])
+}
+
+model Order {
+  id              Int         @id @default(autoincrement())
+  orderStatus     OrderStatus
+  collectionPhoto Bytes?
+  returnPhoto     Bytes?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  listingId       Int
+  Listing         Listing     @relation(fields: [listingId], references: [id])
+  offerId         Int         @unique
+  offer           Offer       @relation(fields: [offerId], references: [id])
+  lenderId        Int
+  lender          User        @relation(name: "LenderOrders", fields: [lenderId], references: [id])
+  borrowerId      Int
+  borrower        User        @relation(name: "BorrowerOrders", fields: [borrowerId], references: [id])
+  reviewId        Int?
+  review          Review?
+
+  @@index([listingId])
+  @@index([lenderId])
+  @@index([borrowerId])
+}
+
+model Review {
+  id         Int     @id @default(autoincrement())
+  rating     Int
+  comment    String?
+  orderId    Int     @unique
+  order      Order   @relation(fields: [orderId], references: [id])
+  reviewerId Int
+  reviewer   User    @relation(name: "ReviewsWritten", fields: [reviewerId], references: [id])
+  revieweeId Int
+  reviewee   User    @relation(name: "ReviewsReceived", fields: [revieweeId], references: [id], onDelete: Cascade)
+}
+
+model Wishlist {
+  id        Int       @id @default(autoincrement())
+  createdAt DateTime  @default(now())
+  userId    Int       @unique
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  listings  WishlistItem[]
+}
+
+model WishlistItem {
+  listingId Int
+  listing   Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  wishlistId Int
+  wishlist  Wishlist @relation(fields: [wishlistId], references: [id], onDelete: Cascade)
+
+  @@id([listingId, wishlistId])
+}
+
+model Chat {
+  id            Int       @id @default(autoincrement())
+  lastMessageAt DateTime  @updatedAt
+  messages      Message[]
+  listingId     Int
+  listing       Listing   @relation(fields: [listingId], references: [id])
+  lenderId      Int
+  lender        User      @relation(name: "LenderChats", fields: [lenderId], references: [id])
+  borrowerId    Int
+  borrower      User      @relation(name: "BorrowerChats", fields: [borrowerId], references: [id])
+
+  @@index([lastMessageAt])
+}
+
+model Message {
+  id        Int      @id @default(autoincrement())
+  content   String
+  createdAt DateTime @default(now())
+  chatId    Int
+  chat      Chat     @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  senderId  Int
+  sender    User     @relation(fields: [senderId], references: [id])
+
+  @@index([chatId])
+}
+
+enum ListingType {
+  LENDER
+  BORROWER
+}
+
+enum ListingStatus {
+  AVAILABLE
+  ON_LOAN
+  LOOKING_FOR
+  ITEM_FOUND
+  EXPIRED
+  HIDDEN
+}
+
+enum ProductCategory {
+  ELECTRONICS_GADGETS
+  WOMEN_FASHION
+  MEN_FASHION
+  LUXURY
+  AUDIO
+  VIDEO_GAMING
+  FURNITURE_HOME_LIVING
+  SPORTS_EQUIPMENT
+  PET_SUPPLIES
+  OTHERS
+}
+
+enum OfferStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+enum OrderStatus {
+  CONFIRMED
+  COLLECTED
+  RETURNED
+  COMPLETED
+  CANCELLED
+}
