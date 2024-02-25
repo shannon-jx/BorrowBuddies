@@ -17,7 +17,7 @@ function NewUser() {
     const handleSubmit = async (e) => {
         e.preventDefault();
         try {
-            const response = await fetch('http://localhost:3001/user', {
+            const response = await fetch('http://localhost:3001/api/user', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(formData),
@@ -29,7 +29,7 @@ function NewUser() {
             console.log(data);
             alert('User created successfully!');
         } catch (error) {
-            console.error('Error:', error.message);
+            console.error('Request failed:', error);
             alert('Failed to create user.');
         }
     };
