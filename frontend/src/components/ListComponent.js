@@ -1,4 +1,4 @@
-import ListItem from "./ListItem";
+import ListItem from "./ListItem/ListItem";
 
 const ListComponent = ({ itemList, itemsPerPage, currentPage }) => {
     const startIndex = (currentPage - 1) * itemsPerPage;

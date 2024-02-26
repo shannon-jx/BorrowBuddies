@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import Nav from "../../components/Nav";
-import Map from "../../components/Map";
+import Map from "../../components/Map/Map";
 import DownArrow from "../../assets/images/down_arrow.png";
 import { IoIosArrowDown } from "react-icons/io";
 import ListComponent from "../../components/ListComponent";

@@ -1,7 +1,7 @@
-import Avatar from "./Avatar";
-import HeartButton from "./HeartButton";
+import Avatar from "../Avatar";
+import HeartButton from "../HeartButton";
 import "./ListItem.css";
-import StatusLabel from "./StatusLabel";
+import StatusLabel from "../StatusLabel";
 
 const ListItem = ({ item }) => {
     return (
