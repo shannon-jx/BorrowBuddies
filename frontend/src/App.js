@@ -1,6 +1,6 @@
 import './App.css';
-import { BrowserRouter as Router, Route, Routes } from 'react-router-dom'; // Import 'Routes' instead of 'Switch'
-
+import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
+import Login from "./pages/Login";
 import NewUser from './components/NewUser';
 import ViewUsers from './components/ViewUsers';
 import UserDetails from './components/UserDetails';
@@ -10,9 +10,12 @@ function App() {
   return (
     <div className="App">
       <Router>
-        <Routes> 
+        <Routes>
           <Route path="/" element={
             <div>
+              {/* <Route path="/" element={<Home />} /> */}
+              <Route path="/login" element={<Login />} />
+              {/* <Route path="/login" element={<About />} /> */}
               <h1 className="text-3xl font-bold underline">CREATE A NEW USER:</h1>
               <NewUser />
               <br />

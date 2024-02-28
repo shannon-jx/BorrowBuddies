@@ -1,5 +1,6 @@
 import prisma from '../utils/prismaClient';
 import ListingDTO from '../dto/listing.dto';
+import { Prisma } from '@prisma/client';
 
 export const createListing = async (newListing: ListingDTO) => {
     try {
@@ -44,6 +45,19 @@ export const getListingById = async (listingId: number) => {
         throw error;
     }
 };
+
+export const updateListing = async (listingId: number, updateData: Prisma.ListingUpdateInput) => {
+    try {
+        const listing = await prisma.listing.update({
+            where: { id: listingId },
+            data: updateData,
+        });
+        return listing;
+    } catch (error) {
+        console.error(`Error updating listing with ID ${listingId}:`, error);
+        throw error;
+    }
+}
 
 export const deleteListing = async (listingId: number) => {
     await prisma.listing.delete({
