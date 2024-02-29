@@ -36,6 +36,12 @@ router.get('/listings/:listingId', (0, asyncWrapper_1.default)((req, res, next) 
         res.status(404).json({ message: 'Listing not found' });
     }
 })));
+router.put('/listings/:listingId', (0, asyncWrapper_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const listingId = parseInt(req.params.listingId);
+    const updateData = req.body;
+    const updatedListing = yield (0, listing_service_1.updateListing)(listingId, updateData);
+    res.status(200).json({ listing: updatedListing });
+})));
 router.delete('/listings/:listingId', (0, asyncWrapper_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const listingId = parseInt(req.params.listingId);
     yield (0, listing_service_1.deleteListing)(listingId);
