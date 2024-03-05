@@ -204,12 +204,37 @@ It only needs to be run when:
 npx prisma db seed
 ```
 
-### Running the Project
+### Running the Project (Backend)
+
+If there have been changes to the database:
+```powershell
+psql -U postgres
+DROP DATABASE borrowbuddies;
+CREATE DATABASE borrowbuddies;
+```
 ```bash
-# In the backend directory:
+cd backend
+npx prisma migrate deploy
+npm run build
+npx prisma db seed
+npm start
+```
+If there have been changes to the backend but not the database:
+```bash
+cd backend
 npm run build
 npm start
+```
+Otherwise:
+```bash
+cd backend
+npm start
+```
 
-# In a new terminal, in the frontend directory:
+### Running the Project (Frontend)
+
+```bash
+# In a new terminal:
+cd frontend
 npm start
 ```
