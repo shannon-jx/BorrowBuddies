@@ -83,8 +83,6 @@ CREATE TABLE "Order" (
     "updatedAt" TIMESTAMP(3) NOT NULL,
     "listingId" INTEGER NOT NULL,
     "offerId" INTEGER NOT NULL,
-    "lenderId" INTEGER NOT NULL,
-    "borrowerId" INTEGER NOT NULL,
     "reviewId" INTEGER,
 
     CONSTRAINT "Order_pkey" PRIMARY KEY ("id")
@@ -178,12 +176,6 @@ CREATE UNIQUE INDEX "Order_offerId_key" ON "Order"("offerId");
 CREATE INDEX "Order_listingId_idx" ON "Order"("listingId");
 
 -- CreateIndex
-CREATE INDEX "Order_lenderId_idx" ON "Order"("lenderId");
-
--- CreateIndex
-CREATE INDEX "Order_borrowerId_idx" ON "Order"("borrowerId");
-
--- CreateIndex
 CREATE UNIQUE INDEX "Review_orderId_key" ON "Review"("orderId");
 
 -- CreateIndex
@@ -212,12 +204,6 @@ ALTER TABLE "Order" ADD CONSTRAINT "Order_listingId_fkey" FOREIGN KEY ("listingI
 
 -- AddForeignKey
 ALTER TABLE "Order" ADD CONSTRAINT "Order_offerId_fkey" FOREIGN KEY ("offerId") REFERENCES "Offer"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "Order" ADD CONSTRAINT "Order_lenderId_fkey" FOREIGN KEY ("lenderId") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "Order" ADD CONSTRAINT "Order_borrowerId_fkey" FOREIGN KEY ("borrowerId") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "Review" ADD CONSTRAINT "Review_orderId_fkey" FOREIGN KEY ("orderId") REFERENCES "Order"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
