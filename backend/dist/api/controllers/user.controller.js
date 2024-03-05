@@ -14,12 +14,12 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = __importDefault(require("express"));
 const asyncWrapper_1 = __importDefault(require("../../utils/asyncWrapper"));
-const user_dto_1 = __importDefault(require("../../dto/user.dto"));
 const user_service_1 = require("../../services/user.service");
+const create_user_dto_1 = __importDefault(require("../../dto/create.user.dto"));
 const router = express_1.default.Router();
-router.post('/user', (0, asyncWrapper_1.default)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
-    const userDTO = new user_dto_1.default(req.body);
-    const user = yield (0, user_service_1.createUser)(userDTO);
+router.post('/users', (0, asyncWrapper_1.default)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
+    const createUserDTO = new create_user_dto_1.default(req.body);
+    const user = yield (0, user_service_1.createUser)(createUserDTO);
     res.status(201).json({ user });
 })));
 router.get('/users', (0, asyncWrapper_1.default)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {

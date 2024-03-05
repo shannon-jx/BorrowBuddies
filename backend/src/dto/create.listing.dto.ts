@@ -1,6 +1,6 @@
 import { Prisma } from '@prisma/client';
 
-class ListingDTO {
+class CreateListingDTO {
 
     data: Prisma.ListingCreateInput;
 
@@ -24,4 +24,4 @@ class ListingDTO {
     }
 }
 
-export default ListingDTO;
+export default CreateListingDTO;

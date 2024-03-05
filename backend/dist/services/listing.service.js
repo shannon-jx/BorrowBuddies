@@ -60,11 +60,11 @@ const getListingById = (listingId) => __awaiter(void 0, void 0, void 0, function
     }
 });
 exports.getListingById = getListingById;
-const updateListing = (listingId, updateData) => __awaiter(void 0, void 0, void 0, function* () {
+const updateListing = (listingId, updatedListing) => __awaiter(void 0, void 0, void 0, function* () {
     try {
         const listing = yield prismaClient_1.default.listing.update({
             where: { id: listingId },
-            data: updateData,
+            data: updatedListing.data,
         });
         return listing;
     }

@@ -14,12 +14,13 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = __importDefault(require("express"));
 const asyncWrapper_1 = __importDefault(require("../../utils/asyncWrapper"));
-const listing_dto_1 = __importDefault(require("../../dto/listing.dto"));
 const listing_service_1 = require("../../services/listing.service");
+const create_listing_dto_1 = __importDefault(require("../../dto/create.listing.dto"));
+const update_listing_dto_1 = __importDefault(require("../../dto/update.listing.dto"));
 const router = express_1.default.Router();
-router.post('/listing', (0, asyncWrapper_1.default)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
-    const listingDTO = new listing_dto_1.default(req.body);
-    const listing = yield (0, listing_service_1.createListing)(listingDTO);
+router.post('/listings', (0, asyncWrapper_1.default)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
+    const createListingDTO = new create_listing_dto_1.default(req.body);
+    const listing = yield (0, listing_service_1.createListing)(createListingDTO);
     res.status(201).json({ listing });
 })));
 router.get('/listings', (0, asyncWrapper_1.default)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
@@ -38,8 +39,8 @@ router.get('/listings/:listingId', (0, asyncWrapper_1.default)((req, res, next) 
 })));
 router.put('/listings/:listingId', (0, asyncWrapper_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const listingId = parseInt(req.params.listingId);
-    const updateData = req.body;
-    const updatedListing = yield (0, listing_service_1.updateListing)(listingId, updateData);
+    const updateListingDTO = new update_listing_dto_1.default(req.body);
+    const updatedListing = yield (0, listing_service_1.updateListing)(listingId, updateListingDTO);
     res.status(200).json({ listing: updatedListing });
 })));
 router.delete('/listings/:listingId', (0, asyncWrapper_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {

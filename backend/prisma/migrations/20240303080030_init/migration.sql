@@ -1,4 +1,7 @@
 -- CreateEnum
+CREATE TYPE "Gender" AS ENUM ('WOMAN', 'MAN', 'NON_BINARY', 'PREFER_NOT_TO_SAY');
+
+-- CreateEnum
 CREATE TYPE "ListingType" AS ENUM ('LENDER', 'BORROWER');
 
 -- CreateEnum
@@ -19,8 +22,9 @@ CREATE TABLE "User" (
     "username" TEXT NOT NULL,
     "email" TEXT NOT NULL,
     "password" TEXT NOT NULL,
-    "firstName" TEXT NOT NULL DEFAULT '',
-    "lastName" TEXT NOT NULL DEFAULT '',
+    "firstName" TEXT NOT NULL,
+    "lastName" TEXT NOT NULL,
+    "gender" "Gender" NOT NULL,
     "defaultPostalCode" INTEGER,
     "profileDescription" TEXT,
     "isBanned" BOOLEAN NOT NULL DEFAULT false,
@@ -54,7 +58,6 @@ CREATE TABLE "Listing" (
 -- CreateTable
 CREATE TABLE "Offer" (
     "id" SERIAL NOT NULL,
-    "requestedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "startDate" TIMESTAMP(3) NOT NULL,
     "endDate" TIMESTAMP(3) NOT NULL,
     "pricePerDay" DOUBLE PRECISION NOT NULL,

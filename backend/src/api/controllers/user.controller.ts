@@ -1,14 +1,14 @@
 import express, { Request, Response, NextFunction } from 'express';
 import asyncWrapper from '../../utils/asyncWrapper';
 
-import UserDTO from '../../dto/user.dto';
 import { createUser, getListingsByUserId, getUserById, getUsers } from '../../services/user.service';
+import CreateUserDTO from '../../dto/create.user.dto';
 
 const router = express.Router();
 
-router.post('/user', asyncWrapper(async (req: Request, res: Response, next: NextFunction) => {
-    const userDTO = new UserDTO(req.body);
-    const user = await createUser(userDTO);
+router.post('/users', asyncWrapper(async (req: Request, res: Response, next: NextFunction) => {
+    const createUserDTO = new CreateUserDTO(req.body);
+    const user = await createUser(createUserDTO);
     res.status(201).json({ user });
 }));
 

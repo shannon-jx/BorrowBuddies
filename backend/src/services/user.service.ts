@@ -1,7 +1,7 @@
 import prisma from '../utils/prismaClient';
-import UserDTO from '../dto/user.dto';
+import CreateUserDTO from '../dto/create.user.dto';
 
-export const createUser = async (newUser: UserDTO) => {
+export const createUser = async (newUser: CreateUserDTO) => {
     try {
         await newUser.validate();
         await newUser.hashPassword();

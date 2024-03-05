@@ -2,7 +2,7 @@ import Joi from 'joi';
 import bcrypt from 'bcryptjs';
 import { Prisma } from '@prisma/client';
 
-class UserDTO {
+class CreateUserDTO {
 
     data: Prisma.UserCreateInput;
 
@@ -10,6 +10,7 @@ class UserDTO {
         this.data = {
             firstName: data.firstName.trim(),
             lastName: data.lastName.trim(),
+            gender: data.gender,
             username: data.username.trim(),
             email: data.email.trim(),
             password: data.password.trim(),
@@ -37,4 +38,4 @@ class UserDTO {
     }
 }
 
-export default UserDTO;
+export default CreateUserDTO;

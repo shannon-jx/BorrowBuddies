@@ -1,14 +1,15 @@
 import express, { Request, Response, NextFunction } from 'express';
 import asyncWrapper from '../../utils/asyncWrapper';
 
-import ListingDTO from '../../dto/listing.dto';
 import { createListing, getListings, getListingById, deleteListing, updateListing } from '../../services/listing.service';
+import CreateListingDTO from '../../dto/create.listing.dto';
+import UpdateListingDTO from '../../dto/update.listing.dto';
 
 const router = express.Router();
 
-router.post('/listing', asyncWrapper(async (req: Request, res: Response, next: NextFunction) => {
-    const listingDTO = new ListingDTO(req.body);
-    const listing = await createListing(listingDTO);
+router.post('/listings', asyncWrapper(async (req: Request, res: Response, next: NextFunction) => {
+    const createListingDTO = new CreateListingDTO(req.body);
+    const listing = await createListing(createListingDTO);
     res.status(201).json({ listing });
 }));
 
@@ -29,8 +30,8 @@ router.get('/listings/:listingId', asyncWrapper(async (req: Request, res: Respon
 
 router.put('/listings/:listingId', asyncWrapper(async (req: Request, res: Response) => {
     const listingId = parseInt(req.params.listingId);
-    const updateData = req.body;
-    const updatedListing = await updateListing(listingId, updateData);
+    const updateListingDTO = new UpdateListingDTO(req.body);
+    const updatedListing = await updateListing(listingId, updateListingDTO);
     res.status(200).json({ listing: updatedListing });
 }));
 
