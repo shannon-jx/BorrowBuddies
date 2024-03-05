@@ -5,6 +5,7 @@ import Login from './pages/Login';
 import ViewUsers from './components/ViewUsers';
 import UserDetails from './components/UserDetails';
 import ViewListings from './components/ViewListings';
+import Home from "./pages/Homepage";
 
 function App() {
   return (
@@ -16,7 +17,8 @@ function App() {
           <Route path="/users/:userId" element={<UserDetails />} />
           <Route path="/view-users" element={<ViewUsers />} />
           <Route path="/view-listings" element={<ViewListings />} />
-        </Routes>
+          <Route path="/homepage" element={<Home />} />
+    </Routes>
       </Router>
     </div>
   );
