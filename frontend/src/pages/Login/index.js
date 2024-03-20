@@ -15,8 +15,8 @@ function Login() {
     <div className="bg-dark-blue flex flex-col justify-center items-center h-screen w-full font-poppins">
       {!register && (
         <>
-          <img src={Logo} className="sm: w-1/3 md:w-1/5 lg:1/12  pb-3" alt="Logo" /> 
-          <div className="flex flex-row justify-center items-center w-[80%] mt-5 bg-light-grey rounded-lg">
+          <img src={Logo} className="sm: w-1/3 md:w-1/5 lg:w-1/12 pb-3" alt="Logo" /> 
+          <div className="flex flex-row justify-center items-center w-[70%] mt-5 bg-light-grey rounded-lg">
             <div className="flex flex-col w-full md:w-3/4 justify-center items-center h-[60%] rounded-lg mt-[10%] mb-[10%]">
               <h1 className="flex flex-col justify-center items-center mb-3 font-semibold text-[18px] text-dark-blue">
                 Login
@@ -59,7 +59,7 @@ function Login() {
               </button>
             </div>
             <div
-              className="hidden md:flex flex-initial m-[20px] md:w-[60%] lg:w-[80%] xl:w-[80%]"
+              className="hidden md:flex flex-initial m-[20px] md:w-[60%] lg:w-[60%] xl:w-[60%]"
               style={{ maxWidth: "1000px" }}
             >
               <img
@@ -73,11 +73,11 @@ function Login() {
       )}
       {register && (
         <>
-          <img src={Logo} className="sm: w-1/3 md:w-1/5 lg:1/12  pb-3" alt="Logo" /> 
-          <div className="flex flex-row justify-center items-center w-[80%] mt-5 bg-light-grey rounded-lg">
-            <div className="flex flex-col w-full md:w-3/4 justify-center items-center h-[60%] rounded-lg mt-[10%] mb-[10%]">
+          <img src={Logo} className="sm: w-1/3 md:w-1/5 lg:w-1/12  pb-3" alt="Logo" /> 
+          <div className="flex flex-row justify-center items-center w-[70%] mt-5 bg-light-grey rounded-lg">
+            <div className="relative flex flex-col w-full md:w-3/4 justify-center items-center h-[60%] rounded-lg mt-[10%] mb-[10%]">
             <IoIosArrowBack
-                style={{ position:"absolute", top: '35%', left: '15%', zIndex: 10}}
+                className="absolute -top-12 md:-top-20 left-5 z-10 text-[15px] md:text-[20px]"
                 onClick={() => setRegister(false)}
             />
               <h1 className="flex flex-col justify-center items-center mb-3 font-semibold text-[18px] text-dark-blue">
@@ -136,7 +136,7 @@ function Login() {
               </button>
             </div>
             <div
-              className="hidden md:flex flex-initial m-[20px] md:w-[60%] lg:w-[80%] xl:w-[80%]"
+              className="hidden md:flex flex-initial m-[20px] md:w-[60%] lg:w-[60%] xl:w-[60%]"
               style={{ maxWidth: "1000px" }}
             >
               <img
