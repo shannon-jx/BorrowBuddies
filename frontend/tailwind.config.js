@@ -11,6 +11,7 @@ module.exports = {
         'turquoise': '#639599',
         'light-grey': '#ECECEC',
         'dark-grey': '#A5A5A5',
+        'red': '#E34850',
       },
       fontFamily: {
         'poppins': ['Poppins', 'sans-serif'], 

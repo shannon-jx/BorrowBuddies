@@ -3,21 +3,27 @@ import Background from "../../assets/images/auth_background.png";
 import { FcGoogle } from "react-icons/fc";
 import { IoIosArrowBack } from "react-icons/io";
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
+import Home from "../Home";
 
 
 function Login({ setRegister }) {
-
+  const { login } = useAuth();
   const [errorMessages, setErrorMessages] = useState({});
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const navigate = useNavigate();
 
-  // User Login info
+  // Dummy database
   const database = [
     {
-      username: "user1",
+      id: 1,
+      email: "email1",
       password: "pass1"
     },
     {
-      username: "user2",
+      id: 2,
+      email: "email2",
       password: "pass2"
     }
   ];
@@ -28,31 +34,27 @@ function Login({ setRegister }) {
   };
 
   const handleSubmit = (event) => {
-    //Prevent page reload
     event.preventDefault();
-
     var { email, pass } = document.forms[0];
     console.log("email : ", email.value);
     console.log("pass : ", pass.value);
 
-    // Find user login info
-    const userData = database.find((user) => user.username === email.value);
-
-    // Compare user info
+    // Verify user information
+    const userData = database.find((user) => user.email === email.value);
     if (userData) {
       if (userData.password !== pass.value) {
-        // Invalid password
         setErrorMessages({ name: "pass", message: errors.pass });
       } else {
         setIsSubmitted(true);
+        handleLogin(userData.id, email.value, pass.value)
+        navigate("/home");
       }
     } else {
-      // Username not found
       setErrorMessages({ name: "email", message: errors.email });
     }
   };
 
-  // Generate JSX code for error message
+  // Display error message
   const renderErrorMessage = (name) =>
     name === errorMessages.name && (
       <div className="mt-1 text-[10px] text-red">{errorMessages.message}</div>
@@ -60,6 +62,14 @@ function Login({ setRegister }) {
 
   const handleRegister = () => {
     setRegister(true);
+  };
+
+  const handleLogin = (id, email, password) => {
+    login({
+      id: id,
+      email: email,
+      password: password,
+    });
   };
 
     return (
