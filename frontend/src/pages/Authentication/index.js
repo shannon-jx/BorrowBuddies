@@ -9,9 +9,6 @@ import Register from "./Register";
 function Authentication() {
   const [register, setRegister] = useState(false);
 
-  const handleRegister = () => {
-    setRegister(true);
-  };
 
   return (
     <div className="bg-dark-blue flex flex-col justify-center items-center h-screen w-full font-poppins">
