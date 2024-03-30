@@ -41,4 +41,9 @@ router.get('/users/:userId/listings', (0, asyncWrapper_1.default)((req, res) => 
     const listings = yield (0, user_service_1.getListingsByUserId)(userId);
     res.json(listings);
 })));
+router.get('/users/:revieweeId/reviews', (0, asyncWrapper_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const revieweeId = parseInt(req.params.revieweeId);
+    const reviews = yield (0, user_service_1.getReviewsByRevieweeId)(revieweeId);
+    res.json(reviews);
+})));
 exports.default = router;

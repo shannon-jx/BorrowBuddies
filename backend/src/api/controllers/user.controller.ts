@@ -1,7 +1,7 @@
 import express, { Request, Response, NextFunction } from 'express';
 import asyncWrapper from '../../utils/asyncWrapper';
 
-import { createUser, getListingsByUserId, getUserById, getUsers } from '../../services/user.service';
+import { createUser, getUserById, getUsers, getListingsByUserId, getReviewsByRevieweeId } from '../../services/user.service';
 import CreateUserDTO from '../../dto/create.user.dto';
 
 const router = express.Router();
@@ -31,6 +31,12 @@ router.get('/users/:userId/listings', asyncWrapper(async (req: Request, res: Res
     const userId = parseInt(req.params.userId);
     const listings = await getListingsByUserId(userId);
     res.json(listings);
+}));
+
+router.get('/users/:revieweeId/reviews', asyncWrapper(async (req: Request, res: Response) => {
+    const revieweeId = parseInt(req.params.revieweeId);
+    const reviews = await getReviewsByRevieweeId(revieweeId);
+    res.json(reviews);
 }));
 
 export default router;

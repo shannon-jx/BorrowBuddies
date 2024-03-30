@@ -59,3 +59,26 @@ export const getListingsByUserId = async (userId: number) => {
         throw error;
     }
 };
+
+export const getReviewsByRevieweeId = async (revieweeId: number) => {
+    try {
+        const reviews = await prisma.review.findMany({
+            where: {
+                revieweeId: revieweeId,
+            },
+            include: {
+                order: true,
+                reviewer: {
+                    select: {
+                        firstName: true,
+                        lastName: true,
+                    }
+                },
+            },
+        });
+        return reviews;
+    } catch (error) {
+        console.error(`Error fetching reviews with Reviewee ID ${revieweeId}:`, error);
+        throw error;
+    }
+}
