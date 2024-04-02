@@ -1,24 +1,34 @@
-import express, { Request, Response, NextFunction } from 'express';
+import express, { Request, Response } from 'express';
 import asyncWrapper from '../../utils/asyncWrapper';
 
-import { createListing, getListings, getListingById, deleteListing, updateListing } from '../../services/listing.service';
 import CreateListingDTO from '../../dto/create.listing.dto';
 import UpdateListingDTO from '../../dto/update.listing.dto';
+import { createListing, deleteListing, getAllBorrowerListings, getAllLenderListings, getListingById, getListings, updateListing } from '../../services/listing.service';
 
 const router = express.Router();
 
-router.post('/listings', asyncWrapper(async (req: Request, res: Response, next: NextFunction) => {
+router.post('/listings', asyncWrapper(async (req: Request, res: Response) => {
     const createListingDTO = new CreateListingDTO(req.body);
     const listing = await createListing(createListingDTO);
     res.status(201).json({ listing });
 }));
 
-router.get('/listings', asyncWrapper(async (req: Request, res: Response, next: NextFunction) => {
+router.get('/listings', asyncWrapper(async (req: Request, res: Response) => {
     const listings = await getListings();
     res.status(200).json({ listings });
 }));
 
-router.get('/listings/:listingId', asyncWrapper(async (req: Request, res: Response, next: NextFunction) => {
+router.get('/listings/lender', asyncWrapper(async (req: Request, res: Response) => {
+    const listings = await getAllLenderListings();
+    res.status(200).json({ listings });
+}));
+
+router.get('/listings/borrower', asyncWrapper(async (req: Request, res: Response) => {
+    const listings = await getAllBorrowerListings();
+    res.status(200).json({ listings });
+}));
+
+router.get('/listings/:listingId', asyncWrapper(async (req: Request, res: Response) => {
     const listingId = parseInt(req.params.listingId);
     const listing = await getListingById(listingId);
     if (listing) {

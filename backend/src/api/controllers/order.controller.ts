@@ -1,24 +1,24 @@
-import express, { Request, Response, NextFunction } from 'express';
+import express, { Request, Response } from 'express';
 import asyncWrapper from '../../utils/asyncWrapper';
 
-import { createOrder, getOrderById, getOrders, updateOrder } from '../../services/order.service';
 import CreateOrderDTO from '../../dto/create.order.dto';
 import UpdateOrderDTO from '../../dto/update.order.dto';
+import { createOrder, getOrderById, getOrders, updateOrder } from '../../services/order.service';
 
 const router = express.Router();
 
-router.post('/orders', asyncWrapper(async (req: Request, res: Response, next: NextFunction) => {
+router.post('/orders', asyncWrapper(async (req: Request, res: Response) => {
     const createOrderDTO = new CreateOrderDTO(req.body);
     const order = await createOrder(createOrderDTO);
     res.status(201).json({ order });
 }));
 
-router.get('/orders', asyncWrapper(async (req: Request, res: Response, next: NextFunction) => {
+router.get('/orders', asyncWrapper(async (req: Request, res: Response) => {
     const orders = await getOrders();
     res.status(200).json({ orders });
 }));
 
-router.get('/orders/:orderId', asyncWrapper(async (req: Request, res: Response, next: NextFunction) => {
+router.get('/orders/:orderId', asyncWrapper(async (req: Request, res: Response) => {
     const orderId = parseInt(req.params.orderId);
     const order = await getOrderById(orderId);
     if (order) {

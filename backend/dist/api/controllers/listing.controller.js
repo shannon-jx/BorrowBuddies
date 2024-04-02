@@ -18,16 +18,24 @@ const listing_service_1 = require("../../services/listing.service");
 const create_listing_dto_1 = __importDefault(require("../../dto/create.listing.dto"));
 const update_listing_dto_1 = __importDefault(require("../../dto/update.listing.dto"));
 const router = express_1.default.Router();
-router.post('/listings', (0, asyncWrapper_1.default)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
+router.post('/listings', (0, asyncWrapper_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const createListingDTO = new create_listing_dto_1.default(req.body);
     const listing = yield (0, listing_service_1.createListing)(createListingDTO);
     res.status(201).json({ listing });
 })));
-router.get('/listings', (0, asyncWrapper_1.default)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
+router.get('/listings', (0, asyncWrapper_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const listings = yield (0, listing_service_1.getListings)();
     res.status(200).json({ listings });
 })));
-router.get('/listings/:listingId', (0, asyncWrapper_1.default)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
+router.get('/listings/lender', (0, asyncWrapper_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const listings = yield (0, listing_service_1.getAllLenderListings)();
+    res.status(200).json({ listings });
+})));
+router.get('/listings/borrower', (0, asyncWrapper_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const listings = yield (0, listing_service_1.getAllBorrowerListings)();
+    res.status(200).json({ listings });
+})));
+router.get('/listings/:listingId', (0, asyncWrapper_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const listingId = parseInt(req.params.listingId);
     const listing = yield (0, listing_service_1.getListingById)(listingId);
     if (listing) {

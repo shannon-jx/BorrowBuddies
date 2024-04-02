@@ -1,4 +1,6 @@
 import prisma from '../utils/prismaClient';
+
+import { ListingStatus } from '@prisma/client';
 import CreateUserDTO from '../dto/create.user.dto';
 import UpdateUserDTO from '../dto/update.user.dto';
 
@@ -70,6 +72,21 @@ export const getListingsByUserId = async (userId: number) => {
         return listings;
     } catch (error) {
         console.error(`Error fetching listings with User ID ${userId}:`, error);
+        throw error;
+    }
+};
+
+export const getUserListingsByListingStatus = async (userId: number, listingStatus: ListingStatus) => {
+    try {
+        const listings = await prisma.listing.findMany({
+            where: {
+                userId: userId,
+                listingStatus: listingStatus,
+            },
+        });
+        return listings;
+    } catch (error) {
+        console.error(`Error fetching listings with User ID ${userId} and Listing Status ${listingStatus}:`, error);
         throw error;
     }
 };

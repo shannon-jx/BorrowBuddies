@@ -4,7 +4,7 @@ class UpdateListingDTO {
     constructor(data) {
         var _a, _b, _c;
         this.data = {
-            type: data.type,
+            listingType: data.type,
             itemName: (_a = data.itemName) === null || _a === void 0 ? void 0 : _a.trim(),
             description: (_b = data.description) === null || _b === void 0 ? void 0 : _b.trim(),
             condition: (_c = data.condition) === null || _c === void 0 ? void 0 : _c.trim(),

@@ -40,7 +40,7 @@ CREATE TABLE "User" (
 -- CreateTable
 CREATE TABLE "Listing" (
     "id" SERIAL NOT NULL,
-    "type" "ListingType" NOT NULL,
+    "listingType" "ListingType" NOT NULL,
     "itemName" TEXT NOT NULL,
     "description" TEXT NOT NULL,
     "condition" TEXT NOT NULL,
@@ -148,7 +148,7 @@ CREATE UNIQUE INDEX "User_username_key" ON "User"("username");
 CREATE UNIQUE INDEX "User_email_key" ON "User"("email");
 
 -- CreateIndex
-CREATE INDEX "Listing_type_idx" ON "Listing"("type");
+CREATE INDEX "Listing_listingType_idx" ON "Listing"("listingType");
 
 -- CreateIndex
 CREATE INDEX "Listing_itemName_idx" ON "Listing"("itemName");

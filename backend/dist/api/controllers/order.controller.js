@@ -18,16 +18,16 @@ const order_service_1 = require("../../services/order.service");
 const create_order_dto_1 = __importDefault(require("../../dto/create.order.dto"));
 const update_order_dto_1 = __importDefault(require("../../dto/update.order.dto"));
 const router = express_1.default.Router();
-router.post('/orders', (0, asyncWrapper_1.default)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
+router.post('/orders', (0, asyncWrapper_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const createOrderDTO = new create_order_dto_1.default(req.body);
     const order = yield (0, order_service_1.createOrder)(createOrderDTO);
     res.status(201).json({ order });
 })));
-router.get('/orders', (0, asyncWrapper_1.default)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
+router.get('/orders', (0, asyncWrapper_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const orders = yield (0, order_service_1.getOrders)();
     res.status(200).json({ orders });
 })));
-router.get('/orders/:orderId', (0, asyncWrapper_1.default)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
+router.get('/orders/:orderId', (0, asyncWrapper_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const orderId = parseInt(req.params.orderId);
     const order = yield (0, order_service_1.getOrderById)(orderId);
     if (order) {

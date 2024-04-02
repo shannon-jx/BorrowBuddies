@@ -35,7 +35,7 @@ async function main() {
     // Listings
     const listing1 = await prisma.listing.create({
         data: {
-            type: ListingType.LENDER,
+            listingType: ListingType.LENDER,
             itemName: 'Drone',
             description: 'A high-quality drone.',
             condition: 'Like New',
@@ -50,7 +50,7 @@ async function main() {
 
     const listing2 = await prisma.listing.create({
         data: {
-            type: ListingType.LENDER,
+            listingType: ListingType.LENDER,
             itemName: 'Mountain Bike',
             description: 'Perfect for off-road adventures.',
             condition: 'Used',

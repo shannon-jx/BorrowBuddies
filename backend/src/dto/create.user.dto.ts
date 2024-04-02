@@ -1,6 +1,6 @@
-import Joi from 'joi';
-import bcrypt from 'bcryptjs';
 import { Prisma } from '@prisma/client';
+import bcrypt from 'bcryptjs';
+import Joi from 'joi';
 
 class CreateUserDTO {
 

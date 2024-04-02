@@ -39,7 +39,7 @@ model User {
 
 model Listing {
   id              Int             @id @default(autoincrement())
-  type            ListingType
+  listingType     ListingType
   itemName        String
   description     String
   condition       String
@@ -58,7 +58,7 @@ model Listing {
   orders          Order[]
   wishlists       WishlistItem[]
 
-  @@index([type])
+  @@index([listingType])
   @@index([itemName])
   @@index([productCategory])
   @@index([postalCode])

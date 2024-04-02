@@ -12,8 +12,9 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.deleteListing = exports.updateListing = exports.getListingById = exports.getListings = exports.createListing = void 0;
+exports.deleteListing = exports.updateListing = exports.getListingById = exports.getAllBorrowerListings = exports.getAllLenderListings = exports.getListings = exports.createListing = void 0;
 const prismaClient_1 = __importDefault(require("../utils/prismaClient"));
+const client_1 = require("@prisma/client");
 const createListing = (newListing) => __awaiter(void 0, void 0, void 0, function* () {
     try {
         const listing = yield prismaClient_1.default.listing.create({
@@ -42,6 +43,42 @@ const getListings = () => __awaiter(void 0, void 0, void 0, function* () {
     }
 });
 exports.getListings = getListings;
+const getAllLenderListings = () => __awaiter(void 0, void 0, void 0, function* () {
+    try {
+        const listings = yield prismaClient_1.default.listing.findMany({
+            where: {
+                listingType: client_1.ListingType.LENDER,
+            },
+            include: {
+                user: true,
+            },
+        });
+        return listings;
+    }
+    catch (error) {
+        console.error('Error fetching lender listings:', error);
+        throw error;
+    }
+});
+exports.getAllLenderListings = getAllLenderListings;
+const getAllBorrowerListings = () => __awaiter(void 0, void 0, void 0, function* () {
+    try {
+        const listings = yield prismaClient_1.default.listing.findMany({
+            where: {
+                listingType: client_1.ListingType.BORROWER,
+            },
+            include: {
+                user: true,
+            },
+        });
+        return listings;
+    }
+    catch (error) {
+        console.error('Error fetching borrower listings:', error);
+        throw error;
+    }
+});
+exports.getAllBorrowerListings = getAllBorrowerListings;
 const getListingById = (listingId) => __awaiter(void 0, void 0, void 0, function* () {
     try {
         const listing = yield prismaClient_1.default.listing.findUnique({

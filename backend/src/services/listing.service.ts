@@ -1,5 +1,6 @@
 import prisma from '../utils/prismaClient';
 
+import { ListingType } from '@prisma/client';
 import CreateListingDTO from '../dto/create.listing.dto';
 import UpdateListingDTO from '../dto/update.listing.dto';
 
@@ -25,6 +26,40 @@ export const getListings = async () => {
         return listings;
     } catch (error) {
         console.error('Error fetching listings:', error);
+        throw error;
+    }
+};
+
+export const getAllLenderListings = async () => {
+    try {
+        const listings = await prisma.listing.findMany({
+            where: {
+                listingType: ListingType.LENDER,
+            },
+            include: {
+                user: true,
+            },
+        });
+        return listings;
+    } catch (error) {
+        console.error('Error fetching lender listings:', error);
+        throw error;
+    }
+};
+
+export const getAllBorrowerListings = async () => {
+    try {
+        const listings = await prisma.listing.findMany({
+            where: {
+                listingType: ListingType.BORROWER,
+            },
+            include: {
+                user: true,
+            },
+        });
+        return listings;
+    } catch (error) {
+        console.error('Error fetching borrower listings:', error);
         throw error;
     }
 };
