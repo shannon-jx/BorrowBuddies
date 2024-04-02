@@ -18,6 +18,8 @@ model User {
   firstName          String
   lastName           String
   gender             Gender
+  contactNumber      String
+  birthday           DateTime
   defaultPostalCode  Int?
   profileDescription String?
   isBanned           Boolean   @default(false)

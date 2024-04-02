@@ -16,6 +16,7 @@ const express_1 = __importDefault(require("express"));
 const asyncWrapper_1 = __importDefault(require("../../utils/asyncWrapper"));
 const user_service_1 = require("../../services/user.service");
 const create_user_dto_1 = __importDefault(require("../../dto/create.user.dto"));
+const update_user_dto_1 = __importDefault(require("../../dto/update.user.dto"));
 const router = express_1.default.Router();
 router.post('/users', (0, asyncWrapper_1.default)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
     const createUserDTO = new create_user_dto_1.default(req.body);
@@ -35,6 +36,12 @@ router.get('/users/:userId', (0, asyncWrapper_1.default)((req, res, next) => __a
     else {
         res.status(404).json({ message: 'User not found' });
     }
+})));
+router.put('/users/:userId', (0, asyncWrapper_1.default)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
+    const userId = parseInt(req.params.userId);
+    const updateUserDTO = new update_user_dto_1.default(req.body);
+    const updatedUser = yield (0, user_service_1.updateUser)(userId, updateUserDTO);
+    res.status(200).json({ user: updatedUser });
 })));
 router.get('/users/:userId/listings', (0, asyncWrapper_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const userId = parseInt(req.params.userId);

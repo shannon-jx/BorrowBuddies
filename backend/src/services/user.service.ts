@@ -1,5 +1,6 @@
 import prisma from '../utils/prismaClient';
 import CreateUserDTO from '../dto/create.user.dto';
+import UpdateUserDTO from '../dto/update.user.dto';
 
 export const createUser = async (newUser: CreateUserDTO) => {
     try {
@@ -9,10 +10,10 @@ export const createUser = async (newUser: CreateUserDTO) => {
             data: newUser.data,
             select: {
                 id: true,
-                firstName: true,
-                lastName: true,
                 username: true,
                 email: true,
+                firstName: true,
+                lastName: true,
             }
         });
         return user;
@@ -42,6 +43,19 @@ export const getUserById = async (userId: number) => {
         return user;
     } catch (error) {
         console.error(`Error fetching user with ID ${userId}:`, error);
+        throw error;
+    }
+};
+
+export const updateUser = async (userId: number, updatedUser: UpdateUserDTO) => {
+    try {
+        const user = await prisma.user.update({
+            where: { id: userId },
+            data: updatedUser.data,
+        });
+        return user;
+    } catch (error) {
+        console.error(`Error updating user with ID ${userId}:`, error);
         throw error;
     }
 };

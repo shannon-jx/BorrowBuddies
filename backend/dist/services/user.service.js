@@ -12,7 +12,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getReviewsByRevieweeId = exports.getListingsByUserId = exports.getUserById = exports.getUsers = exports.createUser = void 0;
+exports.getReviewsByRevieweeId = exports.getListingsByUserId = exports.updateUser = exports.getUserById = exports.getUsers = exports.createUser = void 0;
 const prismaClient_1 = __importDefault(require("../utils/prismaClient"));
 const createUser = (newUser) => __awaiter(void 0, void 0, void 0, function* () {
     try {
@@ -22,10 +22,10 @@ const createUser = (newUser) => __awaiter(void 0, void 0, void 0, function* () {
             data: newUser.data,
             select: {
                 id: true,
-                firstName: true,
-                lastName: true,
                 username: true,
                 email: true,
+                firstName: true,
+                lastName: true,
             }
         });
         return user;
@@ -62,6 +62,20 @@ const getUserById = (userId) => __awaiter(void 0, void 0, void 0, function* () {
     }
 });
 exports.getUserById = getUserById;
+const updateUser = (userId, updatedUser) => __awaiter(void 0, void 0, void 0, function* () {
+    try {
+        const user = yield prismaClient_1.default.user.update({
+            where: { id: userId },
+            data: updatedUser.data,
+        });
+        return user;
+    }
+    catch (error) {
+        console.error(`Error updating user with ID ${userId}:`, error);
+        throw error;
+    }
+});
+exports.updateUser = updateUser;
 const getListingsByUserId = (userId) => __awaiter(void 0, void 0, void 0, function* () {
     try {
         const listings = yield prismaClient_1.default.listing.findMany({
@@ -84,6 +98,7 @@ const getReviewsByRevieweeId = (revieweeId) => __awaiter(void 0, void 0, void 0,
                 revieweeId: revieweeId,
             },
             include: {
+                order: true,
                 reviewer: {
                     select: {
                         firstName: true,

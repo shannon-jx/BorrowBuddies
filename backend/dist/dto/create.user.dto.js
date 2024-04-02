@@ -17,22 +17,27 @@ const bcryptjs_1 = __importDefault(require("bcryptjs"));
 class CreateUserDTO {
     constructor(data) {
         this.data = {
-            firstName: data.firstName.trim(),
-            lastName: data.lastName.trim(),
-            gender: data.gender,
             username: data.username.trim(),
             email: data.email.trim(),
             password: data.password.trim(),
+            firstName: data.firstName.trim(),
+            lastName: data.lastName.trim(),
+            gender: data.gender,
+            contactNumber: data.contactNumber.trim(),
+            birthday: data.birthday,
         };
     }
     validate() {
         return __awaiter(this, void 0, void 0, function* () {
             const schema = joi_1.default.object({
-                firstName: joi_1.default.string().required(),
-                lastName: joi_1.default.string().required(),
                 username: joi_1.default.string().alphanum().min(3).max(30).required(),
                 email: joi_1.default.string().email().required(),
                 password: joi_1.default.string().min(6).required(),
+                firstName: joi_1.default.string().required(),
+                lastName: joi_1.default.string().required(),
+                gender: joi_1.default.string().valid('WOMAN', 'MAN', 'NON_BINARY', 'PREFER_NOT_TO_SAY').required(),
+                contactNumber: joi_1.default.string().required(),
+                birthday: joi_1.default.date().iso().required()
             });
             const { error } = yield schema.validateAsync(this.data);
             if (error) {

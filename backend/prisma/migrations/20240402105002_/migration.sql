@@ -25,6 +25,8 @@ CREATE TABLE "User" (
     "firstName" TEXT NOT NULL,
     "lastName" TEXT NOT NULL,
     "gender" "Gender" NOT NULL,
+    "contactNumber" TEXT NOT NULL,
+    "birthday" TIMESTAMP(3) NOT NULL,
     "defaultPostalCode" INTEGER,
     "profileDescription" TEXT,
     "isBanned" BOOLEAN NOT NULL DEFAULT false,

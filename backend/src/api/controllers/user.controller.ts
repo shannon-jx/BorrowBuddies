@@ -1,8 +1,9 @@
 import express, { Request, Response, NextFunction } from 'express';
 import asyncWrapper from '../../utils/asyncWrapper';
 
-import { createUser, getUserById, getUsers, getListingsByUserId, getReviewsByRevieweeId } from '../../services/user.service';
+import { createUser, getUserById, getUsers, getListingsByUserId, getReviewsByRevieweeId, updateUser } from '../../services/user.service';
 import CreateUserDTO from '../../dto/create.user.dto';
+import UpdateUserDTO from '../../dto/update.user.dto';
 
 const router = express.Router();
 
@@ -25,6 +26,13 @@ router.get('/users/:userId', asyncWrapper(async (req: Request, res: Response, ne
     } else {
         res.status(404).json({ message: 'User not found' });
     }
+}));
+
+router.put('/users/:userId', asyncWrapper(async (req: Request, res: Response, next: NextFunction) => {
+    const userId = parseInt(req.params.userId);
+    const updateUserDTO = new UpdateUserDTO(req.body);
+    const updatedUser = await updateUser(userId, updateUserDTO);
+    res.status(200).json({ user: updatedUser });
 }));
 
 router.get('/users/:userId/listings', asyncWrapper(async (req: Request, res: Response) => {

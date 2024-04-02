@@ -7,23 +7,27 @@ async function main() {
     // Users
     const alice = await prisma.user.create({
         data: {
-            firstName: 'Alice',
-            lastName: 'Doe',
-            gender: Gender.WOMAN,
             username: 'alice123',
             email: 'alice@example.com',
             password: 'password',
+            firstName: 'Alice',
+            lastName: 'Doe',
+            gender: Gender.WOMAN,
+            contactNumber: '91234567',
+            birthday: new Date('1990-01-01T00:00:00Z'),
         },
     });
 
     const bob = await prisma.user.create({
         data: {
-            firstName: 'Bob',
-            lastName: 'Smith',
-            gender: Gender.PREFER_NOT_TO_SAY,
             username: 'bob456',
             email: 'bob@example.com',
             password: 'password',
+            firstName: 'Bob',
+            lastName: 'Smith',
+            gender: Gender.PREFER_NOT_TO_SAY,
+            contactNumber: '98765432',
+            birthday: new Date('1995-01-01T00:00:00Z'),
         },
     });
 
