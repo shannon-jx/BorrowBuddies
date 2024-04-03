@@ -47,7 +47,7 @@ router.put('/users/:userId', (0, asyncWrapper_1.default)((req, res) => __awaiter
 router.get('/users/:userId/listings', (0, asyncWrapper_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const userId = parseInt(req.params.userId);
     const listings = yield (0, user_service_1.getListingsByUserId)(userId);
-    res.json(listings);
+    res.json({ listings });
 })));
 router.get('/users/:userId/listings/:listingStatus', (0, asyncWrapper_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const userId = parseInt(req.params.userId);
@@ -56,11 +56,11 @@ router.get('/users/:userId/listings/:listingStatus', (0, asyncWrapper_1.default)
         return res.status(400).json({ message: "Invalid listing status" });
     }
     const listings = yield (0, user_service_1.getUserListingsByListingStatus)(userId, listingStatus);
-    res.json(listings);
+    res.json({ listings });
 })));
 router.get('/users/:revieweeId/reviews', (0, asyncWrapper_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const revieweeId = parseInt(req.params.revieweeId);
     const reviews = yield (0, user_service_1.getReviewsByRevieweeId)(revieweeId);
-    res.json(reviews);
+    res.json({ reviews });
 })));
 exports.default = router;

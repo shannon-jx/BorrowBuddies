@@ -49,6 +49,8 @@ CREATE TABLE "Listing" (
     "pricePerDay" DOUBLE PRECISION NOT NULL,
     "depositAmount" DOUBLE PRECISION,
     "postalCode" INTEGER NOT NULL,
+    "latitude" DOUBLE PRECISION,
+    "longitude" DOUBLE PRECISION,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
     "listingStatus" "ListingStatus" NOT NULL,
@@ -157,7 +159,7 @@ CREATE INDEX "Listing_itemName_idx" ON "Listing"("itemName");
 CREATE INDEX "Listing_productCategory_idx" ON "Listing"("productCategory");
 
 -- CreateIndex
-CREATE INDEX "Listing_postalCode_idx" ON "Listing"("postalCode");
+CREATE INDEX "Listing_latitude_longitude_idx" ON "Listing"("latitude", "longitude");
 
 -- CreateIndex
 CREATE INDEX "Offer_listingId_idx" ON "Offer"("listingId");

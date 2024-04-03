@@ -6,7 +6,7 @@ class UpdateListingDTO {
 
     constructor(data: any) {
         this.data = {
-            listingType: data.type,
+            listingType: data.listingType,
             itemName: data.itemName?.trim(),
             description: data.description?.trim(),
             condition: data.condition?.trim(),

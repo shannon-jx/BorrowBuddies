@@ -4,9 +4,9 @@ class CreateListingDTO {
 
     data: Prisma.ListingCreateInput;
 
-    constructor(data: any) {
+    constructor(data: any, latitude: number, longitude: number) {
         this.data = {
-            listingType: data.type,
+            listingType: data.listingType,
             itemName: data.itemName.trim(),
             description: data.description.trim(),
             condition: data.condition.trim(),
@@ -14,6 +14,8 @@ class CreateListingDTO {
             pricePerDay: data.pricePerDay,
             depositAmount: data.depositAmount ?? null,
             postalCode: data.postalCode,
+            latitude: latitude,
+            longitude: longitude,
             listingStatus: data.listingStatus,
             user: {
                 connect: {

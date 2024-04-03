@@ -14,12 +14,14 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = __importDefault(require("express"));
 const asyncWrapper_1 = __importDefault(require("../../utils/asyncWrapper"));
-const listing_service_1 = require("../../services/listing.service");
 const create_listing_dto_1 = __importDefault(require("../../dto/create.listing.dto"));
 const update_listing_dto_1 = __importDefault(require("../../dto/update.listing.dto"));
+const geolocator_service_1 = require("../../services/geolocator.service");
+const listing_service_1 = require("../../services/listing.service");
 const router = express_1.default.Router();
 router.post('/listings', (0, asyncWrapper_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
-    const createListingDTO = new create_listing_dto_1.default(req.body);
+    const { latitude, longitude } = yield geolocator_service_1.geolocatorService.getCoordinatesByPostalCode(req.body.postalCode);
+    const createListingDTO = new create_listing_dto_1.default(req.body, latitude, longitude);
     const listing = yield (0, listing_service_1.createListing)(createListingDTO);
     res.status(201).json({ listing });
 })));

@@ -3,12 +3,14 @@ import asyncWrapper from '../../utils/asyncWrapper';
 
 import CreateListingDTO from '../../dto/create.listing.dto';
 import UpdateListingDTO from '../../dto/update.listing.dto';
+import { geolocatorService } from '../../services/geolocator.service';
 import { createListing, deleteListing, getAllBorrowerListings, getAllLenderListings, getListingById, getListings, updateListing } from '../../services/listing.service';
 
 const router = express.Router();
 
 router.post('/listings', asyncWrapper(async (req: Request, res: Response) => {
-    const createListingDTO = new CreateListingDTO(req.body);
+    const { latitude, longitude } = await geolocatorService.getCoordinatesByPostalCode(req.body.postalCode);
+    const createListingDTO = new CreateListingDTO(req.body, latitude, longitude);
     const listing = await createListing(createListingDTO);
     res.status(201).json({ listing });
 }));

@@ -48,6 +48,8 @@ model Listing {
   pricePerDay     Float
   depositAmount   Float?
   postalCode      Int
+  latitude        Float?
+  longitude       Float?
   createdAt       DateTime        @default(now())
   updatedAt       DateTime        @updatedAt
   listingStatus   ListingStatus
@@ -61,7 +63,7 @@ model Listing {
   @@index([listingType])
   @@index([itemName])
   @@index([productCategory])
-  @@index([postalCode])
+  @@index([latitude, longitude])
 }
 
 model Offer {

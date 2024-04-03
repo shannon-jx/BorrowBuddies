@@ -14,9 +14,9 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = __importDefault(require("express"));
 const asyncWrapper_1 = __importDefault(require("../../utils/asyncWrapper"));
-const offer_service_1 = require("../../services/offer.service");
 const create_offer_dto_1 = __importDefault(require("../../dto/create.offer.dto"));
 const update_offer_dto_1 = __importDefault(require("../../dto/update.offer.dto"));
+const offer_service_1 = require("../../services/offer.service");
 const router = express_1.default.Router();
 router.post('/offers', (0, asyncWrapper_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const createOfferDTO = new create_offer_dto_1.default(req.body);
