@@ -13,21 +13,21 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = __importDefault(require("express"));
-const asyncWrapper_1 = __importDefault(require("../../utils/asyncWrapper"));
+const asyncwrapper_utils_1 = __importDefault(require("../../utils/asyncwrapper.utils"));
 const create_offer_dto_1 = __importDefault(require("../../dto/create.offer.dto"));
 const update_offer_dto_1 = __importDefault(require("../../dto/update.offer.dto"));
 const offer_service_1 = require("../../services/offer.service");
 const router = express_1.default.Router();
-router.post('/offers', (0, asyncWrapper_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+router.post('/offers', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const createOfferDTO = new create_offer_dto_1.default(req.body);
     const offer = yield (0, offer_service_1.createOffer)(createOfferDTO);
     res.status(201).json({ offer });
 })));
-router.get('/offers', (0, asyncWrapper_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+router.get('/offers', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const offers = yield (0, offer_service_1.getOffers)();
     res.status(200).json({ offers });
 })));
-router.get('/offers/:offerId', (0, asyncWrapper_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+router.get('/offers/:offerId', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const offerId = parseInt(req.params.offerId);
     const offer = yield (0, offer_service_1.getOfferById)(offerId);
     if (offer) {
@@ -37,7 +37,7 @@ router.get('/offers/:offerId', (0, asyncWrapper_1.default)((req, res) => __await
         res.status(404).json({ message: 'Offer not found' });
     }
 })));
-router.put('/offers/:offerId', (0, asyncWrapper_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+router.put('/offers/:offerId', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const offerId = parseInt(req.params.offerId);
     const updateOfferDTO = new update_offer_dto_1.default(req.body);
     const updatedOffer = yield (0, offer_service_1.updateOffer)(offerId, updateOfferDTO);

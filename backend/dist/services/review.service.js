@@ -13,10 +13,10 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.getReviewById = exports.getReviews = exports.createReview = void 0;
-const prismaClient_1 = __importDefault(require("../utils/prismaClient"));
+const prismaclient_utils_1 = __importDefault(require("../utils/prismaclient.utils"));
 const createReview = (newReview) => __awaiter(void 0, void 0, void 0, function* () {
     try {
-        const review = yield prismaClient_1.default.review.create({
+        const review = yield prismaclient_utils_1.default.review.create({
             data: newReview.data,
         });
         return review;
@@ -29,7 +29,7 @@ const createReview = (newReview) => __awaiter(void 0, void 0, void 0, function* 
 exports.createReview = createReview;
 const getReviews = () => __awaiter(void 0, void 0, void 0, function* () {
     try {
-        const reviews = yield prismaClient_1.default.review.findMany({
+        const reviews = yield prismaclient_utils_1.default.review.findMany({
             include: {
                 order: true,
                 reviewer: {
@@ -50,7 +50,7 @@ const getReviews = () => __awaiter(void 0, void 0, void 0, function* () {
 exports.getReviews = getReviews;
 const getReviewById = (reviewId) => __awaiter(void 0, void 0, void 0, function* () {
     try {
-        const review = yield prismaClient_1.default.review.findUnique({
+        const review = yield prismaclient_utils_1.default.review.findUnique({
             where: {
                 id: reviewId,
             },

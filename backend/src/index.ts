@@ -1,6 +1,7 @@
-import express, { Request, Response, NextFunction } from 'express';
 import cors from 'cors';
+import express, { NextFunction, Request, Response } from 'express';
 import routes from './api/routes/routes';
+import ErrorHandler from './utils/error.utils';
 
 require('dotenv').config();
 
@@ -20,10 +21,14 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 });
 
 app.use((err: any, req: Request, res: Response, next: NextFunction) => {
+    if (err instanceof ErrorHandler) {
+        const status = err.statusCode || 500;
+        const message = err.message || 'Something went wrong';
+        const errorDetails = err.errorDetails;
+        return res.status(status).json({ status: 'error', message, ...(errorDetails ? { errorDetails } : {}) });
+    }
     console.error('Unhandled error:', err);
-    const status = err.status || 500;
-    const message = err.message || 'Something went wrong';
-    res.status(status).json({ status: 'error', message });
+    res.status(500).json({ status: 'error', message: 'Something went wrong' });
 });
 
 const PORT = process.env.PORT || 3001;

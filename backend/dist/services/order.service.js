@@ -13,10 +13,10 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.updateOrder = exports.getOrderById = exports.getOrders = exports.createOrder = void 0;
-const prismaClient_1 = __importDefault(require("../utils/prismaClient"));
+const prismaclient_utils_1 = __importDefault(require("../utils/prismaclient.utils"));
 const createOrder = (newOrder) => __awaiter(void 0, void 0, void 0, function* () {
     try {
-        const order = yield prismaClient_1.default.order.create({
+        const order = yield prismaclient_utils_1.default.order.create({
             data: newOrder.data,
         });
         return order;
@@ -29,7 +29,7 @@ const createOrder = (newOrder) => __awaiter(void 0, void 0, void 0, function* ()
 exports.createOrder = createOrder;
 const getOrders = () => __awaiter(void 0, void 0, void 0, function* () {
     try {
-        const orders = yield prismaClient_1.default.order.findMany({
+        const orders = yield prismaclient_utils_1.default.order.findMany({
             include: {
                 offer: {
                     include: {
@@ -49,7 +49,7 @@ const getOrders = () => __awaiter(void 0, void 0, void 0, function* () {
 exports.getOrders = getOrders;
 const getOrderById = (orderId) => __awaiter(void 0, void 0, void 0, function* () {
     try {
-        const order = yield prismaClient_1.default.order.findUnique({
+        const order = yield prismaclient_utils_1.default.order.findUnique({
             where: {
                 id: orderId,
             }
@@ -64,7 +64,7 @@ const getOrderById = (orderId) => __awaiter(void 0, void 0, void 0, function* ()
 exports.getOrderById = getOrderById;
 const updateOrder = (orderId, updatedOrder) => __awaiter(void 0, void 0, void 0, function* () {
     try {
-        const order = yield prismaClient_1.default.order.update({
+        const order = yield prismaclient_utils_1.default.order.update({
             where: { id: orderId },
             data: updatedOrder.data,
         });

@@ -13,12 +13,13 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.getReviewsByRevieweeId = exports.getUserListingsByListingStatus = exports.getListingsByUserId = exports.updateUser = exports.getUserById = exports.getUsers = exports.createUser = void 0;
-const prismaClient_1 = __importDefault(require("../utils/prismaClient"));
+const prismaclient_utils_1 = __importDefault(require("../utils/prismaclient.utils"));
+const error_utils_1 = require("../utils/error.utils");
 const createUser = (newUser) => __awaiter(void 0, void 0, void 0, function* () {
     try {
         yield newUser.validate();
         yield newUser.hashPassword();
-        const user = yield prismaClient_1.default.user.create({
+        const user = yield prismaclient_utils_1.default.user.create({
             data: newUser.data,
             select: {
                 id: true,
@@ -38,7 +39,7 @@ const createUser = (newUser) => __awaiter(void 0, void 0, void 0, function* () {
 exports.createUser = createUser;
 const getUsers = () => __awaiter(void 0, void 0, void 0, function* () {
     try {
-        const users = yield prismaClient_1.default.user.findMany();
+        const users = yield prismaclient_utils_1.default.user.findMany();
         return users;
     }
     catch (error) {
@@ -49,11 +50,14 @@ const getUsers = () => __awaiter(void 0, void 0, void 0, function* () {
 exports.getUsers = getUsers;
 const getUserById = (userId) => __awaiter(void 0, void 0, void 0, function* () {
     try {
-        const user = yield prismaClient_1.default.user.findUnique({
+        const user = yield prismaclient_utils_1.default.user.findUnique({
             where: {
                 id: userId,
             },
         });
+        if (!user) {
+            throw new error_utils_1.NotFoundError(`User with ID ${userId} not found`);
+        }
         return user;
     }
     catch (error) {
@@ -64,7 +68,7 @@ const getUserById = (userId) => __awaiter(void 0, void 0, void 0, function* () {
 exports.getUserById = getUserById;
 const updateUser = (userId, updatedUser) => __awaiter(void 0, void 0, void 0, function* () {
     try {
-        const user = yield prismaClient_1.default.user.update({
+        const user = yield prismaclient_utils_1.default.user.update({
             where: { id: userId },
             data: updatedUser.data,
         });
@@ -78,7 +82,7 @@ const updateUser = (userId, updatedUser) => __awaiter(void 0, void 0, void 0, fu
 exports.updateUser = updateUser;
 const getListingsByUserId = (userId) => __awaiter(void 0, void 0, void 0, function* () {
     try {
-        const listings = yield prismaClient_1.default.listing.findMany({
+        const listings = yield prismaclient_utils_1.default.listing.findMany({
             where: {
                 userId: userId,
             },
@@ -93,7 +97,7 @@ const getListingsByUserId = (userId) => __awaiter(void 0, void 0, void 0, functi
 exports.getListingsByUserId = getListingsByUserId;
 const getUserListingsByListingStatus = (userId, listingStatus) => __awaiter(void 0, void 0, void 0, function* () {
     try {
-        const listings = yield prismaClient_1.default.listing.findMany({
+        const listings = yield prismaclient_utils_1.default.listing.findMany({
             where: {
                 userId: userId,
                 listingStatus: listingStatus,
@@ -109,7 +113,7 @@ const getUserListingsByListingStatus = (userId, listingStatus) => __awaiter(void
 exports.getUserListingsByListingStatus = getUserListingsByListingStatus;
 const getReviewsByRevieweeId = (revieweeId) => __awaiter(void 0, void 0, void 0, function* () {
     try {
-        const reviews = yield prismaClient_1.default.review.findMany({
+        const reviews = yield prismaclient_utils_1.default.review.findMany({
             where: {
                 revieweeId: revieweeId,
             },

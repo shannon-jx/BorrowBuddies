@@ -13,22 +13,22 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = __importDefault(require("express"));
-const asyncWrapper_1 = __importDefault(require("../../utils/asyncWrapper"));
+const asyncwrapper_utils_1 = __importDefault(require("../../utils/asyncwrapper.utils"));
 const client_1 = require("@prisma/client");
 const create_user_dto_1 = __importDefault(require("../../dto/create.user.dto"));
 const update_user_dto_1 = __importDefault(require("../../dto/update.user.dto"));
 const user_service_1 = require("../../services/user.service");
 const router = express_1.default.Router();
-router.post('/users', (0, asyncWrapper_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+router.post('/users', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const createUserDTO = new create_user_dto_1.default(req.body);
     const user = yield (0, user_service_1.createUser)(createUserDTO);
     res.status(201).json({ user });
 })));
-router.get('/users', (0, asyncWrapper_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+router.get('/users', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const users = yield (0, user_service_1.getUsers)();
     res.status(200).json({ users });
 })));
-router.get('/users/:userId', (0, asyncWrapper_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+router.get('/users/:userId', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const userId = parseInt(req.params.userId);
     const user = yield (0, user_service_1.getUserById)(userId);
     if (user) {
@@ -38,18 +38,18 @@ router.get('/users/:userId', (0, asyncWrapper_1.default)((req, res) => __awaiter
         res.status(404).json({ message: 'User not found' });
     }
 })));
-router.put('/users/:userId', (0, asyncWrapper_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+router.put('/users/:userId', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const userId = parseInt(req.params.userId);
     const updateUserDTO = new update_user_dto_1.default(req.body);
     const updatedUser = yield (0, user_service_1.updateUser)(userId, updateUserDTO);
     res.status(200).json({ user: updatedUser });
 })));
-router.get('/users/:userId/listings', (0, asyncWrapper_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+router.get('/users/:userId/listings', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const userId = parseInt(req.params.userId);
     const listings = yield (0, user_service_1.getListingsByUserId)(userId);
     res.json({ listings });
 })));
-router.get('/users/:userId/listings/:listingStatus', (0, asyncWrapper_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+router.get('/users/:userId/listings/:listingStatus', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const userId = parseInt(req.params.userId);
     const listingStatus = req.params.listingStatus.toUpperCase();
     if (!Object.values(client_1.ListingStatus).includes(listingStatus)) {
@@ -58,7 +58,7 @@ router.get('/users/:userId/listings/:listingStatus', (0, asyncWrapper_1.default)
     const listings = yield (0, user_service_1.getUserListingsByListingStatus)(userId, listingStatus);
     res.json({ listings });
 })));
-router.get('/users/:revieweeId/reviews', (0, asyncWrapper_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+router.get('/users/:revieweeId/reviews', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const revieweeId = parseInt(req.params.revieweeId);
     const reviews = yield (0, user_service_1.getReviewsByRevieweeId)(revieweeId);
     res.json({ reviews });

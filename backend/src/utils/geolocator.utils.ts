@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-class GeolocatorService {
+class Geolocator {
     async getCoordinatesByPostalCode(postalCode: string): Promise<{ latitude: number, longitude: number }> {
         const url = `https://www.onemap.gov.sg/api/common/elastic/search?searchVal=${postalCode}&returnGeom=Y&getAddrDetails=N`;
         try {
@@ -20,4 +20,4 @@ class GeolocatorService {
     }
 }
 
-export const geolocatorService = new GeolocatorService();
+export const geolocator = new Geolocator();

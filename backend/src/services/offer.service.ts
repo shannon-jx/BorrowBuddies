@@ -1,4 +1,4 @@
-import prisma from "../utils/prismaClient";
+import prisma from "../utils/prismaclient.utils";
 
 import CreateOfferDTO from "../dto/create.offer.dto";
 import UpdateOfferDTO from "../dto/update.offer.dto";

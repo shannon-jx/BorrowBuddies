@@ -13,11 +13,11 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.deleteListing = exports.updateListing = exports.getListingById = exports.getAllBorrowerListings = exports.getAllLenderListings = exports.getListings = exports.createListing = void 0;
-const prismaClient_1 = __importDefault(require("../utils/prismaClient"));
+const prismaclient_utils_1 = __importDefault(require("../utils/prismaclient.utils"));
 const client_1 = require("@prisma/client");
 const createListing = (newListing) => __awaiter(void 0, void 0, void 0, function* () {
     try {
-        const listing = yield prismaClient_1.default.listing.create({
+        const listing = yield prismaclient_utils_1.default.listing.create({
             data: newListing.data,
         });
         return listing;
@@ -30,7 +30,7 @@ const createListing = (newListing) => __awaiter(void 0, void 0, void 0, function
 exports.createListing = createListing;
 const getListings = () => __awaiter(void 0, void 0, void 0, function* () {
     try {
-        const listings = yield prismaClient_1.default.listing.findMany({
+        const listings = yield prismaclient_utils_1.default.listing.findMany({
             include: {
                 user: true,
             },
@@ -45,7 +45,7 @@ const getListings = () => __awaiter(void 0, void 0, void 0, function* () {
 exports.getListings = getListings;
 const getAllLenderListings = () => __awaiter(void 0, void 0, void 0, function* () {
     try {
-        const listings = yield prismaClient_1.default.listing.findMany({
+        const listings = yield prismaclient_utils_1.default.listing.findMany({
             where: {
                 listingType: client_1.ListingType.LENDER,
             },
@@ -63,7 +63,7 @@ const getAllLenderListings = () => __awaiter(void 0, void 0, void 0, function* (
 exports.getAllLenderListings = getAllLenderListings;
 const getAllBorrowerListings = () => __awaiter(void 0, void 0, void 0, function* () {
     try {
-        const listings = yield prismaClient_1.default.listing.findMany({
+        const listings = yield prismaclient_utils_1.default.listing.findMany({
             where: {
                 listingType: client_1.ListingType.BORROWER,
             },
@@ -81,7 +81,7 @@ const getAllBorrowerListings = () => __awaiter(void 0, void 0, void 0, function*
 exports.getAllBorrowerListings = getAllBorrowerListings;
 const getListingById = (listingId) => __awaiter(void 0, void 0, void 0, function* () {
     try {
-        const listing = yield prismaClient_1.default.listing.findUnique({
+        const listing = yield prismaclient_utils_1.default.listing.findUnique({
             where: {
                 id: listingId,
             },
@@ -99,7 +99,7 @@ const getListingById = (listingId) => __awaiter(void 0, void 0, void 0, function
 exports.getListingById = getListingById;
 const updateListing = (listingId, updatedListing) => __awaiter(void 0, void 0, void 0, function* () {
     try {
-        const listing = yield prismaClient_1.default.listing.update({
+        const listing = yield prismaclient_utils_1.default.listing.update({
             where: { id: listingId },
             data: updatedListing.data,
         });
@@ -112,7 +112,7 @@ const updateListing = (listingId, updatedListing) => __awaiter(void 0, void 0, v
 });
 exports.updateListing = updateListing;
 const deleteListing = (listingId) => __awaiter(void 0, void 0, void 0, function* () {
-    yield prismaClient_1.default.listing.delete({
+    yield prismaclient_utils_1.default.listing.delete({
         where: {
             id: listingId,
         },

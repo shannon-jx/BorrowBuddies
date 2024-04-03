@@ -1,4 +1,4 @@
-import prisma from '../utils/prismaClient';
+import prisma from '../utils/prismaclient.utils';
 
 import { ListingType } from '@prisma/client';
 import CreateListingDTO from '../dto/create.listing.dto';

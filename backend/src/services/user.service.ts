@@ -1,8 +1,10 @@
-import prisma from '../utils/prismaClient';
+import prisma from '../utils/prismaclient.utils';
 
 import { ListingStatus } from '@prisma/client';
 import CreateUserDTO from '../dto/create.user.dto';
 import UpdateUserDTO from '../dto/update.user.dto';
+
+import { NotFoundError } from '../utils/error.utils';
 
 export const createUser = async (newUser: CreateUserDTO) => {
     try {
@@ -42,6 +44,9 @@ export const getUserById = async (userId: number) => {
                 id: userId,
             },
         });
+        if (!user) {
+            throw new NotFoundError(`User with ID ${userId} not found`);
+        }
         return user;
     } catch (error) {
         console.error(`Error fetching user with ID ${userId}:`, error);

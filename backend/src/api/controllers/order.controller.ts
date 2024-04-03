@@ -1,5 +1,5 @@
 import express, { Request, Response } from 'express';
-import asyncWrapper from '../../utils/asyncWrapper';
+import asyncWrapper from '../../utils/asyncwrapper.utils';
 
 import CreateOrderDTO from '../../dto/create.order.dto';
 import UpdateOrderDTO from '../../dto/update.order.dto';

@@ -1,5 +1,5 @@
 import express, { Request, Response } from 'express';
-import asyncWrapper from '../../utils/asyncWrapper';
+import asyncWrapper from '../../utils/asyncwrapper.utils';
 
 import { ListingStatus } from '@prisma/client';
 
