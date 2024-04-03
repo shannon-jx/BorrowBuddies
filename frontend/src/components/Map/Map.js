@@ -4,8 +4,13 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import "./Map.css";
 import "@maptiler/geocoding-control/maplibregl";
 import "@maptiler/geocoding-control/style.css";
+import { ListingStatus } from "../../constants/enums";
+import ReactDOMServer from 'react-dom/server';
+import Avatar from "../Avatar";
+import HeartButton from "../HeartButton";
+import StatusLabel from "../StatusLabel";
 
-export default function Map() {
+export default function Map({latitude, longitude}) {
   //default state
   const mapContainer = useRef(null);
   const map = useRef(null);
@@ -14,37 +19,149 @@ export default function Map() {
   const [defaultZoom] = useState(11.5);
   const [API_KEY] = useState("JFYaxWNO9w1DSaqa74ju");
 
-  const [lng, setLng] = useState(defaultLng);
-  const [lat, setLat] = useState(defaultLat);
+  const [lng, setLng] = useState(longitude);
+  const [lat, setLat] = useState(latitude);
   const [zoom, setZoom] = useState(defaultZoom);
 
   //mock data
-  const products = [
+  const itemList = [
     {
       id: 1,
-      name: "Product 1",
-      price: 10.99,
-      lng: 103.7577777778,
-      lat: 1.3219444444,
-      type: "lend",
+      itemName: "Item 1",
+      type: ListingStatus.AVAILABLE,
+      description: "Listing 1",
+      images: [
+        "https://cdn.iconscout.com/icon/free/png-256/free-avatar-370-456322.png?f=webp",
+      ],
+      pricePerDay: 12,
+      user: { username: "johnnytan22" },
+      postalCode: 119278,
+      tab: "BORROWER",
+      lng: 43.2573529,
+      lat: -79.8675813,
     },
     {
       id: 2,
-      name: "Product 2",
-      price: 20.99,
-      lng: 103.774,
-      lat: 1.3,
-      type: "borrow",
+      itemName: "Item 2",
+      type: ListingStatus.LOOKING_FOR,
+      description: "Listing 2",
+      images: [
+        "https://cdn.iconscout.com/icon/free/png-256/free-avatar-370-456322.png?f=webp",
+      ],
+      pricePerDay: 46,
+      user: { username: "jamiekohdf" },
+      postalCode: 119278,
+      tab: "BORROWER",
+      lng: 103.7577777778,
+      lat: 1.3219444444,
     },
     {
       id: 3,
-      name: "Product 3",
-      price: 20.99,
-      lng: 103.9021,
-      lat: 1.4064,
-      type: "borrow",
+      itemName: "Item 3",
+      type: ListingStatus.ITEM_FOUND,
+      description: "Listing 3",
+      images: [
+        "https://cdn.iconscout.com/icon/free/png-256/free-avatar-370-456322.png?f=webp",
+      ],
+      pricePerDay: 89,
+      user: { username: "wendyliu23" },
+      postalCode: 119278,
+      tab: "BORROWER",
+      lng: 103.7577777778,
+      lat: 1.3219444444,
+    },
+    {
+      id: 4,
+      itemName: "Item 4",
+      type: ListingStatus.ON_LOAN,
+      description: "Listing 4",
+      images: [
+        "https://cdn.iconscout.com/icon/free/png-256/free-avatar-370-456322.png?f=webp",
+      ],
+      pricePerDay: 23,
+      user: { username: "kayliegond3" },
+      postalCode: 119278,
+      tab: "BORROWER",
+      lng: 103.774,
+      lat: 1.3,
+    },
+    {
+      id: 5,
+      itemName: "Item 5",
+      type: ListingStatus.LOOKING_FOR,
+      description: "Listing 5",
+      images: [
+        "https://cdn.iconscout.com/icon/free/png-256/free-avatar-370-456322.png?f=webp",
+      ],
+      pricePerDay: 45,
+      user: { username: "tanweeyin3" },
+      postalCode: 119278,
+      tab: "BORROWER",
+      lng: 103.774,
+      lat: 1.3,
+    },
+    {
+      id: 6,
+      itemName: "Item 6",
+      type: ListingStatus.AVAILABLE,
+      description: "Listing 6",
+      images: [
+        "https://cdn.iconscout.com/icon/free/png-256/free-avatar-370-456322.png?f=webp",
+      ],
+      pricePerDay: 56,
+      user: { username: "sakfero" },
+      postalCode: 119278,
+      tab: "LENDER",
+      lng: 103.774,
+      lat: 1.3,
+    },
+    {
+      id: 7,
+      itemName: "Item 7",
+      type: ListingStatus.LOOKING_FOR,
+      description: "Listing 7",
+      images: [
+        "https://cdn.iconscout.com/icon/free/png-256/free-avatar-370-456322.png?f=webp",
+      ],
+      pricePerDay: 76,
+      user: { username: "salkfdje" },
+      postalCode: 119278,
+      tab: "LENDER",
+      lng: 103.774,
+      lat: 1.3,
+    },
+    {
+      id: 8,
+      itemName: "Item 8",
+      type: ListingStatus.EXPIRED,
+      description: "Listing 8",
+      images: [
+        "https://cdn.iconscout.com/icon/free/png-256/free-avatar-370-456322.png?f=webp",
+      ],
+      pricePerDay: 12,
+      user: { username: "janetan324" },
+      postalCode: 119278,
+      tab: "LENDER",
+      lng: 103.774,
+      lat: 1.3,
+    },
+    {
+      id: 9,
+      itemName: "Item 9",
+      type: ListingStatus.ON_LOAN,
+      description: "Listing 9",
+      images: [
+        "https://cdn.iconscout.com/icon/free/png-256/free-avatar-370-456322.png?f=webp",
+      ],
+      pricePerDay: 12,
+      user: { username: "janetan324" },
+      postalCode: 119278,
+      tab: "LENDER",
+      lng: 103.774,
+      lat: 1.3,
     },
   ];
+
 
   useEffect(() => {
     if (map.current) return; // stops map from intializing more than once
@@ -52,12 +169,12 @@ export default function Map() {
     map.current = new maplibregl.Map({
       container: mapContainer.current,
       style: `https://api.maptiler.com/maps/streets-v2/style.json?key=${API_KEY}`,
-      center: [lng, lat],
+      center: [longitude, latitude],
       zoom: zoom,
       geolocateControl: true,
     });
 
-    map.current.addControl(new maplibregl.NavigationControl(), "bottom-right");
+    map.current.addControl(new maplibregl.NavigationControl(), "top-right");
     const geolocate = new maplibregl.GeolocateControl({
       positionOptions: {
         enableHighAccuracy: true,
@@ -65,27 +182,61 @@ export default function Map() {
       trackUserLocation: false,
     });
 
-    map.current.addControl(geolocate);
+    map.current.addControl(geolocate, "top-right");
     geolocate.on("geolocate", function () {
       console.log("A geolocate event has occurred.");
     });
 
-    products.forEach((product) => {
-      const color = product.type === "borrow" ? "#252B42" : "#E77C40";
+    itemList.forEach((item) => {
+      const color = item.tab === "BORROWER" ? "#252B42" : "#E77C40";
+    
+      // Create popup content using JSX
+      const popupContent = (
+        <div className="relative flex flex-col border border-gray-200 rounded">
+          <div className="absolute flex flex-row p-2 items-start justify-between w-full">
+              <HeartButton />
+              <StatusLabel item={item} />
+          </div>
+    
+          <img 
+            src={"https://www.cartier.sg/content/dam/rcq/car/23/88/32/6/2388326.png.scale.600.high.chain-bag-small-panth%C3%A8re-de-cartier-calfskin.png"} 
+            alt="Listing Image" 
+            className="object-cover flex flex-grow" />
+    
+          <div className="bg-[#E6E8EC] p-4">
+            <div className="text-sm font-bold">{item.itemName}</div>
+            <div className="flex flex-row items-center py-[3px]">
+                <Avatar src={item.images[0] ?? "https://cdn.iconscout.com/icon/free/png-256/free-avatar-370-456322.png?f=webp"} className="mr-2" />
+                <div className="text-[10px] text-gray-500">{item.user.username}</div>
+            </div>
+            <div className="text-end font-bold text-[12px]">
+                ${item.pricePerDay}/day
+            </div>
+          </div>
+        </div>
+      );
+    
+      // Convert JSX to HTML string
+      const popupHTML = ReactDOMServer.renderToStaticMarkup(popupContent);
+    
       new maplibregl.Marker({ color })
-        .setLngLat([product.lng, product.lat])
+        .setLngLat([item.lng, item.lat])
         .addTo(map.current)
-        //change popup to listing
         .setPopup(
-          new maplibregl.Popup().setHTML(
-            `<h1>${product.name}</h1><p>$${product.price}</p>`
-          )
+          new maplibregl.Popup().setHTML(popupHTML)
         );
     });
-  }, [API_KEY, defaultLng, defaultLat, defaultZoom, products]);
+  }, [API_KEY, defaultLng, defaultLat, defaultZoom, itemList]);
+
+  useEffect(() => {
+    if (map.current) {
+      map.current.setCenter([longitude, latitude]);
+      map.current.setZoom(18);
+    }
+  }, [latitude, longitude]);
 
   return (
-    <div className="map-wrap relative w-full">
+    <div className="map-wrap relative w-full xs:mt-12 md:mt-9 lg:mt-0">
       <div ref={mapContainer} className="map z-0 top-0" />
     </div>
   );

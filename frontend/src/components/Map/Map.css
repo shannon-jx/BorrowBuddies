@@ -1,6 +1,6 @@
 .map-wrap {
     position: relative;
-    height: calc(100vh - 15vh); /* calculate height of the screen minus the heading */
+    height: calc(100vh - 8vh);
   }
   
   .map {

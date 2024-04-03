@@ -18,7 +18,7 @@ const ListItem = ({ item }) => {
           className="object-cover flex flex-grow" />
 
         <div className="bg-[#E6E8EC] p-4">
-          <div className="text-sm font-bold">{item.description}</div>
+          <div className="text-sm font-bold">{item.itemName}</div>
           <div className="flex flex-row items-center py-[3px]">
               <Avatar src={item.images[0] ?? "https://cdn.iconscout.com/icon/free/png-256/free-avatar-370-456322.png?f=webp"} className="mr-2" />
               <div className="text-[10px] text-gray-500">{item.user.username}</div>
