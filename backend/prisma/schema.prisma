@@ -85,7 +85,6 @@ model Offer {
   orderId       Int?
   order         Order?
 
-  @@unique([lenderId, borrowerId, listingId])
   @@index([listingId])
   @@index([lenderId])
   @@index([borrowerId])

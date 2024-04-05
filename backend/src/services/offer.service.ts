@@ -6,20 +6,75 @@ import CreateOfferDTO from "../dto/create.offer.dto";
 import UpdateOfferDTO from "../dto/update.offer.dto";
 
 import { ConflictError, NotFoundError } from "../utils/error.utils";
-import { OfferStatus } from "@prisma/client";
+import { AccountStatus, ListingStatus, OfferStatus } from "@prisma/client";
 
 export const createOffer = async (newOffer: CreateOfferDTO) => {
     try {
+        const listing = await prisma.listing.findUnique({
+            where: {
+                id: newOffer.data.listing.connect?.id,
+            },
+            include: {
+                user: true,
+            },
+        });
+        if (!listing || listing.listingStatus === ListingStatus.DELETED) {
+            throw new NotFoundError(`The listing with ID ${newOffer.data.listing.connect?.id} does not exist or has been deleted.`);
+        }
+
+        const lender = await prisma.user.findUnique({
+            where: {
+                id: newOffer.data.lender.connect?.id,
+            },
+        });
+        if (!lender || lender.accountStatus !== AccountStatus.ACTIVE) {
+            throw new NotFoundError(`Lender with ID ${newOffer.data.lender.connect?.id} does not exist or is banned.`);
+        } else if (listing.user.id !== newOffer.data.lender.connect?.id) {
+            throw new ConflictError(`Lender with ID ${newOffer.data.lender.connect?.id} is not the owner of the listing with ID ${newOffer.data.listing.connect?.id}.`);
+        }
+
+        const borrower = await prisma.user.findUnique({
+            where: {
+                id: newOffer.data.borrower.connect?.id,
+            },
+        });
+        if (!borrower || borrower.accountStatus !== AccountStatus.ACTIVE) {
+            throw new NotFoundError(`Borrower with ID ${newOffer.data.borrower.connect?.id} does not exist or is banned.`);
+        } else if (lender.id === borrower.id) {
+            throw new ConflictError(`Lender and borrower cannot be the same user.`);
+        }
+
         const existingOffer = await prisma.offer.findFirst({
             where: {
                 listingId: newOffer.data.listing.connect?.id,
                 borrowerId: newOffer.data.borrower.connect?.id,
-                offerStatus: 'PENDING',
+                offerStatus: OfferStatus.PENDING,
             },
         });
         if (existingOffer) {
             throw new ConflictError(`User already has a pending offer for the listing with ID ${newOffer.data.listing.connect?.id}.`);
         }
+
+        const overlappingOffers = await prisma.offer.findMany({
+            where: {
+                listingId: newOffer.data.listing.connect?.id,
+                offerStatus: {
+                    in: [OfferStatus.PENDING, OfferStatus.ACCEPTED],
+                },
+                NOT: [
+                    {
+                        endDate: { lte: newOffer.data.startDate },
+                    },
+                    {
+                        startDate: { gte: newOffer.data.endDate },
+                    },
+                ],
+            },
+        });
+        if (overlappingOffers.length > 0) {
+            throw new ConflictError(`There are overlapping offers for the listing within the requested date range.`);
+        }
+
         await newOffer.validate();
         const offer = await prisma.offer.create({
             data: newOffer.data,
@@ -87,9 +142,10 @@ export const deleteOffer = async (offerId: number) => {
         if (!existingOffer) {
             throw new NotFoundError(`Offer with ID ${offerId} not found.`);
         }
-        if (existingOffer.offerStatus !== 'PENDING') {
+        if (existingOffer.offerStatus !== OfferStatus.PENDING) {
             throw new ConflictError(`Cannot delete offer with status ${existingOffer.offerStatus}.`);
         }
+        
         const offer = await prisma.offer.update({
             where: {
                 id: offerId

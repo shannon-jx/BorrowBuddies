@@ -14,7 +14,6 @@ class CreateOfferDTO {
             endDate: data.endDate,
             pricePerDay: data.pricePerDay,
             depositAmount: data.depositAmount,
-            offerStatus: data.offerStatus,
             listing: {
                 connect: {
                     id: data.listingId,
@@ -36,10 +35,9 @@ class CreateOfferDTO {
     async validate() {
         const schema = Joi.object({
             startDate: Joi.date().iso().required(),
-            endDate: Joi.date().iso().required(),
+            endDate: Joi.date().iso().min(Joi.ref('startDate')).required(),
             pricePerDay: Joi.number().positive().required(),
             depositAmount: Joi.number().positive().required(),
-            offerStatus: Joi.string().valid(OfferStatus.PENDING).required(),
             listing: Joi.object({
                 connect: Joi.object({
                     id: Joi.number().positive().required()

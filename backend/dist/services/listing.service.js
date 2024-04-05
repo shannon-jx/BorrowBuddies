@@ -18,13 +18,21 @@ const client_1 = require("@prisma/client");
 const library_1 = require("@prisma/client/runtime/library");
 const error_utils_1 = require("../utils/error.utils");
 const createListing = (newListing) => __awaiter(void 0, void 0, void 0, function* () {
-    var _a;
+    var _a, _b, _c;
     try {
+        const user = yield prismaclient_utils_1.default.user.findUnique({
+            where: {
+                id: (_a = newListing.data.user.connect) === null || _a === void 0 ? void 0 : _a.id,
+            },
+        });
+        if (!user || user.accountStatus !== client_1.AccountStatus.ACTIVE) {
+            throw new error_utils_1.NotFoundError(`User with ID ${(_b = newListing.data.user.connect) === null || _b === void 0 ? void 0 : _b.id} does not exist or is banned.`);
+        }
         const existingListing = yield prismaclient_utils_1.default.listing.findFirst({
             where: {
                 itemName: newListing.data.itemName,
                 listingType: newListing.data.listingType,
-                userId: (_a = newListing.data.user.connect) === null || _a === void 0 ? void 0 : _a.id,
+                userId: (_c = newListing.data.user.connect) === null || _c === void 0 ? void 0 : _c.id,
             },
         });
         if (existingListing) {

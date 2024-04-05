@@ -13,6 +13,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 const joi_1 = __importDefault(require("joi"));
+const client_1 = require("@prisma/client");
 const error_utils_1 = require("../utils/error.utils");
 class CreateListingDTO {
     constructor(data, latitude, longitude) {
@@ -38,17 +39,17 @@ class CreateListingDTO {
     validate() {
         return __awaiter(this, void 0, void 0, function* () {
             const schema = joi_1.default.object({
-                listingType: joi_1.default.string().valid('LENDER', 'BORROWER').required(),
+                listingType: joi_1.default.string().valid(...Object.values(client_1.ListingType)).required(),
                 itemName: joi_1.default.string().min(1).required(),
                 description: joi_1.default.string().min(1).required(),
-                condition: joi_1.default.string().valid('NEW', 'USED').required(),
-                productCategory: joi_1.default.string().valid('ELECTRONICS_GADGETS', 'WOMEN_FASHION', 'MEN_FASHION', 'LUXURY', 'AUDIO', 'VIDEO_GAMING', 'FURNITURE_HOME_LIVING', 'SPORTS_EQUIPMENT', 'PET_SUPPLIES', 'OTHERS').required(),
+                condition: joi_1.default.string().min(1).required(),
+                productCategory: joi_1.default.string().valid(...Object.values(client_1.ProductCategory)).required(),
                 pricePerDay: joi_1.default.number().positive().required(),
                 depositAmount: joi_1.default.number().positive().allow(null),
                 postalCode: joi_1.default.string().min(1).required(),
                 latitude: joi_1.default.number().min(-90).max(90).required(),
                 longitude: joi_1.default.number().min(-180).max(180).required(),
-                listingStatus: joi_1.default.string().valid('AVAILABLE', 'ON_LOAN', 'LOOKING_FOR', 'ITEM_FOUND', 'EXPIRED', 'HIDDEN').required(),
+                listingStatus: joi_1.default.string().valid(client_1.ListingStatus.AVAILABLE, client_1.ListingStatus.LOOKING_FOR).required(),
                 user: joi_1.default.object({
                     connect: joi_1.default.object({
                         id: joi_1.default.number().positive().required()

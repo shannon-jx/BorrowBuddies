@@ -1,6 +1,6 @@
 import prisma from '../utils/prismaclient.utils';
 
-import { ListingStatus, ListingType, OfferStatus } from '@prisma/client';
+import { AccountStatus, ListingStatus, ListingType, OfferStatus } from '@prisma/client';
 import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library';
 
 import CreateListingDTO from '../dto/create.listing.dto';
@@ -10,6 +10,15 @@ import { ConflictError, NotFoundError } from '../utils/error.utils';
 
 export const createListing = async (newListing: CreateListingDTO) => {
     try {
+        const user = await prisma.user.findUnique({
+            where: {
+                id: newListing.data.user.connect?.id,
+            },
+        });
+        if (!user || user.accountStatus !== AccountStatus.ACTIVE) {
+            throw new NotFoundError(`User with ID ${newListing.data.user.connect?.id} does not exist or is banned.`);
+        }
+
         const existingListing = await prisma.listing.findFirst({
             where: {
                 itemName: newListing.data.itemName,
@@ -20,6 +29,7 @@ export const createListing = async (newListing: CreateListingDTO) => {
         if (existingListing) {
             throw new ConflictError(`User already has a listing for the item "${newListing.data.itemName}" with the type "${newListing.data.listingType}".`);
         }
+        
         await newListing.validate();
         const listing = await prisma.listing.create({
             data: newListing.data,
@@ -136,10 +146,12 @@ export const deleteListing = async (listingId: number) => {
         if (existingListing.listingStatus === 'ITEM_FOUND') {
             throw new ConflictError('Listing cannot be deleted because the item has been found.');
         }
+
         const activeOffers = existingListing.offers.filter(offer => offer.offerStatus === OfferStatus.PENDING);
         if (activeOffers.length > 0) {
             throw new ConflictError('Listing cannot be deleted because there are pending offers.');
         }
+        
         const listing = await prisma.listing.update({
             where: {
                 id: listingId,

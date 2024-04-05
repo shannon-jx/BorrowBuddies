@@ -12,8 +12,8 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-const client_1 = require("@prisma/client");
 const joi_1 = __importDefault(require("joi"));
+const client_1 = require("@prisma/client");
 const error_utils_1 = require("../utils/error.utils");
 class UpdateListingDTO {
     constructor(data, latitude, longitude) {
@@ -24,7 +24,7 @@ class UpdateListingDTO {
             const schema = joi_1.default.object({
                 itemName: joi_1.default.string().min(1).optional(),
                 description: joi_1.default.string().min(1).optional(),
-                condition: joi_1.default.string().valid('NEW', 'USED').optional(),
+                condition: joi_1.default.string().min(1).optional(),
                 productCategory: joi_1.default.string().valid(...Object.values(client_1.ProductCategory)).optional(),
                 pricePerDay: joi_1.default.number().positive().optional(),
                 depositAmount: joi_1.default.number().positive().allow(null),

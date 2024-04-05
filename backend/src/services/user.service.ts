@@ -106,12 +106,14 @@ export const deleteUser = async (userId: number) => {
         if (existingUser.accountStatus === AccountStatus.BANNED) {
             throw new ConflictError(`User with ID ${userId} is banned and cannot be deleted.`);
         }
+
         const activeOrders = [...existingUser.ordersAsLender, ...existingUser.ordersAsBorrower].some(order =>
             order.orderStatus !== OrderStatus.COMPLETED && order.orderStatus !== OrderStatus.CANCELLED
         );
         if (activeOrders) {
             throw new ConflictError(`User with ID ${userId} has active orders and cannot be deleted.`);
         }
+
         const user = await prisma.user.update({
             where: {
                 id: userId,
@@ -120,6 +122,7 @@ export const deleteUser = async (userId: number) => {
                 accountStatus: AccountStatus.INACTIVE,
             },
         });
+        
         await prisma.listing.updateMany({
             where: {
                 userId: userId,

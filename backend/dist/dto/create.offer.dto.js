@@ -21,7 +21,6 @@ class CreateOfferDTO {
             endDate: data.endDate,
             pricePerDay: data.pricePerDay,
             depositAmount: data.depositAmount,
-            offerStatus: data.offerStatus,
             listing: {
                 connect: {
                     id: data.listingId,
@@ -43,10 +42,9 @@ class CreateOfferDTO {
         return __awaiter(this, void 0, void 0, function* () {
             const schema = joi_1.default.object({
                 startDate: joi_1.default.date().iso().required(),
-                endDate: joi_1.default.date().iso().required(),
+                endDate: joi_1.default.date().iso().min(joi_1.default.ref('startDate')).required(),
                 pricePerDay: joi_1.default.number().positive().required(),
                 depositAmount: joi_1.default.number().positive().required(),
-                offerStatus: joi_1.default.string().valid('PENDING', 'ACCEPTED', 'REJECTED', 'WITHDRAWN').required(),
                 listing: joi_1.default.object({
                     connect: joi_1.default.object({
                         id: joi_1.default.number().positive().required()

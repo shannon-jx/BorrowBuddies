@@ -13,6 +13,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 const joi_1 = __importDefault(require("joi"));
+const client_1 = require("@prisma/client");
 const error_utils_1 = require("../utils/error.utils");
 class UpdateOfferDTO {
     constructor(data) {
@@ -21,7 +22,7 @@ class UpdateOfferDTO {
     validate() {
         return __awaiter(this, void 0, void 0, function* () {
             const schema = joi_1.default.object({
-                offerStatus: joi_1.default.string().valid('PENDING', 'ACCEPTED', 'REJECTED').required(),
+                offerStatus: joi_1.default.string().valid(client_1.OfferStatus.PENDING, client_1.OfferStatus.ACCEPTED, client_1.OfferStatus.REJECTED).required(),
             });
             try {
                 yield schema.validateAsync(this.data, { abortEarly: false });

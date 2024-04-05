@@ -14,6 +14,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 const bcryptjs_1 = __importDefault(require("bcryptjs"));
 const joi_1 = __importDefault(require("joi"));
+const client_1 = require("@prisma/client");
 const error_utils_1 = require("../utils/error.utils");
 class CreateUserDTO {
     constructor(data) {
@@ -36,7 +37,7 @@ class CreateUserDTO {
                 password: joi_1.default.string().min(6).required(),
                 firstName: joi_1.default.string().required(),
                 lastName: joi_1.default.string().required(),
-                gender: joi_1.default.string().valid('WOMAN', 'MAN', 'NON_BINARY', 'PREFER_NOT_TO_SAY').required(),
+                gender: joi_1.default.string().valid(...Object.values(client_1.Gender)).required(),
                 contactNumber: joi_1.default.string().required(),
                 birthday: joi_1.default.date().iso().required()
             });

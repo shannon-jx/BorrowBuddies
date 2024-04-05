@@ -13,6 +13,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 const joi_1 = __importDefault(require("joi"));
+const client_1 = require("@prisma/client");
 const error_utils_1 = require("../utils/error.utils");
 class UpdateUserDTO {
     constructor(data) {
@@ -23,10 +24,10 @@ class UpdateUserDTO {
             const schema = joi_1.default.object({
                 firstName: joi_1.default.string().optional(),
                 lastName: joi_1.default.string().optional(),
-                gender: joi_1.default.string().valid('WOMAN', 'MAN', 'NON_BINARY', 'PREFER_NOT_TO_SAY').optional(),
+                gender: joi_1.default.string().valid(...Object.values(client_1.Gender)).optional(),
                 contactNumber: joi_1.default.string().optional(),
                 birthday: joi_1.default.date().iso().optional(),
-                accountStatus: joi_1.default.string().valid('ACTIVE', 'BANNED').optional(),
+                accountStatus: joi_1.default.string().valid(client_1.AccountStatus.ACTIVE, client_1.AccountStatus.BANNED).optional(),
             });
             try {
                 yield schema.validateAsync(this.data, { abortEarly: false });

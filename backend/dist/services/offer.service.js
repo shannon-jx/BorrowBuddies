@@ -18,17 +18,60 @@ const library_1 = require("@prisma/client/runtime/library");
 const error_utils_1 = require("../utils/error.utils");
 const client_1 = require("@prisma/client");
 const createOffer = (newOffer) => __awaiter(void 0, void 0, void 0, function* () {
-    var _a, _b, _c;
+    var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k;
     try {
+        const listing = yield prismaclient_utils_1.default.listing.findUnique({
+            where: {
+                id: (_a = newOffer.data.listing.connect) === null || _a === void 0 ? void 0 : _a.id,
+            },
+        });
+        if (!listing || listing.listingStatus === client_1.ListingStatus.DELETED) {
+            throw new error_utils_1.NotFoundError(`The listing with ID ${(_b = newOffer.data.listing.connect) === null || _b === void 0 ? void 0 : _b.id} does not exist or has been deleted.`);
+        }
+        const lender = yield prismaclient_utils_1.default.user.findUnique({
+            where: {
+                id: (_c = newOffer.data.lender.connect) === null || _c === void 0 ? void 0 : _c.id,
+            },
+        });
+        if (!lender || lender.accountStatus !== client_1.AccountStatus.ACTIVE) {
+            throw new error_utils_1.NotFoundError(`Lender with ID ${(_d = newOffer.data.lender.connect) === null || _d === void 0 ? void 0 : _d.id} does not exist or is banned.`);
+        }
+        const borrower = yield prismaclient_utils_1.default.user.findUnique({
+            where: {
+                id: (_e = newOffer.data.borrower.connect) === null || _e === void 0 ? void 0 : _e.id,
+            },
+        });
+        if (!borrower || borrower.accountStatus !== client_1.AccountStatus.ACTIVE) {
+            throw new error_utils_1.NotFoundError(`Borrower with ID ${(_f = newOffer.data.borrower.connect) === null || _f === void 0 ? void 0 : _f.id} does not exist or is banned.`);
+        }
         const existingOffer = yield prismaclient_utils_1.default.offer.findFirst({
             where: {
-                listingId: (_a = newOffer.data.listing.connect) === null || _a === void 0 ? void 0 : _a.id,
-                borrowerId: (_b = newOffer.data.borrower.connect) === null || _b === void 0 ? void 0 : _b.id,
-                offerStatus: 'PENDING',
+                listingId: (_g = newOffer.data.listing.connect) === null || _g === void 0 ? void 0 : _g.id,
+                borrowerId: (_h = newOffer.data.borrower.connect) === null || _h === void 0 ? void 0 : _h.id,
+                offerStatus: client_1.OfferStatus.PENDING,
             },
         });
         if (existingOffer) {
-            throw new error_utils_1.ConflictError(`User already has a pending offer for the listing with ID ${(_c = newOffer.data.listing.connect) === null || _c === void 0 ? void 0 : _c.id}.`);
+            throw new error_utils_1.ConflictError(`User already has a pending offer for the listing with ID ${(_j = newOffer.data.listing.connect) === null || _j === void 0 ? void 0 : _j.id}.`);
+        }
+        const overlappingOffers = yield prismaclient_utils_1.default.offer.findMany({
+            where: {
+                listingId: (_k = newOffer.data.listing.connect) === null || _k === void 0 ? void 0 : _k.id,
+                offerStatus: {
+                    in: [client_1.OfferStatus.PENDING, client_1.OfferStatus.ACCEPTED],
+                },
+                NOT: [
+                    {
+                        endDate: { lte: newOffer.data.startDate },
+                    },
+                    {
+                        startDate: { gte: newOffer.data.endDate },
+                    },
+                ],
+            },
+        });
+        if (overlappingOffers.length > 0) {
+            throw new error_utils_1.ConflictError(`There are overlapping offers for the listing within the requested date range.`);
         }
         yield newOffer.validate();
         const offer = yield prismaclient_utils_1.default.offer.create({
@@ -101,7 +144,7 @@ const deleteOffer = (offerId) => __awaiter(void 0, void 0, void 0, function* () 
         if (!existingOffer) {
             throw new error_utils_1.NotFoundError(`Offer with ID ${offerId} not found.`);
         }
-        if (existingOffer.offerStatus !== 'PENDING') {
+        if (existingOffer.offerStatus !== client_1.OfferStatus.PENDING) {
             throw new error_utils_1.ConflictError(`Cannot delete offer with status ${existingOffer.offerStatus}.`);
         }
         const offer = yield prismaclient_utils_1.default.offer.update({
