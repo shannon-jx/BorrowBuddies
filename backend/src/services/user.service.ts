@@ -1,6 +1,6 @@
 import prisma from '../utils/prismaclient.utils';
 
-import { ListingStatus } from '@prisma/client';
+import { AccountStatus, ListingStatus, OrderStatus } from '@prisma/client';
 import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library';
 
 import CreateUserDTO from '../dto/create.user.dto';
@@ -72,7 +72,9 @@ export const updateUser = async (userId: number, updatedUser: UpdateUserDTO) => 
     try {
         await updatedUser.validate();
         const user = await prisma.user.update({
-            where: { id: userId },
+            where: {
+                id: userId
+            },
             data: updatedUser.data,
         });
         return user;
@@ -83,6 +85,52 @@ export const updateUser = async (userId: number, updatedUser: UpdateUserDTO) => 
                 throw new NotFoundError(`User with ID ${userId} not found.`);
             }
         }
+        throw error;
+    }
+};
+
+export const deleteUser = async (userId: number) => {
+    try {
+        const existingUser = await prisma.user.findUnique({
+            where: {
+                id: userId,
+            },
+            include: {
+                ordersAsLender: true,
+                ordersAsBorrower: true,
+            },
+        });
+        if (!existingUser) {
+            throw new NotFoundError(`User with ID ${userId} not found.`);
+        }
+        if (existingUser.accountStatus === AccountStatus.BANNED) {
+            throw new ConflictError(`User with ID ${userId} is banned and cannot be deleted.`);
+        }
+        const activeOrders = [...existingUser.ordersAsLender, ...existingUser.ordersAsBorrower].some(order =>
+            order.orderStatus !== OrderStatus.COMPLETED && order.orderStatus !== OrderStatus.CANCELLED
+        );
+        if (activeOrders) {
+            throw new ConflictError(`User with ID ${userId} has active orders and cannot be deleted.`);
+        }
+        const user = await prisma.user.update({
+            where: {
+                id: userId,
+            },
+            data: {
+                accountStatus: AccountStatus.INACTIVE,
+            },
+        });
+        await prisma.listing.updateMany({
+            where: {
+                userId: userId,
+            },
+            data: {
+                listingStatus: ListingStatus.DELETED,
+            },
+        });
+        return user;
+    } catch (error) {
+        console.error(`Error deleting user with ID ${userId}:`, error);
         throw error;
     }
 };

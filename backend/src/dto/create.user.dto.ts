@@ -1,6 +1,7 @@
-import { Prisma } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 import Joi from 'joi';
+
+import { Gender, Prisma } from '@prisma/client';
 
 import { ValidationError } from '../utils/error.utils';
 
@@ -28,7 +29,7 @@ class CreateUserDTO {
             password: Joi.string().min(6).required(),
             firstName: Joi.string().required(),
             lastName: Joi.string().required(),
-            gender: Joi.string().valid('WOMAN', 'MAN', 'NON_BINARY', 'PREFER_NOT_TO_SAY').required(),
+            gender: Joi.string().valid(...Object.values(Gender)).required(),
             contactNumber: Joi.string().required(),
             birthday: Joi.date().iso().required()
         });

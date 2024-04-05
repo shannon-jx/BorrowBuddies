@@ -5,7 +5,7 @@ import { ListingStatus } from '@prisma/client';
 
 import CreateUserDTO from '../../dto/create.user.dto';
 import UpdateUserDTO from '../../dto/update.user.dto';
-import { createUser, getListingsByUserId, getReviewsByRevieweeId, getUserById, getUserListingsByListingStatus, getUsers, updateUser } from '../../services/user.service';
+import { createUser, deleteUser, getListingsByUserId, getReviewsByRevieweeId, getUserById, getUserListingsByListingStatus, getUsers, updateUser } from '../../services/user.service';
 import { BadRequestError } from '../../utils/error.utils';
 
 const router = express.Router();
@@ -48,6 +48,20 @@ router.put('/users/:userId', asyncWrapper(async (req: Request, res: Response) =>
     const updateUserDTO = new UpdateUserDTO(req.body);
     const updatedUser = await updateUser(userId, updateUserDTO);
     res.status(200).json({ user: updatedUser });
+}));
+
+router.delete('/users/:userId', asyncWrapper(async (req: Request, res: Response) => {
+    const userId = parseInt(req.params.userId);
+    try {
+        if (isNaN(userId)) {
+            throw new BadRequestError('Invalid user ID.');
+        }
+    } catch (error) {
+        console.error('Error parsing user ID:', error);
+        throw error;
+    }
+    const deletedUser = await deleteUser(userId);
+    res.status(200).json({ user: deletedUser });
 }));
 
 router.get('/users/:userId/listings', asyncWrapper(async (req: Request, res: Response) => {

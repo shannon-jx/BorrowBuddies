@@ -11,29 +11,30 @@ datasource db {
 }
 
 model User {
-  id                 Int       @id @default(autoincrement())
-  username           String    @unique
-  email              String    @unique
+  id                 Int           @id @default(autoincrement())
+  username           String        @unique
+  email              String        @unique
   password           String
   firstName          String
   lastName           String
   gender             Gender
   contactNumber      String
   birthday           DateTime
-  defaultPostalCode  Int?
   profileDescription String?
-  isBanned           Boolean   @default(false)
-  createdAt          DateTime  @default(now())
-  updatedAt          DateTime  @updatedAt
   profilePicture     Bytes?
+  accountStatus      AccountStatus @default(ACTIVE)
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
   listings           Listing[]
-  lenderOffers       Offer[]   @relation("LenderOffers")
-  borrowerOffers     Offer[]   @relation("BorrowerOffers")
-  chatsAsLender      Chat[]    @relation("LenderChats")
-  chatsAsBorrower    Chat[]    @relation("BorrowerChats")
+  offersAsLender     Offer[]       @relation("offersAsLender")
+  offersAsBorrower   Offer[]       @relation("offersAsBorrower")
+  ordersAsLender     Order[]       @relation("ordersAsLender")
+  ordersAsBorrower   Order[]       @relation("ordersAsBorrower")
+  chatsAsLender      Chat[]        @relation("chatsAsLender")
+  chatsAsBorrower    Chat[]        @relation("chatsAsBorrower")
   messages           Message[]
-  reviewsWritten     Review[]  @relation("ReviewsWritten")
-  reviewsReceived    Review[]  @relation("ReviewsReceived")
+  reviewsWritten     Review[]      @relation("ReviewsWritten")
+  reviewsReceived    Review[]      @relation("ReviewsReceived")
   wishlist           Wishlist?
 }
 
@@ -54,7 +55,7 @@ model Listing {
   updatedAt       DateTime        @updatedAt
   listingStatus   ListingStatus
   userId          Int
-  user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user            User            @relation(fields: [userId], references: [id])
   chats           Chat[]
   offers          Offer[]
   orders          Order[]
@@ -72,15 +73,15 @@ model Offer {
   endDate       DateTime
   pricePerDay   Float
   depositAmount Float
-  offerStatus   OfferStatus
+  offerStatus   OfferStatus @default(PENDING)
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
   listingId     Int
-  listing       Listing     @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  listing       Listing     @relation(fields: [listingId], references: [id])
   lenderId      Int
-  lender        User        @relation(name: "LenderOffers", fields: [lenderId], references: [id], onDelete: Cascade)
+  lender        User        @relation(name: "offersAsLender", fields: [lenderId], references: [id])
   borrowerId    Int
-  borrower      User        @relation(name: "BorrowerOffers", fields: [borrowerId], references: [id], onDelete: Cascade)
+  borrower      User        @relation(name: "offersAsBorrower", fields: [borrowerId], references: [id])
   orderId       Int?
   order         Order?
 
@@ -92,7 +93,7 @@ model Offer {
 
 model Order {
   id              Int         @id @default(autoincrement())
-  orderStatus     OrderStatus
+  orderStatus     OrderStatus @default(CONFIRMED)
   collectionPhoto Bytes?
   returnPhoto     Bytes?
   createdAt       DateTime    @default(now())
@@ -103,6 +104,10 @@ model Order {
   offer           Offer       @relation(fields: [offerId], references: [id])
   reviewId        Int?
   review          Review?
+  lenderId        Int
+  lender          User        @relation(name: "ordersAsLender", fields: [lenderId], references: [id])
+  borrowerId      Int
+  borrower        User        @relation(name: "ordersAsBorrower", fields: [borrowerId], references: [id])
 
   @@index([listingId])
 }
@@ -116,22 +121,22 @@ model Review {
   reviewerId Int
   reviewer   User    @relation(name: "ReviewsWritten", fields: [reviewerId], references: [id])
   revieweeId Int
-  reviewee   User    @relation(name: "ReviewsReceived", fields: [revieweeId], references: [id], onDelete: Cascade)
+  reviewee   User    @relation(name: "ReviewsReceived", fields: [revieweeId], references: [id])
 }
 
 model Wishlist {
   id        Int            @id @default(autoincrement())
   createdAt DateTime       @default(now())
   userId    Int            @unique
-  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user      User           @relation(fields: [userId], references: [id])
   listings  WishlistItem[]
 }
 
 model WishlistItem {
   listingId  Int
-  listing    Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  listing    Listing  @relation(fields: [listingId], references: [id])
   wishlistId Int
-  wishlist   Wishlist @relation(fields: [wishlistId], references: [id], onDelete: Cascade)
+  wishlist   Wishlist @relation(fields: [wishlistId], references: [id])
 
   @@id([listingId, wishlistId])
 }
@@ -143,9 +148,9 @@ model Chat {
   listingId     Int
   listing       Listing   @relation(fields: [listingId], references: [id])
   lenderId      Int
-  lender        User      @relation(name: "LenderChats", fields: [lenderId], references: [id])
+  lender        User      @relation(name: "chatsAsLender", fields: [lenderId], references: [id])
   borrowerId    Int
-  borrower      User      @relation(name: "BorrowerChats", fields: [borrowerId], references: [id])
+  borrower      User      @relation(name: "chatsAsBorrower", fields: [borrowerId], references: [id])
 
   @@index([lastMessageAt])
 }
@@ -155,11 +160,17 @@ model Message {
   content   String
   createdAt DateTime @default(now())
   chatId    Int
-  chat      Chat     @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  chat      Chat     @relation(fields: [chatId], references: [id])
   senderId  Int
   sender    User     @relation(fields: [senderId], references: [id])
 
   @@index([chatId])
+}
+
+enum AccountStatus {
+  ACTIVE
+  INACTIVE
+  BANNED
 }
 
 enum Gender {
@@ -199,6 +210,7 @@ enum OfferStatus {
   PENDING
   ACCEPTED
   REJECTED
+  WITHDRAWN
 }
 
 enum OrderStatus {

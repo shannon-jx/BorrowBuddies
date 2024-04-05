@@ -12,6 +12,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
+const client_1 = require("@prisma/client");
 const joi_1 = __importDefault(require("joi"));
 const error_utils_1 = require("../utils/error.utils");
 class UpdateListingDTO {
@@ -24,13 +25,13 @@ class UpdateListingDTO {
                 itemName: joi_1.default.string().min(1).optional(),
                 description: joi_1.default.string().min(1).optional(),
                 condition: joi_1.default.string().valid('NEW', 'USED').optional(),
-                productCategory: joi_1.default.string().valid('ELECTRONICS_GADGETS', 'WOMEN_FASHION', 'MEN_FASHION', 'LUXURY', 'AUDIO', 'VIDEO_GAMING', 'FURNITURE_HOME_LIVING', 'SPORTS_EQUIPMENT', 'PET_SUPPLIES', 'OTHERS').optional(),
+                productCategory: joi_1.default.string().valid(...Object.values(client_1.ProductCategory)).optional(),
                 pricePerDay: joi_1.default.number().positive().optional(),
                 depositAmount: joi_1.default.number().positive().allow(null),
                 postalCode: joi_1.default.string().min(1).optional(),
                 latitude: joi_1.default.number().min(-90).max(90).optional(),
                 longitude: joi_1.default.number().min(-180).max(180).optional(),
-                listingStatus: joi_1.default.string().valid('AVAILABLE', 'ON_LOAN', 'LOOKING_FOR', 'ITEM_FOUND', 'EXPIRED', 'HIDDEN').optional(),
+                listingStatus: joi_1.default.string().valid(client_1.ListingStatus.AVAILABLE, client_1.ListingStatus.ON_LOAN, client_1.ListingStatus.LOOKING_FOR, client_1.ListingStatus.ITEM_FOUND).optional(),
             });
             try {
                 yield schema.validateAsync(this.data, { abortEarly: false });

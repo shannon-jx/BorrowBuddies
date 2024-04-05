@@ -17,6 +17,7 @@ const asyncwrapper_utils_1 = __importDefault(require("../../utils/asyncwrapper.u
 const create_offer_dto_1 = __importDefault(require("../../dto/create.offer.dto"));
 const update_offer_dto_1 = __importDefault(require("../../dto/update.offer.dto"));
 const offer_service_1 = require("../../services/offer.service");
+const error_utils_1 = require("../../utils/error.utils");
 const router = express_1.default.Router();
 router.post('/offers', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const createOfferDTO = new create_offer_dto_1.default(req.body);
@@ -29,18 +30,45 @@ router.get('/offers', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(
 })));
 router.get('/offers/:offerId', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const offerId = parseInt(req.params.offerId);
+    try {
+        if (isNaN(offerId)) {
+            throw new error_utils_1.BadRequestError('Invalid offer ID.');
+        }
+    }
+    catch (error) {
+        console.error('Error parsing offer ID:', error);
+        throw error;
+    }
     const offer = yield (0, offer_service_1.getOfferById)(offerId);
-    if (offer) {
-        res.status(200).json({ offer });
-    }
-    else {
-        res.status(404).json({ message: 'Offer not found' });
-    }
+    res.status(200).json({ offer });
 })));
 router.put('/offers/:offerId', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const offerId = parseInt(req.params.offerId);
+    try {
+        if (isNaN(offerId)) {
+            throw new error_utils_1.BadRequestError('Invalid offer ID.');
+        }
+    }
+    catch (error) {
+        console.error('Error parsing offer ID:', error);
+        throw error;
+    }
     const updateOfferDTO = new update_offer_dto_1.default(req.body);
     const updatedOffer = yield (0, offer_service_1.updateOffer)(offerId, updateOfferDTO);
     res.status(200).json({ offer: updatedOffer });
+})));
+router.delete('/offers/:offerId', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const offerId = parseInt(req.params.offerId);
+    try {
+        if (isNaN(offerId)) {
+            throw new error_utils_1.BadRequestError('Invalid offer ID.');
+        }
+    }
+    catch (error) {
+        console.error('Error parsing offer ID:', error);
+        throw error;
+    }
+    const deletedOffer = yield (0, offer_service_1.deleteOffer)(offerId);
+    res.status(200).json({ offer: deletedOffer });
 })));
 exports.default = router;

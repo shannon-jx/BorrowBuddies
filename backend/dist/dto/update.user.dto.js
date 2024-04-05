@@ -16,7 +16,7 @@ const joi_1 = __importDefault(require("joi"));
 const error_utils_1 = require("../utils/error.utils");
 class UpdateUserDTO {
     constructor(data) {
-        this.data = Object.assign(Object.assign(Object.assign(Object.assign(Object.assign({}, data.firstName && { firstName: data.firstName.trim() }), data.lastName && { lastName: data.lastName.trim() }), data.gender && { gender: data.gender }), data.contactNumber && { contactNumber: data.contactNumber.trim() }), data.birthday && { birthday: data.birthday });
+        this.data = Object.assign(Object.assign(Object.assign(Object.assign(Object.assign(Object.assign({}, data.firstName && { firstName: data.firstName.trim() }), data.lastName && { lastName: data.lastName.trim() }), data.gender && { gender: data.gender }), data.contactNumber && { contactNumber: data.contactNumber.trim() }), data.birthday && { birthday: data.birthday }), data.accountStatus && { accountStatus: data.accountStatus });
     }
     validate() {
         return __awaiter(this, void 0, void 0, function* () {
@@ -26,6 +26,7 @@ class UpdateUserDTO {
                 gender: joi_1.default.string().valid('WOMAN', 'MAN', 'NON_BINARY', 'PREFER_NOT_TO_SAY').optional(),
                 contactNumber: joi_1.default.string().optional(),
                 birthday: joi_1.default.date().iso().optional(),
+                accountStatus: joi_1.default.string().valid('ACTIVE', 'BANNED').optional(),
             });
             try {
                 yield schema.validateAsync(this.data, { abortEarly: false });

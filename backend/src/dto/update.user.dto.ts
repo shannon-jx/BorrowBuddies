@@ -1,5 +1,6 @@
-import { Prisma } from "@prisma/client";
 import Joi from "joi";
+
+import { AccountStatus, Gender, Prisma } from "@prisma/client";
 
 import { ValidationError } from "../utils/error.utils";
 
@@ -13,6 +14,7 @@ class UpdateUserDTO {
             ...data.gender && { gender: data.gender },
             ...data.contactNumber && { contactNumber: data.contactNumber.trim() },
             ...data.birthday && { birthday: data.birthday },
+            ...data.accountStatus && { accountStatus: data.accountStatus },
         };
     }
 
@@ -20,9 +22,10 @@ class UpdateUserDTO {
         const schema = Joi.object({
             firstName: Joi.string().optional(),
             lastName: Joi.string().optional(),
-            gender: Joi.string().valid('WOMAN', 'MAN', 'NON_BINARY', 'PREFER_NOT_TO_SAY').optional(),
+            gender: Joi.string().valid(...Object.values(Gender)).optional(),
             contactNumber: Joi.string().optional(),
             birthday: Joi.date().iso().optional(),
+            accountStatus: Joi.string().valid(AccountStatus.ACTIVE, AccountStatus.BANNED).optional(),
         });
 
         try {

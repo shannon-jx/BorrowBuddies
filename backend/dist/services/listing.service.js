@@ -20,7 +20,6 @@ const error_utils_1 = require("../utils/error.utils");
 const createListing = (newListing) => __awaiter(void 0, void 0, void 0, function* () {
     var _a;
     try {
-        yield newListing.validate();
         const existingListing = yield prismaclient_utils_1.default.listing.findFirst({
             where: {
                 itemName: newListing.data.itemName,
@@ -31,6 +30,7 @@ const createListing = (newListing) => __awaiter(void 0, void 0, void 0, function
         if (existingListing) {
             throw new error_utils_1.ConflictError(`User already has a listing for the item "${newListing.data.itemName}" with the type "${newListing.data.listingType}".`);
         }
+        yield newListing.validate();
         const listing = yield prismaclient_utils_1.default.listing.create({
             data: newListing.data,
         });
@@ -118,7 +118,9 @@ const updateListing = (listingId, updatedListing) => __awaiter(void 0, void 0, v
     try {
         yield updatedListing.validate();
         const listing = yield prismaclient_utils_1.default.listing.update({
-            where: { id: listingId },
+            where: {
+                id: listingId
+            },
             data: updatedListing.data,
         });
         return listing;
@@ -140,12 +142,19 @@ const deleteListing = (listingId) => __awaiter(void 0, void 0, void 0, function*
             where: {
                 id: listingId,
             },
+            include: {
+                offers: true,
+            },
         });
         if (!existingListing) {
             throw new error_utils_1.NotFoundError(`Listing with ID ${listingId} not found.`);
         }
         if (existingListing.listingStatus === 'ITEM_FOUND') {
             throw new error_utils_1.ConflictError('Listing cannot be deleted because the item has been found.');
+        }
+        const activeOffers = existingListing.offers.filter(offer => offer.offerStatus === client_1.OfferStatus.PENDING);
+        if (activeOffers.length > 0) {
+            throw new error_utils_1.ConflictError('Listing cannot be deleted because there are pending offers.');
         }
         const listing = yield prismaclient_utils_1.default.listing.update({
             where: {

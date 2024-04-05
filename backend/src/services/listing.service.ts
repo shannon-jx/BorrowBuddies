@@ -1,6 +1,6 @@
 import prisma from '../utils/prismaclient.utils';
 
-import { ListingStatus, ListingType } from '@prisma/client';
+import { ListingStatus, ListingType, OfferStatus } from '@prisma/client';
 import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library';
 
 import CreateListingDTO from '../dto/create.listing.dto';
@@ -10,7 +10,6 @@ import { ConflictError, NotFoundError } from '../utils/error.utils';
 
 export const createListing = async (newListing: CreateListingDTO) => {
     try {
-        await newListing.validate();
         const existingListing = await prisma.listing.findFirst({
             where: {
                 itemName: newListing.data.itemName,
@@ -21,6 +20,7 @@ export const createListing = async (newListing: CreateListingDTO) => {
         if (existingListing) {
             throw new ConflictError(`User already has a listing for the item "${newListing.data.itemName}" with the type "${newListing.data.listingType}".`);
         }
+        await newListing.validate();
         const listing = await prisma.listing.create({
             data: newListing.data,
         });
@@ -103,7 +103,9 @@ export const updateListing = async (listingId: number, updatedListing: UpdateLis
     try {
         await updatedListing.validate();
         const listing = await prisma.listing.update({
-            where: { id: listingId },
+            where: {
+                id: listingId
+            },
             data: updatedListing.data,
         });
         return listing;
@@ -124,12 +126,19 @@ export const deleteListing = async (listingId: number) => {
             where: {
                 id: listingId,
             },
+            include: {
+                offers: true,
+            },
         });
         if (!existingListing) {
             throw new NotFoundError(`Listing with ID ${listingId} not found.`);
         }
         if (existingListing.listingStatus === 'ITEM_FOUND') {
             throw new ConflictError('Listing cannot be deleted because the item has been found.');
+        }
+        const activeOffers = existingListing.offers.filter(offer => offer.offerStatus === OfferStatus.PENDING);
+        if (activeOffers.length > 0) {
+            throw new ConflictError('Listing cannot be deleted because there are pending offers.');
         }
         const listing = await prisma.listing.update({
             where: {

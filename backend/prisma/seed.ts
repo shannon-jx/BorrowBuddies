@@ -1,98 +1,70 @@
-import { PrismaClient, ListingType, ListingStatus, ProductCategory, OfferStatus, OrderStatus, Gender } from '@prisma/client';
+import { PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
 
 async function main() {
 
-    // Users
     const alice = await prisma.user.create({
         data: {
-            username: 'alice123',
+            username: 'AliceWonder',
             email: 'alice@example.com',
             password: 'password',
             firstName: 'Alice',
-            lastName: 'Doe',
-            gender: Gender.WOMAN,
-            contactNumber: '91234567',
-            birthday: new Date('1990-01-01T00:00:00Z'),
+            lastName: 'Wonder',
+            gender: 'WOMAN',
+            contactNumber: '1234567890',
+            birthday: new Date('1990-01-01'),
+            profileDescription: 'Lover of gadgets and technology.',
         },
     });
 
     const bob = await prisma.user.create({
         data: {
-            username: 'bob456',
+            username: 'BobBuilder',
             email: 'bob@example.com',
             password: 'password',
             firstName: 'Bob',
-            lastName: 'Smith',
-            gender: Gender.PREFER_NOT_TO_SAY,
-            contactNumber: '98765432',
-            birthday: new Date('1995-01-01T00:00:00Z'),
+            lastName: 'Builder',
+            gender: 'MAN',
+            contactNumber: '0987654321',
+            birthday: new Date('1985-05-05'),
+            profileDescription: 'DIY enthusiast and handyman.',
         },
     });
 
-    
-    // Listings
+    // Create Listings
     const listing1 = await prisma.listing.create({
         data: {
-            listingType: ListingType.LENDER,
-            itemName: 'Drone',
-            description: 'A high-quality drone.',
+            listingType: 'LENDER',
+            itemName: 'Drone DJI Mavic Air 2',
+            description: 'A nearly new DJI Mavic Air 2. Comes with extra batteries and carrying case.',
             condition: 'Like New',
-            productCategory: ProductCategory.ELECTRONICS_GADGETS,
+            productCategory: 'ELECTRONICS_GADGETS',
             images: [],
-            pricePerDay: 20.0,
-            postalCode: "569933",
-            latitude: 1.36919317898919,
-            longitude: 103.848464775629,
-            listingStatus: ListingStatus.AVAILABLE,
+            pricePerDay: 15.0,
+            depositAmount: 150.0,
+            postalCode: '12345',
+            latitude: 37.7749,
+            longitude: -122.4194,
+            listingStatus: 'AVAILABLE',
             userId: alice.id,
         },
     });
 
-    const listing2 = await prisma.listing.create({
-        data: {
-            listingType: ListingType.LENDER,
-            itemName: 'Mountain Bike',
-            description: 'Perfect for off-road adventures.',
-            condition: 'Used',
-            productCategory: ProductCategory.SPORTS_EQUIPMENT,
-            images: [],
-            pricePerDay: 15.0,
-            postalCode: "138609",
-            latitude: 1.3055311451546,
-            longitude: 103.772048529232,
-            listingStatus: ListingStatus.AVAILABLE,
-            userId: bob.id,
-        },
-    });
-
-    
-    // Offers
+    // Create Offer
     const offer1 = await prisma.offer.create({
         data: {
-            startDate: new Date(),
-            endDate: new Date(),
-            pricePerDay: 20.0,
-            depositAmount: 100.0,
-            offerStatus: OfferStatus.PENDING,
+            startDate: new Date('2024-04-10'),
+            endDate: new Date('2024-04-15'),
+            pricePerDay: 15.0,
+            depositAmount: 150.0,
+            offerStatus: 'PENDING',
             listingId: listing1.id,
             lenderId: alice.id,
             borrowerId: bob.id,
         },
     });
 
-    
-    // Orders
-    const order1 = await prisma.order.create({
-        data: {
-            orderStatus: OrderStatus.CONFIRMED,
-            listingId: listing1.id,
-            offerId: offer1.id,
-        },
-    });
-
-    
     console.log('Seeding finished.');
 }
 

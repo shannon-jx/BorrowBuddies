@@ -12,8 +12,9 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getReviewsByRevieweeId = exports.getUserListingsByListingStatus = exports.getListingsByUserId = exports.updateUser = exports.getUserById = exports.getUsers = exports.createUser = void 0;
+exports.getReviewsByRevieweeId = exports.getUserListingsByListingStatus = exports.getListingsByUserId = exports.deleteUser = exports.updateUser = exports.getUserById = exports.getUsers = exports.createUser = void 0;
 const prismaclient_utils_1 = __importDefault(require("../utils/prismaclient.utils"));
+const client_1 = require("@prisma/client");
 const library_1 = require("@prisma/client/runtime/library");
 const error_utils_1 = require("../utils/error.utils");
 const createUser = (newUser) => __awaiter(void 0, void 0, void 0, function* () {
@@ -84,7 +85,9 @@ const updateUser = (userId, updatedUser) => __awaiter(void 0, void 0, void 0, fu
     try {
         yield updatedUser.validate();
         const user = yield prismaclient_utils_1.default.user.update({
-            where: { id: userId },
+            where: {
+                id: userId
+            },
             data: updatedUser.data,
         });
         return user;
@@ -100,6 +103,51 @@ const updateUser = (userId, updatedUser) => __awaiter(void 0, void 0, void 0, fu
     }
 });
 exports.updateUser = updateUser;
+const deleteUser = (userId) => __awaiter(void 0, void 0, void 0, function* () {
+    try {
+        const existingUser = yield prismaclient_utils_1.default.user.findUnique({
+            where: {
+                id: userId,
+            },
+            include: {
+                ordersAsLender: true,
+                ordersAsBorrower: true,
+            },
+        });
+        if (!existingUser) {
+            throw new error_utils_1.NotFoundError(`User with ID ${userId} not found.`);
+        }
+        if (existingUser.accountStatus === client_1.AccountStatus.BANNED) {
+            throw new error_utils_1.ConflictError(`User with ID ${userId} is banned and cannot be deleted.`);
+        }
+        const activeOrders = [...existingUser.ordersAsLender, ...existingUser.ordersAsBorrower].some(order => order.orderStatus !== client_1.OrderStatus.COMPLETED && order.orderStatus !== client_1.OrderStatus.CANCELLED);
+        if (activeOrders) {
+            throw new error_utils_1.ConflictError(`User with ID ${userId} has active orders and cannot be deleted.`);
+        }
+        const user = yield prismaclient_utils_1.default.user.update({
+            where: {
+                id: userId,
+            },
+            data: {
+                accountStatus: client_1.AccountStatus.INACTIVE,
+            },
+        });
+        yield prismaclient_utils_1.default.listing.updateMany({
+            where: {
+                userId: userId,
+            },
+            data: {
+                listingStatus: client_1.ListingStatus.DELETED,
+            },
+        });
+        return user;
+    }
+    catch (error) {
+        console.error(`Error deleting user with ID ${userId}:`, error);
+        throw error;
+    }
+});
+exports.deleteUser = deleteUser;
 const getListingsByUserId = (userId) => __awaiter(void 0, void 0, void 0, function* () {
     try {
         const userExists = yield prismaclient_utils_1.default.user.findUnique({

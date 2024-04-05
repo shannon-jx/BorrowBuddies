@@ -1,5 +1,6 @@
-import { Prisma } from '@prisma/client';
 import Joi from 'joi';
+
+import { ListingStatus, Prisma, ProductCategory } from '@prisma/client';
 
 import { ValidationError } from '../utils/error.utils';
 
@@ -26,14 +27,14 @@ class UpdateListingDTO {
         const schema = Joi.object({
             itemName: Joi.string().min(1).optional(),
             description: Joi.string().min(1).optional(),
-            condition: Joi.string().valid('NEW', 'USED').optional(),
-            productCategory: Joi.string().valid('ELECTRONICS_GADGETS', 'WOMEN_FASHION', 'MEN_FASHION', 'LUXURY', 'AUDIO', 'VIDEO_GAMING', 'FURNITURE_HOME_LIVING', 'SPORTS_EQUIPMENT', 'PET_SUPPLIES', 'OTHERS').optional(),
+            condition: Joi.string().min(1).optional(),
+            productCategory: Joi.string().valid(...Object.values(ProductCategory)).optional(),
             pricePerDay: Joi.number().positive().optional(),
             depositAmount: Joi.number().positive().allow(null),
             postalCode: Joi.string().min(1).optional(),
             latitude: Joi.number().min(-90).max(90).optional(),
             longitude: Joi.number().min(-180).max(180).optional(),
-            listingStatus: Joi.string().valid('AVAILABLE', 'ON_LOAN', 'LOOKING_FOR', 'ITEM_FOUND', 'EXPIRED', 'HIDDEN').optional(),
+            listingStatus: Joi.string().valid(ListingStatus.AVAILABLE, ListingStatus.ON_LOAN, ListingStatus.LOOKING_FOR, ListingStatus.ITEM_FOUND).optional(),
         });
 
         try {

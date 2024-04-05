@@ -53,7 +53,7 @@ class CreateListingDTO {
                     connect: joi_1.default.object({
                         id: joi_1.default.number().positive().required()
                     })
-                }).required()
+                }).required(),
             });
             try {
                 yield schema.validateAsync(this.data, { abortEarly: false });

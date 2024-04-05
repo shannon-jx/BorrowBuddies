@@ -3,7 +3,8 @@ import asyncWrapper from "../../utils/asyncwrapper.utils";
 
 import CreateOfferDTO from "../../dto/create.offer.dto";
 import UpdateOfferDTO from "../../dto/update.offer.dto";
-import { createOffer, getOfferById, getOffers, updateOffer } from "../../services/offer.service";
+import { createOffer, deleteOffer, getOfferById, getOffers, updateOffer } from "../../services/offer.service";
+import { BadRequestError } from "../../utils/error.utils";
 
 const router = express.Router();
 
@@ -20,19 +21,45 @@ router.get('/offers', asyncWrapper(async (req: Request, res: Response) => {
 
 router.get('/offers/:offerId', asyncWrapper(async (req: Request, res: Response) => {
     const offerId = parseInt(req.params.offerId);
-    const offer = await getOfferById(offerId);
-    if (offer) {
-        res.status(200).json({ offer });
-    } else {
-        res.status(404).json({ message: 'Offer not found' });
+    try {
+        if (isNaN(offerId)) {
+            throw new BadRequestError('Invalid offer ID.');
+        }
+    } catch (error) {
+        console.error('Error parsing offer ID:', error);
+        throw error;
     }
+    const offer = await getOfferById(offerId);
+    res.status(200).json({ offer });
 }));
 
 router.put('/offers/:offerId', asyncWrapper(async (req: Request, res: Response) => {
     const offerId = parseInt(req.params.offerId);
+    try {
+        if (isNaN(offerId)) {
+            throw new BadRequestError('Invalid offer ID.');
+        }
+    } catch (error) {
+        console.error('Error parsing offer ID:', error);
+        throw error;
+    }
     const updateOfferDTO = new UpdateOfferDTO(req.body);
     const updatedOffer = await updateOffer(offerId, updateOfferDTO);
     res.status(200).json({ offer: updatedOffer });
+}));
+
+router.delete('/offers/:offerId', asyncWrapper(async (req: Request, res: Response) => {
+    const offerId = parseInt(req.params.offerId);
+    try {
+        if (isNaN(offerId)) {
+            throw new BadRequestError('Invalid offer ID.');
+        }
+    } catch (error) {
+        console.error('Error parsing offer ID:', error);
+        throw error;
+    }
+    const deletedOffer = await deleteOffer(offerId);
+    res.status(200).json({ offer: deletedOffer });
 }));
 
 export default router;

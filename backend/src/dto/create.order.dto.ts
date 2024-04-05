@@ -19,6 +19,16 @@ class CreateOrderDTO {
                     id: data.offerId,
                 },
             },
+            lender: {
+                connect: {
+                    id: data.lenderId,
+                },
+            },
+            borrower: {
+                connect: {
+                    id: data.borrowerId,
+                },
+            },
         }
     }
 }

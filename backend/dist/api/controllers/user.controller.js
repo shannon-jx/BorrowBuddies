@@ -58,6 +58,20 @@ router.put('/users/:userId', (0, asyncwrapper_utils_1.default)((req, res) => __a
     const updatedUser = yield (0, user_service_1.updateUser)(userId, updateUserDTO);
     res.status(200).json({ user: updatedUser });
 })));
+router.delete('/users/:userId', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const userId = parseInt(req.params.userId);
+    try {
+        if (isNaN(userId)) {
+            throw new error_utils_1.BadRequestError('Invalid user ID.');
+        }
+    }
+    catch (error) {
+        console.error('Error parsing user ID:', error);
+        throw error;
+    }
+    const deletedUser = yield (0, user_service_1.deleteUser)(userId);
+    res.status(200).json({ user: deletedUser });
+})));
 router.get('/users/:userId/listings', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const userId = parseInt(req.params.userId);
     try {

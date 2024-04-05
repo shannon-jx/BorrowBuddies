@@ -1,5 +1,6 @@
-import { Prisma } from '@prisma/client';
 import Joi from 'joi';
+
+import { ListingStatus, ListingType, Prisma, ProductCategory } from '@prisma/client';
 
 import { ValidationError } from '../utils/error.utils';
 
@@ -30,22 +31,22 @@ class CreateListingDTO {
 
     async validate() {
         const schema = Joi.object({
-            listingType: Joi.string().valid('LENDER', 'BORROWER').required(),
+            listingType: Joi.string().valid(...Object.values(ListingType)).required(),
             itemName: Joi.string().min(1).required(),
             description: Joi.string().min(1).required(),
-            condition: Joi.string().valid('NEW', 'USED').required(),
-            productCategory: Joi.string().valid('ELECTRONICS_GADGETS', 'WOMEN_FASHION', 'MEN_FASHION', 'LUXURY', 'AUDIO', 'VIDEO_GAMING', 'FURNITURE_HOME_LIVING', 'SPORTS_EQUIPMENT', 'PET_SUPPLIES', 'OTHERS').required(),
+            condition: Joi.string().min(1).required(),
+            productCategory: Joi.string().valid(...Object.values(ProductCategory)).required(),
             pricePerDay: Joi.number().positive().required(),
             depositAmount: Joi.number().positive().allow(null),
             postalCode: Joi.string().min(1).required(),
             latitude: Joi.number().min(-90).max(90).required(),
             longitude: Joi.number().min(-180).max(180).required(),
-            listingStatus: Joi.string().valid('AVAILABLE', 'ON_LOAN', 'LOOKING_FOR', 'ITEM_FOUND', 'EXPIRED', 'HIDDEN').required(),
+            listingStatus: Joi.string().valid(ListingStatus.AVAILABLE, ListingStatus.LOOKING_FOR).required(),
             user: Joi.object({
                 connect: Joi.object({
                     id: Joi.number().positive().required()
                 })
-            }).required()
+            }).required(),
         });
 
         try {
