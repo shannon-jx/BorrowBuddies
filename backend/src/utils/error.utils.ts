@@ -29,4 +29,10 @@ export class ValidationError extends ErrorHandler {
     }
 }
 
+export class ConflictError extends ErrorHandler {
+    constructor(message: string) {
+        super(409, message);
+    }
+}
+
 export default ErrorHandler;

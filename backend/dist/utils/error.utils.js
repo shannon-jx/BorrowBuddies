@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.ValidationError = exports.BadRequestError = exports.NotFoundError = void 0;
+exports.ConflictError = exports.ValidationError = exports.BadRequestError = exports.NotFoundError = void 0;
 class ErrorHandler extends Error {
     constructor(statusCode, message, errorDetails) {
         super();
@@ -28,4 +28,10 @@ class ValidationError extends ErrorHandler {
     }
 }
 exports.ValidationError = ValidationError;
+class ConflictError extends ErrorHandler {
+    constructor(message) {
+        super(409, message);
+    }
+}
+exports.ConflictError = ConflictError;
 exports.default = ErrorHandler;

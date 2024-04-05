@@ -2,6 +2,8 @@ import { Prisma } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 import Joi from 'joi';
 
+import { ValidationError } from '../utils/error.utils';
+
 class CreateUserDTO {
 
     data: Prisma.UserCreateInput;
@@ -31,10 +33,10 @@ class CreateUserDTO {
             birthday: Joi.date().iso().required()
         });
 
-        const { error } = await schema.validateAsync(this.data);
-
-        if (error) {
-            throw new Error(error.details[0].message);
+        try {
+            await schema.validateAsync(this.data);
+        } catch (error) {
+            throw new ValidationError("Validation failed", (error as Joi.ValidationError).details.map(detail => detail.message));
         }
     }
 

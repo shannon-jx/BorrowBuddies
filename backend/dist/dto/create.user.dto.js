@@ -14,6 +14,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 const bcryptjs_1 = __importDefault(require("bcryptjs"));
 const joi_1 = __importDefault(require("joi"));
+const error_utils_1 = require("../utils/error.utils");
 class CreateUserDTO {
     constructor(data) {
         this.data = {
@@ -39,9 +40,11 @@ class CreateUserDTO {
                 contactNumber: joi_1.default.string().required(),
                 birthday: joi_1.default.date().iso().required()
             });
-            const { error } = yield schema.validateAsync(this.data);
-            if (error) {
-                throw new Error(error.details[0].message);
+            try {
+                yield schema.validateAsync(this.data);
+            }
+            catch (error) {
+                throw new error_utils_1.ValidationError("Validation failed", error.details.map(detail => detail.message));
             }
         });
     }

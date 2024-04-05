@@ -13,6 +13,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.getReviewsByRevieweeId = exports.getUserListingsByListingStatus = exports.getListingsByUserId = exports.updateUser = exports.getUserById = exports.getUsers = exports.createUser = void 0;
+const library_1 = require("@prisma/client/runtime/library");
 const prismaclient_utils_1 = __importDefault(require("../utils/prismaclient.utils"));
 const error_utils_1 = require("../utils/error.utils");
 const createUser = (newUser) => __awaiter(void 0, void 0, void 0, function* () {
@@ -33,6 +34,19 @@ const createUser = (newUser) => __awaiter(void 0, void 0, void 0, function* () {
     }
     catch (error) {
         console.error('Error creating user:', error);
+        if (error instanceof library_1.PrismaClientKnownRequestError) {
+            if (error.code === 'P2002') {
+                let message = 'A user with the given details already exists.';
+                if (error.meta && typeof error.meta.target === 'string') {
+                    message = `A user with that ${error.meta.target} already exists.`;
+                }
+                else if (error.meta && Array.isArray(error.meta.target)) {
+                    const fields = error.meta.target.join(', ');
+                    message = `A user with that ${fields} already exists.`;
+                }
+                throw new error_utils_1.ConflictError(message);
+            }
+        }
         throw error;
     }
 });
@@ -68,6 +82,7 @@ const getUserById = (userId) => __awaiter(void 0, void 0, void 0, function* () {
 exports.getUserById = getUserById;
 const updateUser = (userId, updatedUser) => __awaiter(void 0, void 0, void 0, function* () {
     try {
+        yield updatedUser.validate();
         const user = yield prismaclient_utils_1.default.user.update({
             where: { id: userId },
             data: updatedUser.data,
@@ -76,12 +91,25 @@ const updateUser = (userId, updatedUser) => __awaiter(void 0, void 0, void 0, fu
     }
     catch (error) {
         console.error(`Error updating user with ID ${userId}:`, error);
+        if (error instanceof library_1.PrismaClientKnownRequestError) {
+            if (error.code === 'P2025') {
+                throw new error_utils_1.NotFoundError(`User with ID ${userId} not found.`);
+            }
+        }
         throw error;
     }
 });
 exports.updateUser = updateUser;
 const getListingsByUserId = (userId) => __awaiter(void 0, void 0, void 0, function* () {
     try {
+        const userExists = yield prismaclient_utils_1.default.user.findUnique({
+            where: {
+                id: userId,
+            },
+        });
+        if (!userExists) {
+            throw new error_utils_1.NotFoundError(`User with ID ${userId} does not exist.`);
+        }
         const listings = yield prismaclient_utils_1.default.listing.findMany({
             where: {
                 userId: userId,
@@ -97,6 +125,14 @@ const getListingsByUserId = (userId) => __awaiter(void 0, void 0, void 0, functi
 exports.getListingsByUserId = getListingsByUserId;
 const getUserListingsByListingStatus = (userId, listingStatus) => __awaiter(void 0, void 0, void 0, function* () {
     try {
+        const userExists = yield prismaclient_utils_1.default.user.findUnique({
+            where: {
+                id: userId,
+            },
+        });
+        if (!userExists) {
+            throw new error_utils_1.NotFoundError(`User with ID ${userId} does not exist.`);
+        }
         const listings = yield prismaclient_utils_1.default.listing.findMany({
             where: {
                 userId: userId,
@@ -113,6 +149,14 @@ const getUserListingsByListingStatus = (userId, listingStatus) => __awaiter(void
 exports.getUserListingsByListingStatus = getUserListingsByListingStatus;
 const getReviewsByRevieweeId = (revieweeId) => __awaiter(void 0, void 0, void 0, function* () {
     try {
+        const userExists = yield prismaclient_utils_1.default.user.findUnique({
+            where: {
+                id: revieweeId,
+            },
+        });
+        if (!userExists) {
+            throw new error_utils_1.NotFoundError(`User with ID ${revieweeId} does not exist.`);
+        }
         const reviews = yield prismaclient_utils_1.default.review.findMany({
             where: {
                 revieweeId: revieweeId,

@@ -18,6 +18,7 @@ const client_1 = require("@prisma/client");
 const create_user_dto_1 = __importDefault(require("../../dto/create.user.dto"));
 const update_user_dto_1 = __importDefault(require("../../dto/update.user.dto"));
 const user_service_1 = require("../../services/user.service");
+const error_utils_1 = require("../../utils/error.utils");
 const router = express_1.default.Router();
 router.post('/users', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const createUserDTO = new create_user_dto_1.default(req.body);
@@ -30,36 +31,46 @@ router.get('/users', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(v
 })));
 router.get('/users/:userId', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const userId = parseInt(req.params.userId);
+    if (isNaN(userId)) {
+        throw new error_utils_1.BadRequestError('Invalid user ID.');
+    }
     const user = yield (0, user_service_1.getUserById)(userId);
-    if (user) {
-        res.status(200).json({ user });
-    }
-    else {
-        res.status(404).json({ message: 'User not found' });
-    }
+    res.status(200).json({ user });
 })));
 router.put('/users/:userId', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const userId = parseInt(req.params.userId);
+    if (isNaN(userId)) {
+        throw new error_utils_1.BadRequestError('Invalid user ID.');
+    }
     const updateUserDTO = new update_user_dto_1.default(req.body);
     const updatedUser = yield (0, user_service_1.updateUser)(userId, updateUserDTO);
     res.status(200).json({ user: updatedUser });
 })));
 router.get('/users/:userId/listings', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const userId = parseInt(req.params.userId);
+    if (isNaN(userId)) {
+        throw new error_utils_1.BadRequestError('Invalid user ID.');
+    }
     const listings = yield (0, user_service_1.getListingsByUserId)(userId);
     res.json({ listings });
 })));
 router.get('/users/:userId/listings/:listingStatus', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const userId = parseInt(req.params.userId);
+    if (isNaN(userId)) {
+        throw new error_utils_1.BadRequestError('Invalid user ID.');
+    }
     const listingStatus = req.params.listingStatus.toUpperCase();
     if (!Object.values(client_1.ListingStatus).includes(listingStatus)) {
-        return res.status(400).json({ message: "Invalid listing status" });
+        throw new error_utils_1.BadRequestError('Invalid listing status.');
     }
     const listings = yield (0, user_service_1.getUserListingsByListingStatus)(userId, listingStatus);
     res.json({ listings });
 })));
 router.get('/users/:revieweeId/reviews', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const revieweeId = parseInt(req.params.revieweeId);
+    if (isNaN(revieweeId)) {
+        throw new error_utils_1.BadRequestError('Invalid user ID.');
+    }
     const reviews = yield (0, user_service_1.getReviewsByRevieweeId)(revieweeId);
     res.json({ reviews });
 })));
