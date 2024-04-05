@@ -41,7 +41,7 @@ class CreateUserDTO {
                 birthday: joi_1.default.date().iso().required()
             });
             try {
-                yield schema.validateAsync(this.data);
+                yield schema.validateAsync(this.data, { abortEarly: false });
             }
             catch (error) {
                 throw new error_utils_1.ValidationError("Validation failed", error.details.map(detail => detail.message));

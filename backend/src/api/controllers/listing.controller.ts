@@ -5,10 +5,20 @@ import CreateListingDTO from '../../dto/create.listing.dto';
 import UpdateListingDTO from '../../dto/update.listing.dto';
 import { createListing, deleteListing, getAllBorrowerListings, getAllLenderListings, getListingById, getListings, updateListing } from '../../services/listing.service';
 import { geolocator } from '../../utils/geolocator.utils';
+import { BadRequestError, ValidationError } from '../../utils/error.utils';
 
 const router = express.Router();
 
 router.post('/listings', asyncWrapper(async (req: Request, res: Response) => {
+    try {
+        const parsedPostalCode = parseInt(req.body.postalCode);
+        if (isNaN(parsedPostalCode) || parsedPostalCode < 10000 || parsedPostalCode > 999999) {
+            throw new ValidationError("Invalid postal code: Postal code must be within the range 010000 to 999999.");
+        }
+    } catch (error) {
+        console.error('Error processing postal code:', error);
+        throw error;
+    }
     const { latitude, longitude } = await geolocator.getCoordinatesByPostalCode(req.body.postalCode);
     const createListingDTO = new CreateListingDTO(req.body, latitude, longitude);
     const listing = await createListing(createListingDTO);
@@ -32,25 +42,62 @@ router.get('/listings/borrower', asyncWrapper(async (req: Request, res: Response
 
 router.get('/listings/:listingId', asyncWrapper(async (req: Request, res: Response) => {
     const listingId = parseInt(req.params.listingId);
-    const listing = await getListingById(listingId);
-    if (listing) {
-        res.status(200).json({ listing });
-    } else {
-        res.status(404).json({ message: 'Listing not found' });
+    try {
+        if (isNaN(listingId)) {
+            throw new BadRequestError('Invalid listing ID.');
+        }
+    } catch (error) {
+        console.error('Error parsing listing ID:', error);
+        throw error;
     }
+    const listing = await getListingById(listingId);
+    res.status(200).json({ listing });
 }));
 
 router.put('/listings/:listingId', asyncWrapper(async (req: Request, res: Response) => {
     const listingId = parseInt(req.params.listingId);
-    const updateListingDTO = new UpdateListingDTO(req.body);
+    try {
+        if (isNaN(listingId)) {
+            throw new BadRequestError('Invalid listing ID.');
+        }
+    } catch (error) {
+        console.error('Error parsing listing ID:', error);
+        throw error;
+    }
+    let latitude, longitude;
+    if (req.body.hasOwnProperty('postalCode')) {
+        try {
+            const parsedPostalCode = parseInt(req.body.postalCode, 10);
+            if (isNaN(parsedPostalCode) || parsedPostalCode < 10000 || parsedPostalCode > 999999) {
+                throw new ValidationError("Invalid postal code: Postal code must be within the range 10000 to 999999.");
+            }
+            const coordinates = await geolocator.getCoordinatesByPostalCode(req.body.postalCode);
+            latitude = coordinates.latitude;
+            longitude = coordinates.longitude;
+        } catch (error) {
+            console.error('Error processing postal code:', error);
+            throw error;
+        }
+    }
+    const updateListingDTO = req.body.hasOwnProperty('postalCode')
+        ? new UpdateListingDTO(req.body, latitude, longitude)
+        : new UpdateListingDTO(req.body);
     const updatedListing = await updateListing(listingId, updateListingDTO);
     res.status(200).json({ listing: updatedListing });
 }));
 
 router.delete('/listings/:listingId', asyncWrapper(async (req: Request, res: Response) => {
     const listingId = parseInt(req.params.listingId);
-    await deleteListing(listingId);
-    res.status(204).json({ message: 'Listing deleted successfully' });
+    try {
+        if (isNaN(listingId)) {
+            throw new BadRequestError('Invalid listing ID.');
+        }
+    } catch (error) {
+        console.error('Error parsing listing ID:', error);
+        throw error;
+    }
+    const deletedListing = await deleteListing(listingId);
+    res.status(200).json({ listing: deletedListing });
 }));
 
 export default router;

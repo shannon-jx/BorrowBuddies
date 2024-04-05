@@ -13,8 +13,8 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.getReviewsByRevieweeId = exports.getUserListingsByListingStatus = exports.getListingsByUserId = exports.updateUser = exports.getUserById = exports.getUsers = exports.createUser = void 0;
-const library_1 = require("@prisma/client/runtime/library");
 const prismaclient_utils_1 = __importDefault(require("../utils/prismaclient.utils"));
+const library_1 = require("@prisma/client/runtime/library");
 const error_utils_1 = require("../utils/error.utils");
 const createUser = (newUser) => __awaiter(void 0, void 0, void 0, function* () {
     try {

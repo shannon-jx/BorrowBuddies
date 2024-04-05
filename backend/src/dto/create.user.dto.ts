@@ -34,7 +34,7 @@ class CreateUserDTO {
         });
 
         try {
-            await schema.validateAsync(this.data);
+            await schema.validateAsync(this.data, { abortEarly: false });
         } catch (error) {
             throw new ValidationError("Validation failed", (error as Joi.ValidationError).details.map(detail => detail.message));
         }

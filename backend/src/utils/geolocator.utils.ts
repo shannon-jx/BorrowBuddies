@@ -1,5 +1,7 @@
 import axios from 'axios';
 
+import { NotFoundError } from './error.utils';
+
 class Geolocator {
     async getCoordinatesByPostalCode(postalCode: string): Promise<{ latitude: number, longitude: number }> {
         const url = `https://www.onemap.gov.sg/api/common/elastic/search?searchVal=${postalCode}&returnGeom=Y&getAddrDetails=N`;
@@ -12,7 +14,7 @@ class Geolocator {
                     longitude: parseFloat(result.LONGITUDE)
                 };
             }
-            throw new Error('No coordinates found for the given postal code.');
+            throw new NotFoundError('No coordinates found for the given postal code.');
         } catch (error) {
             console.error('Error fetching coordinates:', error);
             throw error;

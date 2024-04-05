@@ -15,8 +15,22 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.deleteListing = exports.updateListing = exports.getListingById = exports.getAllBorrowerListings = exports.getAllLenderListings = exports.getListings = exports.createListing = void 0;
 const prismaclient_utils_1 = __importDefault(require("../utils/prismaclient.utils"));
 const client_1 = require("@prisma/client");
+const library_1 = require("@prisma/client/runtime/library");
+const error_utils_1 = require("../utils/error.utils");
 const createListing = (newListing) => __awaiter(void 0, void 0, void 0, function* () {
+    var _a;
     try {
+        yield newListing.validate();
+        const existingListing = yield prismaclient_utils_1.default.listing.findFirst({
+            where: {
+                itemName: newListing.data.itemName,
+                listingType: newListing.data.listingType,
+                userId: (_a = newListing.data.user.connect) === null || _a === void 0 ? void 0 : _a.id,
+            },
+        });
+        if (existingListing) {
+            throw new error_utils_1.ConflictError(`User already has a listing for the item "${newListing.data.itemName}" with the type "${newListing.data.listingType}".`);
+        }
         const listing = yield prismaclient_utils_1.default.listing.create({
             data: newListing.data,
         });
@@ -89,6 +103,9 @@ const getListingById = (listingId) => __awaiter(void 0, void 0, void 0, function
                 user: true,
             },
         });
+        if (!listing) {
+            throw new error_utils_1.NotFoundError(`Listing with ID ${listingId} not found.`);
+        }
         return listing;
     }
     catch (error) {
@@ -99,6 +116,7 @@ const getListingById = (listingId) => __awaiter(void 0, void 0, void 0, function
 exports.getListingById = getListingById;
 const updateListing = (listingId, updatedListing) => __awaiter(void 0, void 0, void 0, function* () {
     try {
+        yield updatedListing.validate();
         const listing = yield prismaclient_utils_1.default.listing.update({
             where: { id: listingId },
             data: updatedListing.data,
@@ -107,15 +125,41 @@ const updateListing = (listingId, updatedListing) => __awaiter(void 0, void 0, v
     }
     catch (error) {
         console.error(`Error updating listing with ID ${listingId}:`, error);
+        if (error instanceof library_1.PrismaClientKnownRequestError) {
+            if (error.code === 'P2025') {
+                throw new error_utils_1.NotFoundError(`Listing with ID ${listingId} not found.`);
+            }
+        }
         throw error;
     }
 });
 exports.updateListing = updateListing;
 const deleteListing = (listingId) => __awaiter(void 0, void 0, void 0, function* () {
-    yield prismaclient_utils_1.default.listing.delete({
-        where: {
-            id: listingId,
-        },
-    });
+    try {
+        const existingListing = yield prismaclient_utils_1.default.listing.findUnique({
+            where: {
+                id: listingId,
+            },
+        });
+        if (!existingListing) {
+            throw new error_utils_1.NotFoundError(`Listing with ID ${listingId} not found.`);
+        }
+        if (existingListing.listingStatus === 'ITEM_FOUND') {
+            throw new error_utils_1.ConflictError('Listing cannot be deleted because the item has been found.');
+        }
+        const listing = yield prismaclient_utils_1.default.listing.update({
+            where: {
+                id: listingId,
+            },
+            data: {
+                listingStatus: client_1.ListingStatus.DELETED,
+            },
+        });
+        return listing;
+    }
+    catch (error) {
+        console.error(`Error deleting listing with ID ${listingId}:`, error);
+        throw error;
+    }
 });
 exports.deleteListing = deleteListing;

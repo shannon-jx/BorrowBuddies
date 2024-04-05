@@ -18,8 +18,19 @@ const create_listing_dto_1 = __importDefault(require("../../dto/create.listing.d
 const update_listing_dto_1 = __importDefault(require("../../dto/update.listing.dto"));
 const listing_service_1 = require("../../services/listing.service");
 const geolocator_utils_1 = require("../../utils/geolocator.utils");
+const error_utils_1 = require("../../utils/error.utils");
 const router = express_1.default.Router();
 router.post('/listings', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    try {
+        const parsedPostalCode = parseInt(req.body.postalCode);
+        if (isNaN(parsedPostalCode) || parsedPostalCode < 10000 || parsedPostalCode > 999999) {
+            throw new error_utils_1.ValidationError("Invalid postal code: Postal code must be within the range 010000 to 999999.");
+        }
+    }
+    catch (error) {
+        console.error('Error processing postal code:', error);
+        throw error;
+    }
     const { latitude, longitude } = yield geolocator_utils_1.geolocator.getCoordinatesByPostalCode(req.body.postalCode);
     const createListingDTO = new create_listing_dto_1.default(req.body, latitude, longitude);
     const listing = yield (0, listing_service_1.createListing)(createListingDTO);
@@ -39,23 +50,63 @@ router.get('/listings/borrower', (0, asyncwrapper_utils_1.default)((req, res) =>
 })));
 router.get('/listings/:listingId', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const listingId = parseInt(req.params.listingId);
+    try {
+        if (isNaN(listingId)) {
+            throw new error_utils_1.BadRequestError('Invalid listing ID.');
+        }
+    }
+    catch (error) {
+        console.error('Error parsing listing ID:', error);
+        throw error;
+    }
     const listing = yield (0, listing_service_1.getListingById)(listingId);
-    if (listing) {
-        res.status(200).json({ listing });
-    }
-    else {
-        res.status(404).json({ message: 'Listing not found' });
-    }
+    res.status(200).json({ listing });
 })));
 router.put('/listings/:listingId', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const listingId = parseInt(req.params.listingId);
-    const updateListingDTO = new update_listing_dto_1.default(req.body);
+    try {
+        if (isNaN(listingId)) {
+            throw new error_utils_1.BadRequestError('Invalid listing ID.');
+        }
+    }
+    catch (error) {
+        console.error('Error parsing listing ID:', error);
+        throw error;
+    }
+    let latitude, longitude;
+    if (req.body.hasOwnProperty('postalCode')) {
+        try {
+            const parsedPostalCode = parseInt(req.body.postalCode, 10);
+            if (isNaN(parsedPostalCode) || parsedPostalCode < 10000 || parsedPostalCode > 999999) {
+                throw new error_utils_1.ValidationError("Invalid postal code: Postal code must be within the range 10000 to 999999.");
+            }
+            const coordinates = yield geolocator_utils_1.geolocator.getCoordinatesByPostalCode(req.body.postalCode);
+            latitude = coordinates.latitude;
+            longitude = coordinates.longitude;
+        }
+        catch (error) {
+            console.error('Error processing postal code:', error);
+            throw error;
+        }
+    }
+    const updateListingDTO = req.body.hasOwnProperty('postalCode')
+        ? new update_listing_dto_1.default(req.body, latitude, longitude)
+        : new update_listing_dto_1.default(req.body);
     const updatedListing = yield (0, listing_service_1.updateListing)(listingId, updateListingDTO);
     res.status(200).json({ listing: updatedListing });
 })));
 router.delete('/listings/:listingId', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const listingId = parseInt(req.params.listingId);
-    yield (0, listing_service_1.deleteListing)(listingId);
-    res.status(204).json({ message: 'Listing deleted successfully' });
+    try {
+        if (isNaN(listingId)) {
+            throw new error_utils_1.BadRequestError('Invalid listing ID.');
+        }
+    }
+    catch (error) {
+        console.error('Error parsing listing ID:', error);
+        throw error;
+    }
+    const deletedListing = yield (0, listing_service_1.deleteListing)(listingId);
+    res.status(200).json({ listing: deletedListing });
 })));
 exports.default = router;

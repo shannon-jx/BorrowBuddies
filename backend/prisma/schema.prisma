@@ -47,7 +47,7 @@ model Listing {
   images          Bytes[]
   pricePerDay     Float
   depositAmount   Float?
-  postalCode      Int
+  postalCode      String
   latitude        Float?
   longitude       Float?
   createdAt       DateTime        @default(now())
@@ -179,8 +179,7 @@ enum ListingStatus {
   ON_LOAN
   LOOKING_FOR
   ITEM_FOUND
-  EXPIRED
-  HIDDEN
+  DELETED
 }
 
 enum ProductCategory {

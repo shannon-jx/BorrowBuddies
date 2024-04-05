@@ -14,6 +14,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.geolocator = void 0;
 const axios_1 = __importDefault(require("axios"));
+const error_utils_1 = require("./error.utils");
 class Geolocator {
     getCoordinatesByPostalCode(postalCode) {
         return __awaiter(this, void 0, void 0, function* () {
@@ -27,7 +28,7 @@ class Geolocator {
                         longitude: parseFloat(result.LONGITUDE)
                     };
                 }
-                throw new Error('No coordinates found for the given postal code.');
+                throw new error_utils_1.NotFoundError('No coordinates found for the given postal code.');
             }
             catch (error) {
                 console.error('Error fetching coordinates:', error);

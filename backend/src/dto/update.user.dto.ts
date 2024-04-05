@@ -1,5 +1,6 @@
 import { Prisma } from "@prisma/client";
 import Joi from "joi";
+
 import { ValidationError } from "../utils/error.utils";
 
 class UpdateUserDTO {

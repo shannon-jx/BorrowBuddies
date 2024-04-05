@@ -1,11 +1,26 @@
 import prisma from '../utils/prismaclient.utils';
 
-import { ListingType } from '@prisma/client';
+import { ListingStatus, ListingType } from '@prisma/client';
+import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library';
+
 import CreateListingDTO from '../dto/create.listing.dto';
 import UpdateListingDTO from '../dto/update.listing.dto';
 
+import { ConflictError, NotFoundError } from '../utils/error.utils';
+
 export const createListing = async (newListing: CreateListingDTO) => {
     try {
+        await newListing.validate();
+        const existingListing = await prisma.listing.findFirst({
+            where: {
+                itemName: newListing.data.itemName,
+                listingType: newListing.data.listingType,
+                userId: newListing.data.user.connect?.id,
+            },
+        });
+        if (existingListing) {
+            throw new ConflictError(`User already has a listing for the item "${newListing.data.itemName}" with the type "${newListing.data.listingType}".`);
+        }
         const listing = await prisma.listing.create({
             data: newListing.data,
         });
@@ -74,6 +89,9 @@ export const getListingById = async (listingId: number) => {
                 user: true,
             },
         });
+        if (!listing) {
+            throw new NotFoundError(`Listing with ID ${listingId} not found.`);
+        }
         return listing;
     } catch (error) {
         console.error(`Error fetching listing with ID ${listingId}:`, error);
@@ -83,6 +101,7 @@ export const getListingById = async (listingId: number) => {
 
 export const updateListing = async (listingId: number, updatedListing: UpdateListingDTO) => {
     try {
+        await updatedListing.validate();
         const listing = await prisma.listing.update({
             where: { id: listingId },
             data: updatedListing.data,
@@ -90,14 +109,39 @@ export const updateListing = async (listingId: number, updatedListing: UpdateLis
         return listing;
     } catch (error) {
         console.error(`Error updating listing with ID ${listingId}:`, error);
+        if (error instanceof PrismaClientKnownRequestError) {
+            if (error.code === 'P2025') {
+                throw new NotFoundError(`Listing with ID ${listingId} not found.`);
+            }
+        }
         throw error;
     }
 };
 
 export const deleteListing = async (listingId: number) => {
-    await prisma.listing.delete({
-        where: {
-            id: listingId,
-        },
-    });
+    try {
+        const existingListing = await prisma.listing.findUnique({
+            where: {
+                id: listingId,
+            },
+        });
+        if (!existingListing) {
+            throw new NotFoundError(`Listing with ID ${listingId} not found.`);
+        }
+        if (existingListing.listingStatus === 'ITEM_FOUND') {
+            throw new ConflictError('Listing cannot be deleted because the item has been found.');
+        }
+        const listing = await prisma.listing.update({
+            where: {
+                id: listingId,
+            },
+            data: {
+                listingStatus: ListingStatus.DELETED,
+            },
+        });
+        return listing;
+    } catch (error) {
+        console.error(`Error deleting listing with ID ${listingId}:`, error);
+        throw error;
+    }
 };

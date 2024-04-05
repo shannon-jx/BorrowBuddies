@@ -31,16 +31,28 @@ router.get('/users', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(v
 })));
 router.get('/users/:userId', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const userId = parseInt(req.params.userId);
-    if (isNaN(userId)) {
-        throw new error_utils_1.BadRequestError('Invalid user ID.');
+    try {
+        if (isNaN(userId)) {
+            throw new error_utils_1.BadRequestError('Invalid user ID.');
+        }
+    }
+    catch (error) {
+        console.error('Error parsing user ID:', error);
+        throw error;
     }
     const user = yield (0, user_service_1.getUserById)(userId);
     res.status(200).json({ user });
 })));
 router.put('/users/:userId', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const userId = parseInt(req.params.userId);
-    if (isNaN(userId)) {
-        throw new error_utils_1.BadRequestError('Invalid user ID.');
+    try {
+        if (isNaN(userId)) {
+            throw new error_utils_1.BadRequestError('Invalid user ID.');
+        }
+    }
+    catch (error) {
+        console.error('Error parsing user ID:', error);
+        throw error;
     }
     const updateUserDTO = new update_user_dto_1.default(req.body);
     const updatedUser = yield (0, user_service_1.updateUser)(userId, updateUserDTO);
@@ -48,30 +60,48 @@ router.put('/users/:userId', (0, asyncwrapper_utils_1.default)((req, res) => __a
 })));
 router.get('/users/:userId/listings', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const userId = parseInt(req.params.userId);
-    if (isNaN(userId)) {
-        throw new error_utils_1.BadRequestError('Invalid user ID.');
+    try {
+        if (isNaN(userId)) {
+            throw new error_utils_1.BadRequestError('Invalid user ID.');
+        }
+    }
+    catch (error) {
+        console.error('Error parsing user ID:', error);
+        throw error;
     }
     const listings = yield (0, user_service_1.getListingsByUserId)(userId);
-    res.json({ listings });
+    res.status(200).json({ listings });
 })));
 router.get('/users/:userId/listings/:listingStatus', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const userId = parseInt(req.params.userId);
-    if (isNaN(userId)) {
-        throw new error_utils_1.BadRequestError('Invalid user ID.');
-    }
     const listingStatus = req.params.listingStatus.toUpperCase();
-    if (!Object.values(client_1.ListingStatus).includes(listingStatus)) {
-        throw new error_utils_1.BadRequestError('Invalid listing status.');
+    try {
+        if (isNaN(userId)) {
+            throw new error_utils_1.BadRequestError('Invalid user ID.');
+        }
+        else if (!Object.values(client_1.ListingStatus).includes(listingStatus)) {
+            throw new error_utils_1.BadRequestError('Invalid listing status. Listing status must be one of [AVAILABLE, ON_LOAN, LOOKING_FOR, ITEM_FOUND, EXPIRED, HIDDEN]');
+        }
+    }
+    catch (error) {
+        console.error('Error parsing user ID or listing status:', error);
+        throw error;
     }
     const listings = yield (0, user_service_1.getUserListingsByListingStatus)(userId, listingStatus);
-    res.json({ listings });
+    res.status(200).json({ listings });
 })));
 router.get('/users/:revieweeId/reviews', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const revieweeId = parseInt(req.params.revieweeId);
-    if (isNaN(revieweeId)) {
-        throw new error_utils_1.BadRequestError('Invalid user ID.');
+    try {
+        if (isNaN(revieweeId)) {
+            throw new error_utils_1.BadRequestError('Invalid user ID.');
+        }
+    }
+    catch (error) {
+        console.error('Error parsing user ID:', error);
+        throw error;
     }
     const reviews = yield (0, user_service_1.getReviewsByRevieweeId)(revieweeId);
-    res.json({ reviews });
+    res.status(200).json({ reviews });
 })));
 exports.default = router;

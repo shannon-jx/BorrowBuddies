@@ -1,7 +1,8 @@
-import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library';
 import prisma from '../utils/prismaclient.utils';
 
 import { ListingStatus } from '@prisma/client';
+import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library';
+
 import CreateUserDTO from '../dto/create.user.dto';
 import UpdateUserDTO from '../dto/update.user.dto';
 

@@ -23,8 +23,13 @@ router.get('/users', asyncWrapper(async (req: Request, res: Response) => {
 
 router.get('/users/:userId', asyncWrapper(async (req: Request, res: Response) => {
     const userId = parseInt(req.params.userId);
-    if (isNaN(userId)) {
-        throw new BadRequestError('Invalid user ID.');
+    try {
+        if (isNaN(userId)) {
+            throw new BadRequestError('Invalid user ID.');
+        }
+    } catch (error) {
+        console.error('Error parsing user ID:', error);
+        throw error;
     }
     const user = await getUserById(userId);
     res.status(200).json({ user });
@@ -32,8 +37,13 @@ router.get('/users/:userId', asyncWrapper(async (req: Request, res: Response) =>
 
 router.put('/users/:userId', asyncWrapper(async (req: Request, res: Response) => {
     const userId = parseInt(req.params.userId);
-    if (isNaN(userId)) {
-        throw new BadRequestError('Invalid user ID.');
+    try {
+        if (isNaN(userId)) {
+            throw new BadRequestError('Invalid user ID.');
+        }
+    } catch (error) {
+        console.error('Error parsing user ID:', error);
+        throw error;
     }
     const updateUserDTO = new UpdateUserDTO(req.body);
     const updatedUser = await updateUser(userId, updateUserDTO);
@@ -42,33 +52,47 @@ router.put('/users/:userId', asyncWrapper(async (req: Request, res: Response) =>
 
 router.get('/users/:userId/listings', asyncWrapper(async (req: Request, res: Response) => {
     const userId = parseInt(req.params.userId);
-    if (isNaN(userId)) {
-        throw new BadRequestError('Invalid user ID.');
+    try {
+        if (isNaN(userId)) {
+            throw new BadRequestError('Invalid user ID.');
+        }
+    } catch (error) {
+        console.error('Error parsing user ID:', error);
+        throw error;
     }
     const listings = await getListingsByUserId(userId);
-    res.json({ listings });
+    res.status(200).json({ listings });
 }));
 
 router.get('/users/:userId/listings/:listingStatus', asyncWrapper(async (req: Request, res: Response) => {
     const userId = parseInt(req.params.userId);
-    if (isNaN(userId)) {
-        throw new BadRequestError('Invalid user ID.');
-    }
     const listingStatus = req.params.listingStatus.toUpperCase();
-    if (!Object.values(ListingStatus).includes(listingStatus as any)) {
-        throw new BadRequestError('Invalid listing status. Listing status must be one of [AVAILABLE, ON_LOAN, LOOKING_FOR, ITEM_FOUND, EXPIRED, HIDDEN]');
+    try {
+        if (isNaN(userId)) {
+            throw new BadRequestError('Invalid user ID.');
+        } else if (!Object.values(ListingStatus).includes(listingStatus as any)) {
+            throw new BadRequestError('Invalid listing status. Listing status must be one of [AVAILABLE, ON_LOAN, LOOKING_FOR, ITEM_FOUND, EXPIRED, HIDDEN]');
+        }
+    } catch (error) {
+        console.error('Error parsing user ID or listing status:', error);
+        throw error;
     }
     const listings = await getUserListingsByListingStatus(userId, listingStatus as ListingStatus);
-    res.json({ listings });
+    res.status(200).json({ listings });
 }));
 
 router.get('/users/:revieweeId/reviews', asyncWrapper(async (req: Request, res: Response) => {
     const revieweeId = parseInt(req.params.revieweeId);
-    if (isNaN(revieweeId)) {
-        throw new BadRequestError('Invalid user ID.');
+    try {
+        if (isNaN(revieweeId)) {
+            throw new BadRequestError('Invalid user ID.');
+        }
+    } catch (error) {
+        console.error('Error parsing user ID:', error);
+        throw error;
     }
     const reviews = await getReviewsByRevieweeId(revieweeId);
-    res.json({ reviews });
+    res.status(200).json({ reviews });
 }));
 
 export default router;
