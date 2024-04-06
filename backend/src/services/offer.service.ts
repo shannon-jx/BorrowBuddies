@@ -29,8 +29,10 @@ export const createOffer = async (newOffer: CreateOfferDTO) => {
                 id: newOffer.data.lender.connect?.id,
             },
         });
-        if (!lender || lender.accountStatus !== AccountStatus.ACTIVE) {
-            throw new NotFoundError(`Lender with ID ${newOffer.data.lender.connect?.id} does not exist or is banned.`);
+        if (!lender) {
+            throw new NotFoundError(`Lender with ID ${newOffer.data.lender.connect?.id} does not exist.`);
+        } else if (lender.accountStatus !== AccountStatus.ACTIVE) {
+            throw new ConflictError(`Lender with ID ${newOffer.data.lender.connect?.id} is banned.`);
         } else if (listing.user.id !== newOffer.data.lender.connect?.id) {
             throw new ConflictError(`Lender with ID ${newOffer.data.lender.connect?.id} is not the owner of the listing with ID ${newOffer.data.listing.connect?.id}.`);
         }
@@ -40,8 +42,10 @@ export const createOffer = async (newOffer: CreateOfferDTO) => {
                 id: newOffer.data.borrower.connect?.id,
             },
         });
-        if (!borrower || borrower.accountStatus !== AccountStatus.ACTIVE) {
-            throw new NotFoundError(`Borrower with ID ${newOffer.data.borrower.connect?.id} does not exist or is banned.`);
+        if (!borrower) {
+            throw new NotFoundError(`Borrower with ID ${newOffer.data.borrower.connect?.id} does not exist.`);
+        } else if (borrower.accountStatus !== AccountStatus.ACTIVE) {
+            throw new ConflictError(`Borrower with ID ${newOffer.data.borrower.connect?.id} is banned.`);
         } else if (lender.id === borrower.id) {
             throw new ConflictError(`Lender and borrower cannot be the same user.`);
         }
@@ -161,10 +165,8 @@ export const updateOffer = async (offerId: number, updatedOffer: UpdateOfferDTO)
         return offer;
     } catch (error) {
         console.error(`Error updating offer with ID ${offerId}:`, error);
-        if (error instanceof PrismaClientKnownRequestError) {
-            if (error.code === 'P2025') {
-                throw new NotFoundError(`Offer with ID ${offerId} not found.`);
-            }
+        if (error instanceof PrismaClientKnownRequestError && error.code === 'P2025') {
+            throw new NotFoundError(`Offer with ID ${offerId} not found.`);
         }
         throw error;
     }

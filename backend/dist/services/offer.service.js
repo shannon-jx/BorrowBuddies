@@ -19,7 +19,7 @@ const library_1 = require("@prisma/client/runtime/library");
 const error_utils_1 = require("../utils/error.utils");
 const order_service_1 = require("./order.service");
 const createOffer = (newOffer) => __awaiter(void 0, void 0, void 0, function* () {
-    var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k, _l, _m, _o, _p;
+    var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k, _l, _m, _o, _p, _q, _r;
     try {
         const listing = yield prismaclient_utils_1.default.listing.findUnique({
             where: {
@@ -40,36 +40,42 @@ const createOffer = (newOffer) => __awaiter(void 0, void 0, void 0, function* ()
                 id: (_d = newOffer.data.lender.connect) === null || _d === void 0 ? void 0 : _d.id,
             },
         });
-        if (!lender || lender.accountStatus !== client_1.AccountStatus.ACTIVE) {
-            throw new error_utils_1.NotFoundError(`Lender with ID ${(_e = newOffer.data.lender.connect) === null || _e === void 0 ? void 0 : _e.id} does not exist or is banned.`);
+        if (!lender) {
+            throw new error_utils_1.NotFoundError(`Lender with ID ${(_e = newOffer.data.lender.connect) === null || _e === void 0 ? void 0 : _e.id} does not exist.`);
         }
-        else if (listing.user.id !== ((_f = newOffer.data.lender.connect) === null || _f === void 0 ? void 0 : _f.id)) {
-            throw new error_utils_1.ConflictError(`Lender with ID ${(_g = newOffer.data.lender.connect) === null || _g === void 0 ? void 0 : _g.id} is not the owner of the listing with ID ${(_h = newOffer.data.listing.connect) === null || _h === void 0 ? void 0 : _h.id}.`);
+        else if (lender.accountStatus !== client_1.AccountStatus.ACTIVE) {
+            throw new error_utils_1.ConflictError(`Lender with ID ${(_f = newOffer.data.lender.connect) === null || _f === void 0 ? void 0 : _f.id} is banned.`);
+        }
+        else if (listing.user.id !== ((_g = newOffer.data.lender.connect) === null || _g === void 0 ? void 0 : _g.id)) {
+            throw new error_utils_1.ConflictError(`Lender with ID ${(_h = newOffer.data.lender.connect) === null || _h === void 0 ? void 0 : _h.id} is not the owner of the listing with ID ${(_j = newOffer.data.listing.connect) === null || _j === void 0 ? void 0 : _j.id}.`);
         }
         const borrower = yield prismaclient_utils_1.default.user.findUnique({
             where: {
-                id: (_j = newOffer.data.borrower.connect) === null || _j === void 0 ? void 0 : _j.id,
+                id: (_k = newOffer.data.borrower.connect) === null || _k === void 0 ? void 0 : _k.id,
             },
         });
-        if (!borrower || borrower.accountStatus !== client_1.AccountStatus.ACTIVE) {
-            throw new error_utils_1.NotFoundError(`Borrower with ID ${(_k = newOffer.data.borrower.connect) === null || _k === void 0 ? void 0 : _k.id} does not exist or is banned.`);
+        if (!borrower) {
+            throw new error_utils_1.NotFoundError(`Borrower with ID ${(_l = newOffer.data.borrower.connect) === null || _l === void 0 ? void 0 : _l.id} does not exist.`);
+        }
+        else if (borrower.accountStatus !== client_1.AccountStatus.ACTIVE) {
+            throw new error_utils_1.ConflictError(`Borrower with ID ${(_m = newOffer.data.borrower.connect) === null || _m === void 0 ? void 0 : _m.id} is banned.`);
         }
         else if (lender.id === borrower.id) {
             throw new error_utils_1.ConflictError(`Lender and borrower cannot be the same user.`);
         }
         const existingOffer = yield prismaclient_utils_1.default.offer.findFirst({
             where: {
-                listingId: (_l = newOffer.data.listing.connect) === null || _l === void 0 ? void 0 : _l.id,
-                borrowerId: (_m = newOffer.data.borrower.connect) === null || _m === void 0 ? void 0 : _m.id,
+                listingId: (_o = newOffer.data.listing.connect) === null || _o === void 0 ? void 0 : _o.id,
+                borrowerId: (_p = newOffer.data.borrower.connect) === null || _p === void 0 ? void 0 : _p.id,
                 offerStatus: client_1.OfferStatus.PENDING,
             },
         });
         if (existingOffer) {
-            throw new error_utils_1.ConflictError(`User already has a pending offer for the listing with ID ${(_o = newOffer.data.listing.connect) === null || _o === void 0 ? void 0 : _o.id}.`);
+            throw new error_utils_1.ConflictError(`User already has a pending offer for the listing with ID ${(_q = newOffer.data.listing.connect) === null || _q === void 0 ? void 0 : _q.id}.`);
         }
         const overlappingOrders = yield prismaclient_utils_1.default.order.findMany({
             where: {
-                listingId: (_p = newOffer.data.listing.connect) === null || _p === void 0 ? void 0 : _p.id,
+                listingId: (_r = newOffer.data.listing.connect) === null || _r === void 0 ? void 0 : _r.id,
                 orderStatus: {
                     in: [client_1.OrderStatus.CONFIRMED, client_1.OrderStatus.COLLECTED],
                 },
@@ -174,10 +180,8 @@ const updateOffer = (offerId, updatedOffer) => __awaiter(void 0, void 0, void 0,
     }
     catch (error) {
         console.error(`Error updating offer with ID ${offerId}:`, error);
-        if (error instanceof library_1.PrismaClientKnownRequestError) {
-            if (error.code === 'P2025') {
-                throw new error_utils_1.NotFoundError(`Offer with ID ${offerId} not found.`);
-            }
+        if (error instanceof library_1.PrismaClientKnownRequestError && error.code === 'P2025') {
+            throw new error_utils_1.NotFoundError(`Offer with ID ${offerId} not found.`);
         }
         throw error;
     }

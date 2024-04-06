@@ -3,9 +3,10 @@ import asyncWrapper from '../../utils/asyncwrapper.utils';
 
 import CreateListingDTO from '../../dto/create.listing.dto';
 import UpdateListingDTO from '../../dto/update.listing.dto';
-import { createListing, deleteListing, getAllBorrowerListings, getAllLenderListings, getListingById, getListings, updateListing } from '../../services/listing.service';
+import { createListing, deleteListing, getAllBorrowerListings, getAllLenderListings, getListingById, getListings, getListingsByUserId, getUserListingsByListingStatus, updateListing } from '../../services/listing.service';
 import { geolocator } from '../../utils/geolocator.utils';
 import { BadRequestError, ValidationError } from '../../utils/error.utils';
+import { ListingStatus } from '@prisma/client';
 
 const router = express.Router();
 
@@ -52,6 +53,37 @@ router.get('/listings/:listingId', asyncWrapper(async (req: Request, res: Respon
     }
     const listing = await getListingById(listingId);
     res.status(200).json({ listing });
+}));
+
+router.get('/users/:userId/listings', asyncWrapper(async (req: Request, res: Response) => {
+    const userId = parseInt(req.params.userId);
+    try {
+        if (isNaN(userId)) {
+            throw new BadRequestError('Invalid user ID.');
+        }
+    } catch (error) {
+        console.error('Error parsing user ID:', error);
+        throw error;
+    }
+    const listings = await getListingsByUserId(userId);
+    res.status(200).json({ listings });
+}));
+
+router.get('/users/:userId/listings/:listingStatus', asyncWrapper(async (req: Request, res: Response) => {
+    const userId = parseInt(req.params.userId);
+    const listingStatus = req.params.listingStatus.toUpperCase();
+    try {
+        if (isNaN(userId)) {
+            throw new BadRequestError('Invalid user ID.');
+        } else if (!Object.values(ListingStatus).includes(listingStatus as any)) {
+            throw new BadRequestError('Invalid listing status. Listing status must be one of [AVAILABLE, ON_LOAN, LOOKING_FOR, ITEM_FOUND, EXPIRED, HIDDEN]');
+        }
+    } catch (error) {
+        console.error('Error parsing user ID or listing status:', error);
+        throw error;
+    }
+    const listings = await getUserListingsByListingStatus(userId, listingStatus as ListingStatus);
+    res.status(200).json({ listings });
 }));
 
 router.put('/listings/:listingId', asyncWrapper(async (req: Request, res: Response) => {

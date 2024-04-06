@@ -14,8 +14,10 @@ export const createListing = async (newListing: CreateListingDTO) => {
                 id: newListing.data.user.connect?.id,
             },
         });
-        if (!user || user.accountStatus !== AccountStatus.ACTIVE) {
-            throw new NotFoundError(`User with ID ${newListing.data.user.connect?.id} does not exist or is banned.`);
+        if (!user) {
+            throw new NotFoundError(`User with ID ${newListing.data.user.connect?.id} does not exist.`);
+        } else if (user.accountStatus !== AccountStatus.ACTIVE) {
+            throw new ConflictError(`User with ID ${newListing.data.user.connect?.id} is banned.`);
         }
 
         const existingListing = await prisma.listing.findFirst({
@@ -28,7 +30,7 @@ export const createListing = async (newListing: CreateListingDTO) => {
         if (existingListing) {
             throw new ConflictError(`User already has a listing for the item "${newListing.data.itemName}" with the type "${newListing.data.listingType}".`);
         }
-        
+
         await newListing.validate();
         const listing = await prisma.listing.create({
             data: newListing.data,
@@ -108,6 +110,51 @@ export const getListingById = async (listingId: number) => {
     }
 };
 
+export const getListingsByUserId = async (userId: number) => {
+    try {
+        const userExists = await prisma.user.findUnique({
+            where: {
+                id: userId,
+            },
+        });
+        if (!userExists) {
+            throw new NotFoundError(`User with ID ${userId} does not exist.`);
+        }
+        const listings = await prisma.listing.findMany({
+            where: {
+                userId: userId,
+            },
+        });
+        return listings;
+    } catch (error) {
+        console.error(`Error fetching listings with User ID ${userId}:`, error);
+        throw error;
+    }
+};
+
+export const getUserListingsByListingStatus = async (userId: number, listingStatus: ListingStatus) => {
+    try {
+        const userExists = await prisma.user.findUnique({
+            where: {
+                id: userId,
+            },
+        });
+        if (!userExists) {
+            throw new NotFoundError(`User with ID ${userId} does not exist.`);
+        }
+        const listings = await prisma.listing.findMany({
+            where: {
+                userId: userId,
+                listingStatus: listingStatus,
+            },
+        });
+        return listings;
+    } catch (error) {
+        console.error(`Error fetching listings with User ID ${userId} and Listing Status ${listingStatus}:`, error);
+        throw error;
+    }
+};
+
 export const updateListing = async (listingId: number, updatedListing: UpdateListingDTO) => {
     try {
         await updatedListing.validate();
@@ -120,10 +167,8 @@ export const updateListing = async (listingId: number, updatedListing: UpdateLis
         return listing;
     } catch (error) {
         console.error(`Error updating listing with ID ${listingId}:`, error);
-        if (error instanceof PrismaClientKnownRequestError) {
-            if (error.code === 'P2025') {
-                throw new NotFoundError(`Listing with ID ${listingId} not found.`);
-            }
+        if (error instanceof PrismaClientKnownRequestError && error.code === 'P2025') {
+            throw new NotFoundError(`Listing with ID ${listingId} not found.`);
         }
         throw error;
     }
@@ -150,7 +195,7 @@ export const deleteListing = async (listingId: number) => {
         if (activeOffers.length > 0) {
             throw new ConflictError('Listing cannot be deleted because there are pending offers.');
         }
-        
+
         const listing = await prisma.listing.update({
             where: {
                 id: listingId,

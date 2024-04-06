@@ -15,7 +15,7 @@ export const createReview = async (data: any) => {
         } else if (isNaN(reviewerId)) {
             throw new BadRequestError('Invalid reviewer ID.');
         }
-        
+
         const order = await prisma.order.findUnique({
             where: {
                 id: data.orderId,
@@ -32,8 +32,10 @@ export const createReview = async (data: any) => {
                 id: data.reviewerId,
             },
         });
-        if (!reviewer || reviewer.accountStatus !== 'ACTIVE') {
-            throw new NotFoundError(`Reviewer with ID ${data.reviewerId} does not exist or is banned.`);
+        if (!reviewer) {
+            throw new NotFoundError(`Reviewer with ID ${data.reviewerId} does not exist.`);
+        } else if (reviewer.accountStatus !== 'ACTIVE') {
+            throw new ConflictError(`Reviewer with ID ${data.reviewerId} is banned.`);
         } else if (reviewer.id !== order.borrowerId && reviewer.id !== order.lenderId) {
             throw new BadRequestError(`Reviewer with ID ${data.reviewerId} is not involved in order with ID ${data.orderId}.`);
         }
@@ -63,10 +65,8 @@ export const createReview = async (data: any) => {
         return review;
     } catch (error) {
         console.error('Error creating review:', error);
-        if (error instanceof PrismaClientKnownRequestError) {
-            if (error.code === 'P2002') {
-                throw new ConflictError(`Review already exists for order with ID ${data.orderId} and reviewer with ID ${data.reviewerId}.`);
-            }
+        if (error instanceof PrismaClientKnownRequestError && error.code === 'P2002') {
+            throw new ConflictError(`Review already exists for order with ID ${data.orderId} and reviewer with ID ${data.reviewerId}.`);
         }
         throw error;
     };
@@ -117,3 +117,34 @@ export const getReviewById = async (reviewId: number) => {
         throw error;
     }
 };
+
+export const getReviewsByRevieweeId = async (revieweeId: number) => {
+    try {
+        const userExists = await prisma.user.findUnique({
+            where: {
+                id: revieweeId,
+            },
+        });
+        if (!userExists) {
+            throw new NotFoundError(`User with ID ${revieweeId} does not exist.`);
+        }
+        const reviews = await prisma.review.findMany({
+            where: {
+                revieweeId: revieweeId,
+            },
+            include: {
+                order: true,
+                reviewer: {
+                    select: {
+                        firstName: true,
+                        lastName: true,
+                    }
+                },
+            },
+        });
+        return reviews;
+    } catch (error) {
+        console.error(`Error fetching reviews with Reviewee ID ${revieweeId}:`, error);
+        throw error;
+    }
+}

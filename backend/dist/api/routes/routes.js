@@ -9,10 +9,12 @@ const offer_controller_1 = __importDefault(require("../controllers/offer.control
 const order_controller_1 = __importDefault(require("../controllers/order.controller"));
 const review_controller_1 = __importDefault(require("../controllers/review.controller"));
 const user_controller_1 = __importDefault(require("../controllers/user.controller"));
+const wishlist_controller_1 = __importDefault(require("../controllers/wishlist.controller"));
 const router = express_1.default.Router();
 router.use(user_controller_1.default);
 router.use(listing_controller_1.default);
 router.use(offer_controller_1.default);
 router.use(order_controller_1.default);
 router.use(review_controller_1.default);
+router.use(wishlist_controller_1.default);
 exports.default = router;

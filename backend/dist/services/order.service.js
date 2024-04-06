@@ -315,10 +315,8 @@ const updateOrder = (orderId, updatedOrder) => __awaiter(void 0, void 0, void 0,
     }
     catch (error) {
         console.error(`Error updating order with ID ${orderId}`, error);
-        if (error instanceof library_1.PrismaClientKnownRequestError) {
-            if (error.code === 'P2025') {
-                throw new error_utils_1.NotFoundError(`Order with ID ${orderId} not found.`);
-            }
+        if (error instanceof library_1.PrismaClientKnownRequestError && error.code === 'P2025') {
+            throw new error_utils_1.NotFoundError(`Order with ID ${orderId} not found.`);
         }
         throw error;
     }

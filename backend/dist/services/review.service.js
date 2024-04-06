@@ -12,7 +12,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getReviewById = exports.getReviews = exports.createReview = void 0;
+exports.getReviewsByRevieweeId = exports.getReviewById = exports.getReviews = exports.createReview = void 0;
 const prismaclient_utils_1 = __importDefault(require("../utils/prismaclient.utils"));
 const client_1 = require("@prisma/client");
 const library_1 = require("@prisma/client/runtime/library");
@@ -44,8 +44,11 @@ const createReview = (data) => __awaiter(void 0, void 0, void 0, function* () {
                 id: data.reviewerId,
             },
         });
-        if (!reviewer || reviewer.accountStatus !== 'ACTIVE') {
-            throw new error_utils_1.NotFoundError(`Reviewer with ID ${data.reviewerId} does not exist or is banned.`);
+        if (!reviewer) {
+            throw new error_utils_1.NotFoundError(`Reviewer with ID ${data.reviewerId} does not exist.`);
+        }
+        else if (reviewer.accountStatus !== 'ACTIVE') {
+            throw new error_utils_1.ConflictError(`Reviewer with ID ${data.reviewerId} is banned.`);
         }
         else if (reviewer.id !== order.borrowerId && reviewer.id !== order.lenderId) {
             throw new error_utils_1.BadRequestError(`Reviewer with ID ${data.reviewerId} is not involved in order with ID ${data.orderId}.`);
@@ -71,10 +74,8 @@ const createReview = (data) => __awaiter(void 0, void 0, void 0, function* () {
     }
     catch (error) {
         console.error('Error creating review:', error);
-        if (error instanceof library_1.PrismaClientKnownRequestError) {
-            if (error.code === 'P2002') {
-                throw new error_utils_1.ConflictError(`Review already exists for order with ID ${data.orderId} and reviewer with ID ${data.reviewerId}.`);
-            }
+        if (error instanceof library_1.PrismaClientKnownRequestError && error.code === 'P2002') {
+            throw new error_utils_1.ConflictError(`Review already exists for order with ID ${data.orderId} and reviewer with ID ${data.reviewerId}.`);
         }
         throw error;
     }
@@ -129,3 +130,35 @@ const getReviewById = (reviewId) => __awaiter(void 0, void 0, void 0, function* 
     }
 });
 exports.getReviewById = getReviewById;
+const getReviewsByRevieweeId = (revieweeId) => __awaiter(void 0, void 0, void 0, function* () {
+    try {
+        const userExists = yield prismaclient_utils_1.default.user.findUnique({
+            where: {
+                id: revieweeId,
+            },
+        });
+        if (!userExists) {
+            throw new error_utils_1.NotFoundError(`User with ID ${revieweeId} does not exist.`);
+        }
+        const reviews = yield prismaclient_utils_1.default.review.findMany({
+            where: {
+                revieweeId: revieweeId,
+            },
+            include: {
+                order: true,
+                reviewer: {
+                    select: {
+                        firstName: true,
+                        lastName: true,
+                    }
+                },
+            },
+        });
+        return reviews;
+    }
+    catch (error) {
+        console.error(`Error fetching reviews with Reviewee ID ${revieweeId}:`, error);
+        throw error;
+    }
+});
+exports.getReviewsByRevieweeId = getReviewsByRevieweeId;

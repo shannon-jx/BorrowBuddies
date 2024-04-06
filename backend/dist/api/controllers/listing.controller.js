@@ -19,6 +19,7 @@ const update_listing_dto_1 = __importDefault(require("../../dto/update.listing.d
 const listing_service_1 = require("../../services/listing.service");
 const geolocator_utils_1 = require("../../utils/geolocator.utils");
 const error_utils_1 = require("../../utils/error.utils");
+const client_1 = require("@prisma/client");
 const router = express_1.default.Router();
 router.post('/listings', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     try {
@@ -61,6 +62,38 @@ router.get('/listings/:listingId', (0, asyncwrapper_utils_1.default)((req, res) 
     }
     const listing = yield (0, listing_service_1.getListingById)(listingId);
     res.status(200).json({ listing });
+})));
+router.get('/users/:userId/listings', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const userId = parseInt(req.params.userId);
+    try {
+        if (isNaN(userId)) {
+            throw new error_utils_1.BadRequestError('Invalid user ID.');
+        }
+    }
+    catch (error) {
+        console.error('Error parsing user ID:', error);
+        throw error;
+    }
+    const listings = yield (0, listing_service_1.getListingsByUserId)(userId);
+    res.status(200).json({ listings });
+})));
+router.get('/users/:userId/listings/:listingStatus', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const userId = parseInt(req.params.userId);
+    const listingStatus = req.params.listingStatus.toUpperCase();
+    try {
+        if (isNaN(userId)) {
+            throw new error_utils_1.BadRequestError('Invalid user ID.');
+        }
+        else if (!Object.values(client_1.ListingStatus).includes(listingStatus)) {
+            throw new error_utils_1.BadRequestError('Invalid listing status. Listing status must be one of [AVAILABLE, ON_LOAN, LOOKING_FOR, ITEM_FOUND, EXPIRED, HIDDEN]');
+        }
+    }
+    catch (error) {
+        console.error('Error parsing user ID or listing status:', error);
+        throw error;
+    }
+    const listings = yield (0, listing_service_1.getUserListingsByListingStatus)(userId, listingStatus);
+    res.status(200).json({ listings });
 })));
 router.put('/listings/:listingId', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const listingId = parseInt(req.params.listingId);

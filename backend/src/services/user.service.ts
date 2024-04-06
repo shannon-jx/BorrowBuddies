@@ -24,17 +24,15 @@ export const createUser = async (newUser: CreateUserDTO) => {
         return user;
     } catch (error) {
         console.error('Error creating user:', error);
-        if (error instanceof PrismaClientKnownRequestError) {
-            if (error.code === 'P2002') {
-                let message = 'A user with the given details already exists.';
-                if (error.meta && typeof error.meta.target === 'string') {
-                    message = `A user with that ${error.meta.target} already exists.`;
-                } else if (error.meta && Array.isArray(error.meta.target)) {
-                    const fields = error.meta.target.join(', ');
-                    message = `A user with that ${fields} already exists.`;
-                }
-                throw new ConflictError(message);
+        if (error instanceof PrismaClientKnownRequestError && error.code === 'P2002') {
+            let message = 'A user with the given details already exists.';
+            if (error.meta && typeof error.meta.target === 'string') {
+                message = `A user with that ${error.meta.target} already exists.`;
+            } else if (error.meta && Array.isArray(error.meta.target)) {
+                const fields = error.meta.target.join(', ');
+                message = `A user with that ${fields} already exists.`;
             }
+            throw new ConflictError(message);
         }
         throw error;
     }
@@ -79,10 +77,8 @@ export const updateUser = async (userId: number, updatedUser: UpdateUserDTO) => 
         return user;
     } catch (error) {
         console.error(`Error updating user with ID ${userId}:`, error);
-        if (error instanceof PrismaClientKnownRequestError) {
-            if (error.code === 'P2025') {
-                throw new NotFoundError(`User with ID ${userId} not found.`);
-            }
+        if (error instanceof PrismaClientKnownRequestError && error.code === 'P2025') {
+            throw new NotFoundError(`User with ID ${userId} not found.`);
         }
         throw error;
     }
@@ -121,7 +117,7 @@ export const deleteUser = async (userId: number) => {
                 accountStatus: AccountStatus.INACTIVE,
             },
         });
-        
+
         await prisma.listing.updateMany({
             where: {
                 userId: userId,
@@ -136,79 +132,3 @@ export const deleteUser = async (userId: number) => {
         throw error;
     }
 };
-
-export const getListingsByUserId = async (userId: number) => {
-    try {
-        const userExists = await prisma.user.findUnique({
-            where: {
-                id: userId,
-            },
-        });
-        if (!userExists) {
-            throw new NotFoundError(`User with ID ${userId} does not exist.`);
-        }
-        const listings = await prisma.listing.findMany({
-            where: {
-                userId: userId,
-            },
-        });
-        return listings;
-    } catch (error) {
-        console.error(`Error fetching listings with User ID ${userId}:`, error);
-        throw error;
-    }
-};
-
-export const getUserListingsByListingStatus = async (userId: number, listingStatus: ListingStatus) => {
-    try {
-        const userExists = await prisma.user.findUnique({
-            where: {
-                id: userId,
-            },
-        });
-        if (!userExists) {
-            throw new NotFoundError(`User with ID ${userId} does not exist.`);
-        }
-        const listings = await prisma.listing.findMany({
-            where: {
-                userId: userId,
-                listingStatus: listingStatus,
-            },
-        });
-        return listings;
-    } catch (error) {
-        console.error(`Error fetching listings with User ID ${userId} and Listing Status ${listingStatus}:`, error);
-        throw error;
-    }
-};
-
-export const getReviewsByRevieweeId = async (revieweeId: number) => {
-    try {
-        const userExists = await prisma.user.findUnique({
-            where: {
-                id: revieweeId,
-            },
-        });
-        if (!userExists) {
-            throw new NotFoundError(`User with ID ${revieweeId} does not exist.`);
-        }
-        const reviews = await prisma.review.findMany({
-            where: {
-                revieweeId: revieweeId,
-            },
-            include: {
-                order: true,
-                reviewer: {
-                    select: {
-                        firstName: true,
-                        lastName: true,
-                    }
-                },
-            },
-        });
-        return reviews;
-    } catch (error) {
-        console.error(`Error fetching reviews with Reviewee ID ${revieweeId}:`, error);
-        throw error;
-    }
-}

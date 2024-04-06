@@ -12,27 +12,30 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.deleteListing = exports.updateListing = exports.getListingById = exports.getAllBorrowerListings = exports.getAllLenderListings = exports.getListings = exports.createListing = void 0;
+exports.deleteListing = exports.updateListing = exports.getUserListingsByListingStatus = exports.getListingsByUserId = exports.getListingById = exports.getAllBorrowerListings = exports.getAllLenderListings = exports.getListings = exports.createListing = void 0;
 const prismaclient_utils_1 = __importDefault(require("../utils/prismaclient.utils"));
 const client_1 = require("@prisma/client");
 const library_1 = require("@prisma/client/runtime/library");
 const error_utils_1 = require("../utils/error.utils");
 const createListing = (newListing) => __awaiter(void 0, void 0, void 0, function* () {
-    var _a, _b, _c;
+    var _a, _b, _c, _d;
     try {
         const user = yield prismaclient_utils_1.default.user.findUnique({
             where: {
                 id: (_a = newListing.data.user.connect) === null || _a === void 0 ? void 0 : _a.id,
             },
         });
-        if (!user || user.accountStatus !== client_1.AccountStatus.ACTIVE) {
-            throw new error_utils_1.NotFoundError(`User with ID ${(_b = newListing.data.user.connect) === null || _b === void 0 ? void 0 : _b.id} does not exist or is banned.`);
+        if (!user) {
+            throw new error_utils_1.NotFoundError(`User with ID ${(_b = newListing.data.user.connect) === null || _b === void 0 ? void 0 : _b.id} does not exist.`);
+        }
+        else if (user.accountStatus !== client_1.AccountStatus.ACTIVE) {
+            throw new error_utils_1.ConflictError(`User with ID ${(_c = newListing.data.user.connect) === null || _c === void 0 ? void 0 : _c.id} is banned.`);
         }
         const existingListing = yield prismaclient_utils_1.default.listing.findFirst({
             where: {
                 itemName: newListing.data.itemName,
                 listingType: newListing.data.listingType,
-                userId: (_c = newListing.data.user.connect) === null || _c === void 0 ? void 0 : _c.id,
+                userId: (_d = newListing.data.user.connect) === null || _d === void 0 ? void 0 : _d.id,
             },
         });
         if (existingListing) {
@@ -122,6 +125,53 @@ const getListingById = (listingId) => __awaiter(void 0, void 0, void 0, function
     }
 });
 exports.getListingById = getListingById;
+const getListingsByUserId = (userId) => __awaiter(void 0, void 0, void 0, function* () {
+    try {
+        const userExists = yield prismaclient_utils_1.default.user.findUnique({
+            where: {
+                id: userId,
+            },
+        });
+        if (!userExists) {
+            throw new error_utils_1.NotFoundError(`User with ID ${userId} does not exist.`);
+        }
+        const listings = yield prismaclient_utils_1.default.listing.findMany({
+            where: {
+                userId: userId,
+            },
+        });
+        return listings;
+    }
+    catch (error) {
+        console.error(`Error fetching listings with User ID ${userId}:`, error);
+        throw error;
+    }
+});
+exports.getListingsByUserId = getListingsByUserId;
+const getUserListingsByListingStatus = (userId, listingStatus) => __awaiter(void 0, void 0, void 0, function* () {
+    try {
+        const userExists = yield prismaclient_utils_1.default.user.findUnique({
+            where: {
+                id: userId,
+            },
+        });
+        if (!userExists) {
+            throw new error_utils_1.NotFoundError(`User with ID ${userId} does not exist.`);
+        }
+        const listings = yield prismaclient_utils_1.default.listing.findMany({
+            where: {
+                userId: userId,
+                listingStatus: listingStatus,
+            },
+        });
+        return listings;
+    }
+    catch (error) {
+        console.error(`Error fetching listings with User ID ${userId} and Listing Status ${listingStatus}:`, error);
+        throw error;
+    }
+});
+exports.getUserListingsByListingStatus = getUserListingsByListingStatus;
 const updateListing = (listingId, updatedListing) => __awaiter(void 0, void 0, void 0, function* () {
     try {
         yield updatedListing.validate();
@@ -135,10 +185,8 @@ const updateListing = (listingId, updatedListing) => __awaiter(void 0, void 0, v
     }
     catch (error) {
         console.error(`Error updating listing with ID ${listingId}:`, error);
-        if (error instanceof library_1.PrismaClientKnownRequestError) {
-            if (error.code === 'P2025') {
-                throw new error_utils_1.NotFoundError(`Listing with ID ${listingId} not found.`);
-            }
+        if (error instanceof library_1.PrismaClientKnownRequestError && error.code === 'P2025') {
+            throw new error_utils_1.NotFoundError(`Listing with ID ${listingId} not found.`);
         }
         throw error;
     }

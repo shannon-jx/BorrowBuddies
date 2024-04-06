@@ -300,10 +300,8 @@ export const updateOrder = async (orderId: number, updatedOrder: UpdateOrderDTO)
         return order;
     } catch (error) {
         console.error(`Error updating order with ID ${orderId}`, error);
-        if (error instanceof PrismaClientKnownRequestError) {
-            if (error.code === 'P2025') {
-                throw new NotFoundError(`Order with ID ${orderId} not found.`);
-            }
+        if (error instanceof PrismaClientKnownRequestError && error.code === 'P2025') {
+            throw new NotFoundError(`Order with ID ${orderId} not found.`);
         }
         throw error;
     }
@@ -321,7 +319,7 @@ export const deleteOrder = async (orderId: number) => {
         } else if (existingOrder.orderStatus !== OrderStatus.CONFIRMED) {
             throw new BadRequestError(`Order with ID ${orderId} cannot be deleted. Current status is ${existingOrder.orderStatus}.`);
         }
-        
+
         const order = await prisma.order.update({
             where: {
                 id: orderId

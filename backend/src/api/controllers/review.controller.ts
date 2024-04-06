@@ -1,8 +1,7 @@
 import express, { Request, Response } from 'express';
 import asyncWrapper from '../../utils/asyncwrapper.utils';
 
-import CreateReviewDTO from '../../dto/create.review.dto';
-import { createReview, getReviewById, getReviews } from '../../services/review.service';
+import { createReview, getReviewById, getReviews, getReviewsByRevieweeId } from '../../services/review.service';
 import { BadRequestError } from '../../utils/error.utils';
 
 const router = express.Router();
@@ -29,6 +28,20 @@ router.get('/reviews/:reviewId', asyncWrapper(async (req: Request, res: Response
     }
     const review = await getReviewById(reviewId);
     res.status(200).json({ review });
+}));
+
+router.get('/users/:revieweeId/reviews', asyncWrapper(async (req: Request, res: Response) => {
+    const revieweeId = parseInt(req.params.revieweeId);
+    try {
+        if (isNaN(revieweeId)) {
+            throw new BadRequestError('Invalid user ID.');
+        }
+    } catch (error) {
+        console.error('Error parsing user ID:', error);
+        throw error;
+    }
+    const reviews = await getReviewsByRevieweeId(revieweeId);
+    res.status(200).json({ reviews });
 }));
 
 export default router;

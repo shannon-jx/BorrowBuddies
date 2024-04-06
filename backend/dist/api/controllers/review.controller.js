@@ -39,4 +39,18 @@ router.get('/reviews/:reviewId', (0, asyncwrapper_utils_1.default)((req, res) =>
     const review = yield (0, review_service_1.getReviewById)(reviewId);
     res.status(200).json({ review });
 })));
+router.get('/users/:revieweeId/reviews', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const revieweeId = parseInt(req.params.revieweeId);
+    try {
+        if (isNaN(revieweeId)) {
+            throw new error_utils_1.BadRequestError('Invalid user ID.');
+        }
+    }
+    catch (error) {
+        console.error('Error parsing user ID:', error);
+        throw error;
+    }
+    const reviews = yield (0, review_service_1.getReviewsByRevieweeId)(revieweeId);
+    res.status(200).json({ reviews });
+})));
 exports.default = router;
