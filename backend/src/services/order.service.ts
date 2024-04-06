@@ -308,3 +308,31 @@ export const updateOrder = async (orderId: number, updatedOrder: UpdateOrderDTO)
         throw error;
     }
 };
+
+export const deleteOrder = async (orderId: number) => {
+    try {
+        const existingOrder = await prisma.order.findUnique({
+            where: {
+                id: orderId,
+            },
+        });
+        if (!existingOrder) {
+            throw new NotFoundError(`Order with ID ${orderId} not found.`);
+        } else if (existingOrder.orderStatus !== OrderStatus.CONFIRMED) {
+            throw new BadRequestError(`Order with ID ${orderId} cannot be deleted. Current status is ${existingOrder.orderStatus}.`);
+        }
+        
+        const order = await prisma.order.update({
+            where: {
+                id: orderId
+            },
+            data: {
+                orderStatus: OrderStatus.CANCELLED,
+            },
+        });
+        return order;
+    } catch (error) {
+        console.error(`Error deleting order with ID ${orderId}:`, error);
+        throw error;
+    }
+};

@@ -142,7 +142,7 @@ export const deleteListing = async (listingId: number) => {
         if (!existingListing) {
             throw new NotFoundError(`Listing with ID ${listingId} not found.`);
         }
-        if (existingListing.listingStatus === 'ITEM_FOUND') {
+        if (existingListing.listingStatus === ListingStatus.ITEM_FOUND) {
             throw new ConflictError('Listing cannot be deleted because the item has been found.');
         }
 

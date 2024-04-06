@@ -3,12 +3,12 @@ import asyncWrapper from '../../utils/asyncwrapper.utils';
 
 import CreateReviewDTO from '../../dto/create.review.dto';
 import { createReview, getReviewById, getReviews } from '../../services/review.service';
+import { BadRequestError } from '../../utils/error.utils';
 
 const router = express.Router();
 
 router.post('/reviews', asyncWrapper(async (req: Request, res: Response) => {
-    const createReviewDTO = new CreateReviewDTO(req.body);
-    const review = await createReview(createReviewDTO);
+    const review = await createReview(req.body);
     res.status(201).json({ review });
 }));
 
@@ -19,12 +19,16 @@ router.get('/reviews', asyncWrapper(async (req: Request, res: Response) => {
 
 router.get('/reviews/:reviewId', asyncWrapper(async (req: Request, res: Response) => {
     const reviewId = parseInt(req.params.reviewId);
-    const review = await getReviewById(reviewId);
-    if (review) {
-        res.status(200).json({ review });
-    } else {
-        res.status(404).json({ message: 'Review not found' });
+    try {
+        if (isNaN(reviewId)) {
+            throw new BadRequestError('Invalid review ID.');
+        }
+    } catch (error) {
+        console.error('Error parsing review ID:', error);
+        throw error;
     }
+    const review = await getReviewById(reviewId);
+    res.status(200).json({ review });
 }));
 
 export default router;

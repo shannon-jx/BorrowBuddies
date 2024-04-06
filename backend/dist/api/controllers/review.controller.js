@@ -14,12 +14,11 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = __importDefault(require("express"));
 const asyncwrapper_utils_1 = __importDefault(require("../../utils/asyncwrapper.utils"));
-const create_review_dto_1 = __importDefault(require("../../dto/create.review.dto"));
 const review_service_1 = require("../../services/review.service");
+const error_utils_1 = require("../../utils/error.utils");
 const router = express_1.default.Router();
 router.post('/reviews', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
-    const createReviewDTO = new create_review_dto_1.default(req.body);
-    const review = yield (0, review_service_1.createReview)(createReviewDTO);
+    const review = yield (0, review_service_1.createReview)(req.body);
     res.status(201).json({ review });
 })));
 router.get('/reviews', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
@@ -28,12 +27,16 @@ router.get('/reviews', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter
 })));
 router.get('/reviews/:reviewId', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const reviewId = parseInt(req.params.reviewId);
+    try {
+        if (isNaN(reviewId)) {
+            throw new error_utils_1.BadRequestError('Invalid review ID.');
+        }
+    }
+    catch (error) {
+        console.error('Error parsing review ID:', error);
+        throw error;
+    }
     const review = yield (0, review_service_1.getReviewById)(reviewId);
-    if (review) {
-        res.status(200).json({ review });
-    }
-    else {
-        res.status(404).json({ message: 'Review not found' });
-    }
+    res.status(200).json({ review });
 })));
 exports.default = router;

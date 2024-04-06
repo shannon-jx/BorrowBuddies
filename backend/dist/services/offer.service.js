@@ -156,6 +156,7 @@ const updateOffer = (offerId, updatedOffer) => __awaiter(void 0, void 0, void 0,
                 },
                 include: {
                     listing: true,
+                    order: true,
                 },
             });
             if ((offer === null || offer === void 0 ? void 0 : offer.listing.listingStatus) === client_1.ListingStatus.LOOKING_FOR) {

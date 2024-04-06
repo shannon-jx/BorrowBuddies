@@ -2,7 +2,7 @@ import express, { Request, Response } from 'express';
 import asyncWrapper from '../../utils/asyncwrapper.utils';
 
 import UpdateOrderDTO from '../../dto/update.order.dto';
-import { createOrder, getOrderById, getOrders, updateOrder } from '../../services/order.service';
+import { deleteOrder, getOrderById, getOrders, updateOrder } from '../../services/order.service';
 import { BadRequestError } from '../../utils/error.utils';
 
 const router = express.Router();
@@ -39,6 +39,20 @@ router.put('/orders/:orderId', asyncWrapper(async (req: Request, res: Response) 
     const updateOrderDTO = new UpdateOrderDTO(req.body);
     const updatedOrder = await updateOrder(orderId, updateOrderDTO);
     res.status(200).json({ order: updatedOrder });
+}));
+
+router.delete('/orders/:orderId', asyncWrapper(async (req: Request, res: Response) => {
+    const orderId = parseInt(req.params.orderId);
+    try {
+        if (isNaN(orderId)) {
+            throw new BadRequestError('Invalid order ID.');
+        }
+    } catch (error) {
+        console.error('Error parsing order ID:', error);
+        throw error;
+    }
+    const cancelledOrder = await deleteOrder(orderId);
+    res.status(200).json({ order: cancelledOrder });
 }));
 
 export default router;

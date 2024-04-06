@@ -157,7 +157,7 @@ const deleteListing = (listingId) => __awaiter(void 0, void 0, void 0, function*
         if (!existingListing) {
             throw new error_utils_1.NotFoundError(`Listing with ID ${listingId} not found.`);
         }
-        if (existingListing.listingStatus === 'ITEM_FOUND') {
+        if (existingListing.listingStatus === client_1.ListingStatus.ITEM_FOUND) {
             throw new error_utils_1.ConflictError('Listing cannot be deleted because the item has been found.');
         }
         const activeOffers = existingListing.offers.filter(offer => offer.offerStatus === client_1.OfferStatus.PENDING);

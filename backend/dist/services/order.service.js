@@ -12,7 +12,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.updateOrder = exports.getOrderById = exports.getOrders = exports.createOrder = void 0;
+exports.deleteOrder = exports.updateOrder = exports.getOrderById = exports.getOrders = exports.createOrder = void 0;
 const prismaclient_utils_1 = __importDefault(require("../utils/prismaclient.utils"));
 const client_1 = require("@prisma/client");
 const library_1 = require("@prisma/client/runtime/library");
@@ -230,6 +230,9 @@ const updateOrder = (orderId, updatedOrder) => __awaiter(void 0, void 0, void 0,
             throw new error_utils_1.BadRequestError(`Order with ID ${orderId} has already been cancelled.`);
         }
         if (updatedOrder.data.orderStatus === client_1.OrderStatus.COLLECTED) {
+            if (order.orderStatus !== client_1.OrderStatus.CONFIRMED) {
+                throw new error_utils_1.BadRequestError(`Order with ID ${orderId} has not been confirmed.`);
+            }
             if (order.offer.startDate > new Date()) {
                 throw new error_utils_1.BadRequestError(`Collection date for order with ID ${orderId} is not yet due.`);
             }
@@ -267,6 +270,9 @@ const updateOrder = (orderId, updatedOrder) => __awaiter(void 0, void 0, void 0,
             });
         }
         else if (updatedOrder.data.orderStatus === client_1.OrderStatus.RETURNED) {
+            if (order.orderStatus !== client_1.OrderStatus.COLLECTED) {
+                throw new error_utils_1.BadRequestError(`Order with ID ${orderId} cannot be returned. Current status is ${order.orderStatus}.`);
+            }
             if (order.offer.listing.listingStatus === client_1.ListingStatus.ON_LOAN) {
                 yield prismaclient_utils_1.default.listing.update({
                     where: {
@@ -285,6 +291,11 @@ const updateOrder = (orderId, updatedOrder) => __awaiter(void 0, void 0, void 0,
                     returnDate: new Date(),
                 },
             });
+        }
+        else if (updatedOrder.data.orderStatus === client_1.OrderStatus.COMPLETED) {
+            if (order.orderStatus !== client_1.OrderStatus.RETURNED) {
+                throw new error_utils_1.BadRequestError(`Order with ID ${orderId} cannot be completed. Current status is ${order.orderStatus}.`);
+            }
         }
         yield updatedOrder.validate();
         order = yield prismaclient_utils_1.default.order.update({
@@ -313,3 +324,32 @@ const updateOrder = (orderId, updatedOrder) => __awaiter(void 0, void 0, void 0,
     }
 });
 exports.updateOrder = updateOrder;
+const deleteOrder = (orderId) => __awaiter(void 0, void 0, void 0, function* () {
+    try {
+        const existingOrder = yield prismaclient_utils_1.default.order.findUnique({
+            where: {
+                id: orderId,
+            },
+        });
+        if (!existingOrder) {
+            throw new error_utils_1.NotFoundError(`Order with ID ${orderId} not found.`);
+        }
+        else if (existingOrder.orderStatus !== client_1.OrderStatus.CONFIRMED) {
+            throw new error_utils_1.BadRequestError(`Order with ID ${orderId} cannot be deleted. Current status is ${existingOrder.orderStatus}.`);
+        }
+        const order = yield prismaclient_utils_1.default.order.update({
+            where: {
+                id: orderId
+            },
+            data: {
+                orderStatus: client_1.OrderStatus.CANCELLED,
+            },
+        });
+        return order;
+    }
+    catch (error) {
+        console.error(`Error deleting order with ID ${orderId}:`, error);
+        throw error;
+    }
+});
+exports.deleteOrder = deleteOrder;

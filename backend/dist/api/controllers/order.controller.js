@@ -51,4 +51,18 @@ router.put('/orders/:orderId', (0, asyncwrapper_utils_1.default)((req, res) => _
     const updatedOrder = yield (0, order_service_1.updateOrder)(orderId, updateOrderDTO);
     res.status(200).json({ order: updatedOrder });
 })));
+router.delete('/orders/:orderId', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const orderId = parseInt(req.params.orderId);
+    try {
+        if (isNaN(orderId)) {
+            throw new error_utils_1.BadRequestError('Invalid order ID.');
+        }
+    }
+    catch (error) {
+        console.error('Error parsing order ID:', error);
+        throw error;
+    }
+    const cancelledOrder = yield (0, order_service_1.deleteOrder)(orderId);
+    res.status(200).json({ order: cancelledOrder });
+})));
 exports.default = router;

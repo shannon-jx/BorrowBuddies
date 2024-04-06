@@ -5,8 +5,6 @@ import CreateOfferDTO from "../../dto/create.offer.dto";
 import UpdateOfferDTO from "../../dto/update.offer.dto";
 import { createOffer, deleteOffer, getOfferById, getOffers, updateOffer } from "../../services/offer.service";
 import { BadRequestError } from "../../utils/error.utils";
-import { OfferStatus } from "@prisma/client";
-import { createOrder } from "../../services/order.service";
 
 const router = express.Router();
 

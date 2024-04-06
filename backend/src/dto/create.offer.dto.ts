@@ -1,6 +1,6 @@
 import Joi from "joi";
 
-import { OfferStatus, Prisma } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 
 import { ValidationError } from "../utils/error.utils";
 
