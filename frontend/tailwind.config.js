@@ -6,14 +6,16 @@ module.exports = {
       colors: {
         "dark-blue": "#252B42",
         "turquoise": "#639599",
-        "light-blue": "#23A6F0",
-        "light-grey": "#ECECEC",
+        "light-blue": "23A6F0#",
         "mid-grey": "#B6B6B6",
         "dark-grey": "#A5A5A5",
+        "dark-turqoise": "#23856D",
+        "green": "#2DC071",
+        "pink": "#FFE4E6",
+        "red": "#F43F5E",
         'white': '#FFFFFF',
         'turquoise': '#639599',
         'light-grey': '#ECECEC',
-        'dark-grey': '#A5A5A5',
         'light-turquoise': '#AFE4DE'
       },
       fontFamily: {
