@@ -2,6 +2,13 @@ import React, { createContext, useState, useContext, useEffect } from "react";
 
 const AuthContext = createContext();
 
+
+// User
+// name: String
+// email: String
+// password: String
+
+
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(() => {
     const storedUserData = localStorage.getItem("user");
@@ -33,3 +40,5 @@ export const AuthProvider = ({ children }) => {
 export const useAuth = () => {
   return useContext(AuthContext);
 };
+
+
