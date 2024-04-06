@@ -1,12 +1,15 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  content: [
-    "./src/**/*.{js,jsx,ts,tsx}",
-  ],
+  content: ["./src/**/*.{js,jsx,ts,tsx}"],
   theme: {
     extend: {
       colors: {
-        'dark-blue': '#252B42',
+        "dark-blue": "#252B42",
+        "turquoise": "#639599",
+        "light-blue": "#23A6F0",
+        "light-grey": "#ECECEC",
+        "mid-grey": "#B6B6B6",
+        "dark-grey": "#A5A5A5",
         'white': '#FFFFFF',
         'turquoise': '#639599',
         'light-grey': '#ECECEC',
@@ -14,9 +17,11 @@ module.exports = {
         'light-turquoise': '#AFE4DE'
       },
       fontFamily: {
-        'poppins': ['Poppins', 'sans-serif'], 
+        poppins: ["Poppins", "sans-serif"],
       },
-
+      boxShadow: {
+        custom: "0px 3px 21px 1px rgba(36, 99, 235, 0.05)",
+      },
       spacing: {
         '128': '32rem',
       },
@@ -27,5 +32,4 @@ module.exports = {
     },
   },
   plugins: [],
-}
-
+};
