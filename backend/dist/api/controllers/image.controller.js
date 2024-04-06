@@ -1,0 +1,148 @@
+"use strict";
+var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
+    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
+    return new (P || (P = Promise))(function (resolve, reject) {
+        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
+        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
+        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
+        step((generator = generator.apply(thisArg, _arguments || [])).next());
+    });
+};
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+var _a, _b;
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = __importDefault(require("express"));
+const asyncwrapper_utils_1 = __importDefault(require("../../utils/asyncwrapper.utils"));
+const client_s3_1 = require("@aws-sdk/client-s3");
+const s3_request_presigner_1 = require("@aws-sdk/s3-request-presigner");
+const crypto_1 = __importDefault(require("crypto"));
+const multer_1 = __importDefault(require("multer"));
+const image_service_1 = require("../../services/image.service");
+const error_utils_1 = require("../../utils/error.utils");
+require('dotenv').config();
+const s3Client = new client_s3_1.S3Client({
+    region: process.env.AWS_REGION,
+    credentials: {
+        accessKeyId: (_a = process.env.AWS_ACCESS_KEY_ID) !== null && _a !== void 0 ? _a : '',
+        secretAccessKey: (_b = process.env.AWS_SECRET_ACCESS_KEY) !== null && _b !== void 0 ? _b : '',
+    },
+});
+const router = express_1.default.Router();
+const storage = multer_1.default.memoryStorage();
+const upload = (0, multer_1.default)({ storage });
+router.post('/images/listings/:listingId', upload.single('image'), (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const listingId = parseInt(req.params.listingId);
+    try {
+        if (isNaN(listingId)) {
+            throw new error_utils_1.BadRequestError('Invalid listing ID.');
+        }
+    }
+    catch (error) {
+        console.error('Error parsing listing ID:', error);
+        throw error;
+    }
+    let updatedListing;
+    try {
+        if (!req.file) {
+            throw new error_utils_1.BadRequestError('No image uploaded');
+        }
+        const imageName = crypto_1.default.randomBytes(32).toString('hex');
+        updatedListing = yield (0, image_service_1.createListingImage)(listingId, imageName);
+        const params = {
+            Bucket: process.env.AWS_BUCKET_NAME,
+            Key: imageName,
+            Body: req.file.buffer,
+            ContentType: req.file.mimetype,
+        };
+        const command = new client_s3_1.PutObjectCommand(params);
+        yield s3Client.send(command);
+    }
+    catch (error) {
+        console.error('Error uploading image:', error);
+        throw error;
+    }
+    res.status(201).json({ listing: updatedListing });
+})));
+router.get('/images/listings', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const listingImages = yield (0, image_service_1.getListingImages)();
+    const signedUrls = yield Promise.all(listingImages.map((imageName) => __awaiter(void 0, void 0, void 0, function* () {
+        const command = new client_s3_1.GetObjectCommand({
+            Bucket: process.env.AWS_BUCKET_NAME,
+            Key: imageName,
+        });
+        return (0, s3_request_presigner_1.getSignedUrl)(s3Client, command, { expiresIn: 3600 });
+    })));
+    res.status(200).json({ images: signedUrls });
+})));
+router.get('/images/listings/:listingId', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const listingId = parseInt(req.params.listingId);
+    try {
+        if (isNaN(listingId)) {
+            throw new error_utils_1.BadRequestError('Invalid listing ID.');
+        }
+    }
+    catch (error) {
+        console.error('Error parsing listing ID:', error);
+        throw error;
+    }
+    const listingImages = yield (0, image_service_1.getListingImagesByListingId)(listingId);
+    const signedUrls = yield Promise.all(listingImages.map((imageName) => __awaiter(void 0, void 0, void 0, function* () {
+        const command = new client_s3_1.GetObjectCommand({
+            Bucket: process.env.AWS_BUCKET_NAME,
+            Key: imageName,
+        });
+        return (0, s3_request_presigner_1.getSignedUrl)(s3Client, command, { expiresIn: 3600 });
+    })));
+    res.status(200).json({ images: signedUrls });
+})));
+router.delete('/images/listings', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const listingImages = yield (0, image_service_1.getListingImages)();
+    yield (0, image_service_1.deleteListingImages)();
+    try {
+        yield Promise.all(listingImages.map((imageName) => __awaiter(void 0, void 0, void 0, function* () {
+            const params = {
+                Bucket: process.env.AWS_BUCKET_NAME,
+                Key: imageName,
+            };
+            const command = new client_s3_1.DeleteObjectCommand(params);
+            yield s3Client.send(command);
+        })));
+    }
+    catch (error) {
+        console.error('Error deleting images:', error);
+        throw error;
+    }
+    res.status(204).send();
+})));
+router.delete('/images/listings/:listingId', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const listingId = parseInt(req.params.listingId);
+    try {
+        if (isNaN(listingId)) {
+            throw new error_utils_1.BadRequestError('Invalid listing ID.');
+        }
+    }
+    catch (error) {
+        console.error('Error parsing listing ID:', error);
+        throw error;
+    }
+    const listingImages = yield (0, image_service_1.getListingImagesByListingId)(listingId);
+    yield (0, image_service_1.deleteListingImagesByListingId)(listingId);
+    try {
+        yield Promise.all(listingImages.map((imageName) => __awaiter(void 0, void 0, void 0, function* () {
+            const params = {
+                Bucket: process.env.AWS_BUCKET_NAME,
+                Key: imageName,
+            };
+            const command = new client_s3_1.DeleteObjectCommand(params);
+            yield s3Client.send(command);
+        })));
+    }
+    catch (error) {
+        console.error('Error deleting images:', error);
+        throw error;
+    }
+    res.status(204).send();
+})));
+exports.default = router;

@@ -14,12 +14,12 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = __importDefault(require("express"));
 const asyncwrapper_utils_1 = __importDefault(require("../../utils/asyncwrapper.utils"));
+const client_1 = require("@prisma/client");
 const create_listing_dto_1 = __importDefault(require("../../dto/create.listing.dto"));
 const update_listing_dto_1 = __importDefault(require("../../dto/update.listing.dto"));
 const listing_service_1 = require("../../services/listing.service");
-const geolocator_utils_1 = require("../../utils/geolocator.utils");
 const error_utils_1 = require("../../utils/error.utils");
-const client_1 = require("@prisma/client");
+const geolocator_utils_1 = require("../../utils/geolocator.utils");
 const router = express_1.default.Router();
 router.post('/listings', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     try {

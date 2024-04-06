@@ -1,5 +1,7 @@
-import cors from 'cors';
 import express, { NextFunction, Request, Response } from 'express';
+
+import cors from 'cors';
+
 import routes from './api/routes/routes';
 import ErrorHandler from './utils/error.utils';
 

@@ -69,7 +69,7 @@ const getUserById = (userId) => __awaiter(void 0, void 0, void 0, function* () {
             },
         });
         if (!user) {
-            throw new error_utils_1.NotFoundError(`User with ID ${userId} not found`);
+            throw new error_utils_1.NotFoundError(`User with ID ${userId} does not exist`);
         }
         return user;
     }
@@ -93,7 +93,7 @@ const updateUser = (userId, updatedUser) => __awaiter(void 0, void 0, void 0, fu
     catch (error) {
         console.error(`Error updating user with ID ${userId}:`, error);
         if (error instanceof library_1.PrismaClientKnownRequestError && error.code === 'P2025') {
-            throw new error_utils_1.NotFoundError(`User with ID ${userId} not found.`);
+            throw new error_utils_1.NotFoundError(`User with ID ${userId} does not exist.`);
         }
         throw error;
     }
@@ -111,7 +111,7 @@ const deleteUser = (userId) => __awaiter(void 0, void 0, void 0, function* () {
             },
         });
         if (!existingUser) {
-            throw new error_utils_1.NotFoundError(`User with ID ${userId} not found.`);
+            throw new error_utils_1.NotFoundError(`User with ID ${userId} does not exist.`);
         }
         if (existingUser.accountStatus === client_1.AccountStatus.BANNED) {
             throw new error_utils_1.ConflictError(`User with ID ${userId} is banned and cannot be deleted.`);

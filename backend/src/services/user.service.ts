@@ -56,7 +56,7 @@ export const getUserById = async (userId: number) => {
             },
         });
         if (!user) {
-            throw new NotFoundError(`User with ID ${userId} not found`);
+            throw new NotFoundError(`User with ID ${userId} does not exist`);
         }
         return user;
     } catch (error) {
@@ -78,7 +78,7 @@ export const updateUser = async (userId: number, updatedUser: UpdateUserDTO) => 
     } catch (error) {
         console.error(`Error updating user with ID ${userId}:`, error);
         if (error instanceof PrismaClientKnownRequestError && error.code === 'P2025') {
-            throw new NotFoundError(`User with ID ${userId} not found.`);
+            throw new NotFoundError(`User with ID ${userId} does not exist.`);
         }
         throw error;
     }
@@ -96,7 +96,7 @@ export const deleteUser = async (userId: number) => {
             },
         });
         if (!existingUser) {
-            throw new NotFoundError(`User with ID ${userId} not found.`);
+            throw new NotFoundError(`User with ID ${userId} does not exist.`);
         }
         if (existingUser.accountStatus === AccountStatus.BANNED) {
             throw new ConflictError(`User with ID ${userId} is banned and cannot be deleted.`);

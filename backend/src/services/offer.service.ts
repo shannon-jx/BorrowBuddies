@@ -110,7 +110,7 @@ export const getOfferById = async (offerId: number) => {
             }
         });
         if (!offer) {
-            throw new NotFoundError(`Offer with ID ${offerId} not found.`);
+            throw new NotFoundError(`Offer with ID ${offerId} does not exist.`);
         }
         return offer;
     } catch (error) {
@@ -127,7 +127,7 @@ export const updateOffer = async (offerId: number, updatedOffer: UpdateOfferDTO)
             }
         });
         if (!existingOffer) {
-            throw new NotFoundError(`Offer with ID ${offerId} not found.`);
+            throw new NotFoundError(`Offer with ID ${offerId} does not exist.`);
         } else if (existingOffer.offerStatus !== OfferStatus.PENDING) {
             throw new ConflictError(`Cannot update offer with status ${existingOffer.offerStatus}.`);
         }
@@ -166,7 +166,7 @@ export const updateOffer = async (offerId: number, updatedOffer: UpdateOfferDTO)
     } catch (error) {
         console.error(`Error updating offer with ID ${offerId}:`, error);
         if (error instanceof PrismaClientKnownRequestError && error.code === 'P2025') {
-            throw new NotFoundError(`Offer with ID ${offerId} not found.`);
+            throw new NotFoundError(`Offer with ID ${offerId} does not exist.`);
         }
         throw error;
     }
@@ -180,7 +180,7 @@ export const deleteOffer = async (offerId: number) => {
             }
         });
         if (!existingOffer) {
-            throw new NotFoundError(`Offer with ID ${offerId} not found.`);
+            throw new NotFoundError(`Offer with ID ${offerId} does not exist.`);
         }
         if (existingOffer.offerStatus !== OfferStatus.PENDING) {
             throw new ConflictError(`Cannot delete offer with status ${existingOffer.offerStatus}.`);

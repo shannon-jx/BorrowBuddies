@@ -1,12 +1,13 @@
 import express, { Request, Response } from 'express';
 import asyncWrapper from '../../utils/asyncwrapper.utils';
 
+import { ListingStatus } from '@prisma/client';
+
 import CreateListingDTO from '../../dto/create.listing.dto';
 import UpdateListingDTO from '../../dto/update.listing.dto';
 import { createListing, deleteListing, getAllBorrowerListings, getAllLenderListings, getListingById, getListings, getListingsByUserId, getUserListingsByListingStatus, updateListing } from '../../services/listing.service';
-import { geolocator } from '../../utils/geolocator.utils';
 import { BadRequestError, ValidationError } from '../../utils/error.utils';
-import { ListingStatus } from '@prisma/client';
+import { geolocator } from '../../utils/geolocator.utils';
 
 const router = express.Router();
 

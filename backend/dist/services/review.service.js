@@ -120,7 +120,7 @@ const getReviewById = (reviewId) => __awaiter(void 0, void 0, void 0, function* 
             },
         });
         if (!review) {
-            throw new error_utils_1.NotFoundError(`Review with ID ${reviewId} not found.`);
+            throw new error_utils_1.NotFoundError(`Review with ID ${reviewId} does not exist.`);
         }
         return review;
     }

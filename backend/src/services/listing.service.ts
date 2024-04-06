@@ -101,7 +101,7 @@ export const getListingById = async (listingId: number) => {
             },
         });
         if (!listing) {
-            throw new NotFoundError(`Listing with ID ${listingId} not found.`);
+            throw new NotFoundError(`Listing with ID ${listingId} does not exist.`);
         }
         return listing;
     } catch (error) {
@@ -168,7 +168,7 @@ export const updateListing = async (listingId: number, updatedListing: UpdateLis
     } catch (error) {
         console.error(`Error updating listing with ID ${listingId}:`, error);
         if (error instanceof PrismaClientKnownRequestError && error.code === 'P2025') {
-            throw new NotFoundError(`Listing with ID ${listingId} not found.`);
+            throw new NotFoundError(`Listing with ID ${listingId} does not exist.`);
         }
         throw error;
     }
@@ -185,7 +185,7 @@ export const deleteListing = async (listingId: number) => {
             },
         });
         if (!existingListing) {
-            throw new NotFoundError(`Listing with ID ${listingId} not found.`);
+            throw new NotFoundError(`Listing with ID ${listingId} does not exist.`);
         }
         if (existingListing.listingStatus === ListingStatus.ITEM_FOUND) {
             throw new ConflictError('Listing cannot be deleted because the item has been found.');

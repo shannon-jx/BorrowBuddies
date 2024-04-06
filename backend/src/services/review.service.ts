@@ -109,7 +109,7 @@ export const getReviewById = async (reviewId: number) => {
             },
         });
         if (!review) {
-            throw new NotFoundError(`Review with ID ${reviewId} not found.`);
+            throw new NotFoundError(`Review with ID ${reviewId} does not exist.`);
         }
         return review;
     } catch (error) {

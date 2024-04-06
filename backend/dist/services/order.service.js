@@ -195,7 +195,7 @@ const getOrderById = (orderId) => __awaiter(void 0, void 0, void 0, function* ()
             },
         });
         if (!order) {
-            throw new error_utils_1.NotFoundError(`Order with ID ${orderId} not found.`);
+            throw new error_utils_1.NotFoundError(`Order with ID ${orderId} does not exist.`);
         }
         return order;
     }
@@ -221,7 +221,7 @@ const updateOrder = (orderId, updatedOrder) => __awaiter(void 0, void 0, void 0,
             },
         });
         if (!order) {
-            throw new error_utils_1.NotFoundError(`Order with ID ${orderId} not found.`);
+            throw new error_utils_1.NotFoundError(`Order with ID ${orderId} does not exist.`);
         }
         else if (order.orderStatus === client_1.OrderStatus.COMPLETED) {
             throw new error_utils_1.BadRequestError(`Order with ID ${orderId} has already been completed.`);
@@ -316,7 +316,7 @@ const updateOrder = (orderId, updatedOrder) => __awaiter(void 0, void 0, void 0,
     catch (error) {
         console.error(`Error updating order with ID ${orderId}`, error);
         if (error instanceof library_1.PrismaClientKnownRequestError && error.code === 'P2025') {
-            throw new error_utils_1.NotFoundError(`Order with ID ${orderId} not found.`);
+            throw new error_utils_1.NotFoundError(`Order with ID ${orderId} does not exist.`);
         }
         throw error;
     }
@@ -330,7 +330,7 @@ const deleteOrder = (orderId) => __awaiter(void 0, void 0, void 0, function* () 
             },
         });
         if (!existingOrder) {
-            throw new error_utils_1.NotFoundError(`Order with ID ${orderId} not found.`);
+            throw new error_utils_1.NotFoundError(`Order with ID ${orderId} does not exist.`);
         }
         else if (existingOrder.orderStatus !== client_1.OrderStatus.CONFIRMED) {
             throw new error_utils_1.BadRequestError(`Order with ID ${orderId} cannot be deleted. Current status is ${existingOrder.orderStatus}.`);

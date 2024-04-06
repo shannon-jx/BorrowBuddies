@@ -115,7 +115,7 @@ const getListingById = (listingId) => __awaiter(void 0, void 0, void 0, function
             },
         });
         if (!listing) {
-            throw new error_utils_1.NotFoundError(`Listing with ID ${listingId} not found.`);
+            throw new error_utils_1.NotFoundError(`Listing with ID ${listingId} does not exist.`);
         }
         return listing;
     }
@@ -186,7 +186,7 @@ const updateListing = (listingId, updatedListing) => __awaiter(void 0, void 0, v
     catch (error) {
         console.error(`Error updating listing with ID ${listingId}:`, error);
         if (error instanceof library_1.PrismaClientKnownRequestError && error.code === 'P2025') {
-            throw new error_utils_1.NotFoundError(`Listing with ID ${listingId} not found.`);
+            throw new error_utils_1.NotFoundError(`Listing with ID ${listingId} does not exist.`);
         }
         throw error;
     }
@@ -203,7 +203,7 @@ const deleteListing = (listingId) => __awaiter(void 0, void 0, void 0, function*
             },
         });
         if (!existingListing) {
-            throw new error_utils_1.NotFoundError(`Listing with ID ${listingId} not found.`);
+            throw new error_utils_1.NotFoundError(`Listing with ID ${listingId} does not exist.`);
         }
         if (existingListing.listingStatus === client_1.ListingStatus.ITEM_FOUND) {
             throw new error_utils_1.ConflictError('Listing cannot be deleted because the item has been found.');
