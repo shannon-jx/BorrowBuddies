@@ -1,11 +1,11 @@
 import "./App.css";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import Login from "./pages/Login";
+import Login from "./pages/Authentication";
 import ListingRequest from "./pages/ListingRequest";
 import BorrowingRequest from "./pages/BorrowingRequest";
 import ListingDetail from "./pages/ListingDetail";
 import Authentication from "./pages/Authentication";
-import Home from "./pages/Home";
+import Home from "./pages/Homepage";
 
 function App() {
   // const { user, login, logout, setUser } = useAuth();
