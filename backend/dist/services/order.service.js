@@ -14,12 +14,104 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.updateOrder = exports.getOrderById = exports.getOrders = exports.createOrder = void 0;
 const prismaclient_utils_1 = __importDefault(require("../utils/prismaclient.utils"));
-const createOrder = (newOrder) => __awaiter(void 0, void 0, void 0, function* () {
+const client_1 = require("@prisma/client");
+const library_1 = require("@prisma/client/runtime/library");
+const error_utils_1 = require("../utils/error.utils");
+const createOrder = (offerId) => __awaiter(void 0, void 0, void 0, function* () {
     try {
-        const order = yield prismaclient_utils_1.default.order.create({
-            data: newOrder.data,
+        const offer = yield prismaclient_utils_1.default.offer.findUnique({
+            where: {
+                id: offerId,
+            },
+            include: {
+                listing: true,
+                lender: true,
+                borrower: true,
+            },
         });
-        return order;
+        if (!offer) {
+            throw new error_utils_1.NotFoundError(`Offer with ID ${offerId} does not exist.`);
+        }
+        else if (offer.offerStatus !== client_1.OfferStatus.ACCEPTED) {
+            throw new error_utils_1.BadRequestError(`Offer with ID ${offerId} has offer status of ${offer.offerStatus}.`);
+        }
+        const existingOrder = yield prismaclient_utils_1.default.order.findFirst({
+            where: {
+                offerId: offerId,
+            },
+        });
+        if (existingOrder) {
+            throw new error_utils_1.ConflictError(`Order already exists for offer with ID ${offerId}.`);
+        }
+        const lender = yield prismaclient_utils_1.default.user.findUnique({
+            where: {
+                id: offer.lender.id,
+            },
+        });
+        if (!lender || lender.accountStatus !== client_1.AccountStatus.ACTIVE) {
+            yield prismaclient_utils_1.default.offer.update({
+                where: {
+                    id: offerId
+                },
+                data: {
+                    offerStatus: client_1.OfferStatus.BLOCKED,
+                },
+            });
+            throw new error_utils_1.NotFoundError(`Lender with ID ${offer.id} does not exist or is banned. Offer has been blocked.`);
+        }
+        const borrower = yield prismaclient_utils_1.default.user.findUnique({
+            where: {
+                id: offer.borrower.id,
+            },
+        });
+        if (!borrower || borrower.accountStatus !== client_1.AccountStatus.ACTIVE) {
+            yield prismaclient_utils_1.default.offer.update({
+                where: {
+                    id: offerId
+                },
+                data: {
+                    offerStatus: client_1.OfferStatus.BLOCKED,
+                },
+            });
+            throw new error_utils_1.NotFoundError(`Borrower with ID ${offer.id} does not exist or is banned. Offer has been blocked.`);
+        }
+        yield prismaclient_utils_1.default.$transaction((tx) => __awaiter(void 0, void 0, void 0, function* () {
+            const order = yield tx.order.create({
+                data: {
+                    collectionDate: offer.startDate,
+                    returnDate: offer.endDate,
+                    listing: {
+                        connect: {
+                            id: offer.listing.id,
+                        },
+                    },
+                    offer: {
+                        connect: {
+                            id: offer.id,
+                        },
+                    },
+                    lender: {
+                        connect: {
+                            id: offer.lender.id,
+                        },
+                    },
+                    borrower: {
+                        connect: {
+                            id: offer.borrower.id,
+                        },
+                    },
+                },
+            });
+            yield tx.offer.update({
+                where: {
+                    id: offerId
+                },
+                data: {
+                    orderId: order.id,
+                },
+            });
+            return order;
+        }));
     }
     catch (error) {
         console.error('Error creating order:', error);
@@ -33,11 +125,31 @@ const getOrders = () => __awaiter(void 0, void 0, void 0, function* () {
             include: {
                 offer: {
                     include: {
-                        lender: true,
-                        borrower: true,
-                    }
-                }
-            }
+                        lender: {
+                            select: {
+                                id: true,
+                                email: true,
+                                firstName: true,
+                                lastName: true,
+                                gender: true,
+                                contactNumber: true,
+                                profilePicture: true,
+                            },
+                        },
+                        borrower: {
+                            select: {
+                                id: true,
+                                email: true,
+                                firstName: true,
+                                lastName: true,
+                                gender: true,
+                                contactNumber: true,
+                                profilePicture: true,
+                            },
+                        },
+                    },
+                },
+            },
         });
         return orders;
     }
@@ -52,8 +164,39 @@ const getOrderById = (orderId) => __awaiter(void 0, void 0, void 0, function* ()
         const order = yield prismaclient_utils_1.default.order.findUnique({
             where: {
                 id: orderId,
-            }
+            },
+            include: {
+                offer: {
+                    include: {
+                        lender: {
+                            select: {
+                                id: true,
+                                email: true,
+                                firstName: true,
+                                lastName: true,
+                                gender: true,
+                                contactNumber: true,
+                                profilePicture: true,
+                            },
+                        },
+                        borrower: {
+                            select: {
+                                id: true,
+                                email: true,
+                                firstName: true,
+                                lastName: true,
+                                gender: true,
+                                contactNumber: true,
+                                profilePicture: true,
+                            },
+                        },
+                    },
+                },
+            },
         });
+        if (!order) {
+            throw new error_utils_1.NotFoundError(`Order with ID ${orderId} not found.`);
+        }
         return order;
     }
     catch (error) {
@@ -64,14 +207,108 @@ const getOrderById = (orderId) => __awaiter(void 0, void 0, void 0, function* ()
 exports.getOrderById = getOrderById;
 const updateOrder = (orderId, updatedOrder) => __awaiter(void 0, void 0, void 0, function* () {
     try {
-        const order = yield prismaclient_utils_1.default.order.update({
-            where: { id: orderId },
+        let order;
+        order = yield prismaclient_utils_1.default.order.findUnique({
+            where: {
+                id: orderId,
+            },
+            include: {
+                offer: {
+                    include: {
+                        listing: true,
+                    },
+                },
+            },
+        });
+        if (!order) {
+            throw new error_utils_1.NotFoundError(`Order with ID ${orderId} not found.`);
+        }
+        else if (order.orderStatus === client_1.OrderStatus.COMPLETED) {
+            throw new error_utils_1.BadRequestError(`Order with ID ${orderId} has already been completed.`);
+        }
+        else if (order.orderStatus === client_1.OrderStatus.CANCELLED) {
+            throw new error_utils_1.BadRequestError(`Order with ID ${orderId} has already been cancelled.`);
+        }
+        if (updatedOrder.data.orderStatus === client_1.OrderStatus.COLLECTED) {
+            if (order.offer.startDate > new Date()) {
+                throw new error_utils_1.BadRequestError(`Collection date for order with ID ${orderId} is not yet due.`);
+            }
+            if (order.offer.endDate < new Date()) {
+                yield prismaclient_utils_1.default.order.update({
+                    where: {
+                        id: orderId
+                    },
+                    data: {
+                        orderStatus: client_1.OrderStatus.CANCELLED,
+                    },
+                });
+                throw new error_utils_1.BadRequestError(`Return date for order with ID ${orderId} has already passed.`);
+            }
+            if (order.offer.listing.listingStatus === client_1.ListingStatus.ON_LOAN) {
+                throw new error_utils_1.BadRequestError(`Listing with ID ${order.offer.listing.id} is currently out on loan.`);
+            }
+            else if (order.offer.listing.listingStatus === client_1.ListingStatus.AVAILABLE) {
+                yield prismaclient_utils_1.default.listing.update({
+                    where: {
+                        id: order.offer.listing.id,
+                    },
+                    data: {
+                        listingStatus: client_1.ListingStatus.ON_LOAN,
+                    },
+                });
+            }
+            order = yield prismaclient_utils_1.default.order.update({
+                where: {
+                    id: orderId
+                },
+                data: {
+                    collectionDate: new Date(),
+                },
+            });
+        }
+        else if (updatedOrder.data.orderStatus === client_1.OrderStatus.RETURNED) {
+            if (order.offer.listing.listingStatus === client_1.ListingStatus.ON_LOAN) {
+                yield prismaclient_utils_1.default.listing.update({
+                    where: {
+                        id: order.offer.listing.id,
+                    },
+                    data: {
+                        listingStatus: client_1.ListingStatus.AVAILABLE,
+                    },
+                });
+            }
+            order = yield prismaclient_utils_1.default.order.update({
+                where: {
+                    id: orderId
+                },
+                data: {
+                    returnDate: new Date(),
+                },
+            });
+        }
+        yield updatedOrder.validate();
+        order = yield prismaclient_utils_1.default.order.update({
+            where: {
+                id: orderId
+            },
             data: updatedOrder.data,
+            include: {
+                offer: {
+                    include: {
+                        listing: true,
+                    },
+                },
+            },
         });
         return order;
     }
     catch (error) {
         console.error(`Error updating order with ID ${orderId}`, error);
+        if (error instanceof library_1.PrismaClientKnownRequestError) {
+            if (error.code === 'P2025') {
+                throw new error_utils_1.NotFoundError(`Order with ID ${orderId} not found.`);
+            }
+        }
         throw error;
     }
 });

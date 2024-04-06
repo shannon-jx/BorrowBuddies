@@ -5,7 +5,6 @@ import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library';
 
 import CreateListingDTO from '../dto/create.listing.dto';
 import UpdateListingDTO from '../dto/update.listing.dto';
-
 import { ConflictError, NotFoundError } from '../utils/error.utils';
 
 export const createListing = async (newListing: CreateListingDTO) => {

@@ -1,4 +1,8 @@
-import { Prisma } from "@prisma/client";
+import Joi from "joi";
+
+import { OrderStatus, Prisma } from "@prisma/client";
+
+import { ValidationError } from "../utils/error.utils";
 
 class UpdateOrderDTO {
 
@@ -6,10 +10,24 @@ class UpdateOrderDTO {
 
     constructor(data: any) {
         this.data = {
-            orderStatus: data.orderStatus,
-            collectionPhoto: data.collectionPhoto ?? null,
-            returnPhoto: data.returnPhoto ?? null,
+            ...data.orderStatus && { orderStatus: data.orderStatus.toUpperCase() },
+            ...data.collectionPhoto && { collectionPhoto: data.collectionPhoto },
+            ...data.returnPhoto && { returnPhoto: data.returnPhoto },
         };
+    }
+
+    async validate() {
+        const schema = Joi.object({
+            orderStatus: Joi.string().valid(...Object.values(OrderStatus)).required(),
+            collectionPhoto: Joi.string().uri().optional(),
+            returnPhoto: Joi.string().uri().optional(),
+        });
+
+        try {
+            await schema.validateAsync(this.data, { abortEarly: false });
+        } catch (error) {
+            throw new ValidationError("Validation failed", (error as Joi.ValidationError).details.map(detail => detail.message));
+        }
     }
 }
 

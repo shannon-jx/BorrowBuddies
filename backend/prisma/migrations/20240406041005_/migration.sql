@@ -14,7 +14,7 @@ CREATE TYPE "ListingStatus" AS ENUM ('AVAILABLE', 'ON_LOAN', 'LOOKING_FOR', 'ITE
 CREATE TYPE "ProductCategory" AS ENUM ('ELECTRONICS_GADGETS', 'WOMEN_FASHION', 'MEN_FASHION', 'LUXURY', 'AUDIO', 'VIDEO_GAMING', 'FURNITURE_HOME_LIVING', 'SPORTS_EQUIPMENT', 'PET_SUPPLIES', 'OTHERS');
 
 -- CreateEnum
-CREATE TYPE "OfferStatus" AS ENUM ('PENDING', 'ACCEPTED', 'REJECTED', 'WITHDRAWN');
+CREATE TYPE "OfferStatus" AS ENUM ('PENDING', 'ACCEPTED', 'REJECTED', 'WITHDRAWN', 'BLOCKED');
 
 -- CreateEnum
 CREATE TYPE "OrderStatus" AS ENUM ('CONFIRMED', 'COLLECTED', 'RETURNED', 'COMPLETED', 'CANCELLED');
@@ -31,7 +31,7 @@ CREATE TABLE "User" (
     "contactNumber" TEXT NOT NULL,
     "birthday" TIMESTAMP(3) NOT NULL,
     "profileDescription" TEXT,
-    "profilePicture" BYTEA,
+    "profilePicture" TEXT,
     "accountStatus" "AccountStatus" NOT NULL DEFAULT 'ACTIVE',
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
@@ -47,15 +47,15 @@ CREATE TABLE "Listing" (
     "description" TEXT NOT NULL,
     "condition" TEXT NOT NULL,
     "productCategory" "ProductCategory" NOT NULL,
-    "images" BYTEA[],
+    "images" TEXT[],
     "pricePerDay" DOUBLE PRECISION NOT NULL,
     "depositAmount" DOUBLE PRECISION,
     "postalCode" TEXT NOT NULL,
     "latitude" DOUBLE PRECISION,
     "longitude" DOUBLE PRECISION,
+    "listingStatus" "ListingStatus" NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
-    "listingStatus" "ListingStatus" NOT NULL,
     "userId" INTEGER NOT NULL,
 
     CONSTRAINT "Listing_pkey" PRIMARY KEY ("id")
@@ -82,14 +82,15 @@ CREATE TABLE "Offer" (
 -- CreateTable
 CREATE TABLE "Order" (
     "id" SERIAL NOT NULL,
+    "collectionDate" TIMESTAMP(3) NOT NULL,
+    "returnDate" TIMESTAMP(3) NOT NULL,
+    "collectionPhoto" TEXT[],
+    "returnPhoto" TEXT[],
     "orderStatus" "OrderStatus" NOT NULL DEFAULT 'CONFIRMED',
-    "collectionPhoto" BYTEA,
-    "returnPhoto" BYTEA,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
     "listingId" INTEGER NOT NULL,
     "offerId" INTEGER NOT NULL,
-    "reviewId" INTEGER,
     "lenderId" INTEGER NOT NULL,
     "borrowerId" INTEGER NOT NULL,
 
@@ -181,7 +182,7 @@ CREATE UNIQUE INDEX "Order_offerId_key" ON "Order"("offerId");
 CREATE INDEX "Order_listingId_idx" ON "Order"("listingId");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "Review_orderId_key" ON "Review"("orderId");
+CREATE UNIQUE INDEX "Review_orderId_reviewerId_key" ON "Review"("orderId", "reviewerId");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "Wishlist_userId_key" ON "Wishlist"("userId");

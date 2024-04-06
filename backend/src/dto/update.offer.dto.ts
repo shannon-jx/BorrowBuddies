@@ -16,7 +16,7 @@ class UpdateOfferDTO {
 
     async validate() {
         const schema = Joi.object({
-            offerStatus: Joi.string().valid(OfferStatus.PENDING, OfferStatus.ACCEPTED, OfferStatus.REJECTED).required(),
+            offerStatus: Joi.string().valid(OfferStatus.ACCEPTED, OfferStatus.REJECTED).required(),
         });
 
         try {

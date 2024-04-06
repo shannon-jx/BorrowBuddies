@@ -5,7 +5,6 @@ import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library';
 
 import CreateUserDTO from '../dto/create.user.dto';
 import UpdateUserDTO from '../dto/update.user.dto';
-
 import { ConflictError, NotFoundError } from '../utils/error.utils';
 
 export const createUser = async (newUser: CreateUserDTO) => {

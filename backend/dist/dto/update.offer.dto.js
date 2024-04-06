@@ -22,7 +22,7 @@ class UpdateOfferDTO {
     validate() {
         return __awaiter(this, void 0, void 0, function* () {
             const schema = joi_1.default.object({
-                offerStatus: joi_1.default.string().valid(client_1.OfferStatus.PENDING, client_1.OfferStatus.ACCEPTED, client_1.OfferStatus.REJECTED).required(),
+                offerStatus: joi_1.default.string().valid(client_1.OfferStatus.ACCEPTED, client_1.OfferStatus.REJECTED).required(),
             });
             try {
                 yield schema.validateAsync(this.data, { abortEarly: false });

@@ -1,12 +1,12 @@
 import prisma from "../utils/prismaclient.utils";
 
+import { AccountStatus, ListingStatus, OfferStatus, OrderStatus } from "@prisma/client";
 import { PrismaClientKnownRequestError } from "@prisma/client/runtime/library";
 
 import CreateOfferDTO from "../dto/create.offer.dto";
 import UpdateOfferDTO from "../dto/update.offer.dto";
-
 import { ConflictError, NotFoundError } from "../utils/error.utils";
-import { AccountStatus, ListingStatus, OfferStatus } from "@prisma/client";
+import { createOrder } from "./order.service";
 
 export const createOffer = async (newOffer: CreateOfferDTO) => {
     try {
@@ -20,6 +20,8 @@ export const createOffer = async (newOffer: CreateOfferDTO) => {
         });
         if (!listing || listing.listingStatus === ListingStatus.DELETED) {
             throw new NotFoundError(`The listing with ID ${newOffer.data.listing.connect?.id} does not exist or has been deleted.`);
+        } else if (listing.listingStatus === ListingStatus.ITEM_FOUND) {
+            throw new ConflictError(`The listing with ID ${newOffer.data.listing.connect?.id} has already been found.`);
         }
 
         const lender = await prisma.user.findUnique({
@@ -55,24 +57,24 @@ export const createOffer = async (newOffer: CreateOfferDTO) => {
             throw new ConflictError(`User already has a pending offer for the listing with ID ${newOffer.data.listing.connect?.id}.`);
         }
 
-        const overlappingOffers = await prisma.offer.findMany({
+        const overlappingOrders = await prisma.order.findMany({
             where: {
                 listingId: newOffer.data.listing.connect?.id,
-                offerStatus: {
-                    in: [OfferStatus.PENDING, OfferStatus.ACCEPTED],
+                orderStatus: {
+                    in: [OrderStatus.CONFIRMED, OrderStatus.COLLECTED],
                 },
                 NOT: [
                     {
-                        endDate: { lte: newOffer.data.startDate },
+                        collectionDate: { lte: newOffer.data.startDate },
                     },
                     {
-                        startDate: { gte: newOffer.data.endDate },
+                        returnDate: { gte: newOffer.data.endDate },
                     },
                 ],
             },
         });
-        if (overlappingOffers.length > 0) {
-            throw new ConflictError(`There are overlapping offers for the listing within the requested date range.`);
+        if (overlappingOrders.length > 0) {
+            throw new ConflictError(`There are overlapping orders for the listing within the requested date range.`);
         }
 
         await newOffer.validate();
@@ -115,11 +117,47 @@ export const getOfferById = async (offerId: number) => {
 
 export const updateOffer = async (offerId: number, updatedOffer: UpdateOfferDTO) => {
     try {
+        const existingOffer = await prisma.offer.findUnique({
+            where: {
+                id: offerId,
+            }
+        });
+        if (!existingOffer) {
+            throw new NotFoundError(`Offer with ID ${offerId} not found.`);
+        } else if (existingOffer.offerStatus !== OfferStatus.PENDING) {
+            throw new ConflictError(`Cannot update offer with status ${existingOffer.offerStatus}.`);
+        }
+
         await updatedOffer.validate();
-        const offer = await prisma.offer.update({
-            where: { id: offerId },
+        let offer;
+        offer = await prisma.offer.update({
+            where: {
+                id: offerId
+            },
             data: updatedOffer.data,
         });
+        if (offer.offerStatus === OfferStatus.ACCEPTED) {
+            await createOrder(offerId);
+            offer = await prisma.offer.findUnique({
+                where: {
+                    id: offerId,
+                },
+                include: {
+                    listing: true,
+                    order: true,
+                },
+            });
+            if (offer?.listing.listingStatus === ListingStatus.LOOKING_FOR) {
+                await prisma.listing.update({
+                    where: {
+                        id: offer.listingId,
+                    },
+                    data: {
+                        listingStatus: ListingStatus.ITEM_FOUND,
+                    },
+                });
+            }
+        }
         return offer;
     } catch (error) {
         console.error(`Error updating offer with ID ${offerId}:`, error);
@@ -145,7 +183,7 @@ export const deleteOffer = async (offerId: number) => {
         if (existingOffer.offerStatus !== OfferStatus.PENDING) {
             throw new ConflictError(`Cannot delete offer with status ${existingOffer.offerStatus}.`);
         }
-        
+
         const offer = await prisma.offer.update({
             where: {
                 id: offerId

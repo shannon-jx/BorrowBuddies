@@ -21,7 +21,7 @@ model User {
   contactNumber      String
   birthday           DateTime
   profileDescription String?
-  profilePicture     Bytes?
+  profilePicture     String?
   accountStatus      AccountStatus @default(ACTIVE)
   createdAt          DateTime      @default(now())
   updatedAt          DateTime      @updatedAt
@@ -45,20 +45,20 @@ model Listing {
   description     String
   condition       String
   productCategory ProductCategory
-  images          Bytes[]
+  images          String[]
   pricePerDay     Float
   depositAmount   Float?
   postalCode      String
   latitude        Float?
   longitude       Float?
+  listingStatus   ListingStatus
   createdAt       DateTime        @default(now())
   updatedAt       DateTime        @updatedAt
-  listingStatus   ListingStatus
   userId          Int
   user            User            @relation(fields: [userId], references: [id])
-  chats           Chat[]
   offers          Offer[]
   orders          Order[]
+  chats           Chat[]
   wishlists       WishlistItem[]
 
   @@index([listingType])
@@ -92,21 +92,22 @@ model Offer {
 
 model Order {
   id              Int         @id @default(autoincrement())
+  collectionDate  DateTime
+  returnDate      DateTime
+  collectionPhoto String[]
+  returnPhoto     String[]
   orderStatus     OrderStatus @default(CONFIRMED)
-  collectionPhoto Bytes?
-  returnPhoto     Bytes?
   createdAt       DateTime    @default(now())
   updatedAt       DateTime    @updatedAt
   listingId       Int
   listing         Listing     @relation(fields: [listingId], references: [id])
   offerId         Int         @unique
   offer           Offer       @relation(fields: [offerId], references: [id])
-  reviewId        Int?
-  review          Review?
   lenderId        Int
   lender          User        @relation(name: "ordersAsLender", fields: [lenderId], references: [id])
   borrowerId      Int
   borrower        User        @relation(name: "ordersAsBorrower", fields: [borrowerId], references: [id])
+  reviews         Review[]
 
   @@index([listingId])
 }
@@ -115,12 +116,14 @@ model Review {
   id         Int     @id @default(autoincrement())
   rating     Int
   comment    String?
-  orderId    Int     @unique
+  orderId    Int
   order      Order   @relation(fields: [orderId], references: [id])
   reviewerId Int
   reviewer   User    @relation(name: "ReviewsWritten", fields: [reviewerId], references: [id])
   revieweeId Int
   reviewee   User    @relation(name: "ReviewsReceived", fields: [revieweeId], references: [id])
+
+  @@unique([orderId, reviewerId])
 }
 
 model Wishlist {
@@ -210,6 +213,7 @@ enum OfferStatus {
   ACCEPTED
   REJECTED
   WITHDRAWN
+  BLOCKED
 }
 
 enum OrderStatus {
