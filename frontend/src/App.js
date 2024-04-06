@@ -4,9 +4,12 @@ import Login from "./pages/Login";
 import ListingRequest from "./pages/ListingRequest";
 import BorrowingRequest from "./pages/BorrowingRequest";
 import ListingDetail from "./pages/ListingDetail";
-import Home from "./pages/Homepage";
+import Authentication from "./pages/Authentication";
+import Home from "./pages/Home";
 
 function App() {
+  // const { user, login, logout, setUser } = useAuth();
+
   return (
     <Routes>
       {/* <Route path="/" element={<Home />} /> */}
@@ -15,7 +18,8 @@ function App() {
       <Route path="/borrowing-request" element={<BorrowingRequest />} />
       <Route path="/listing-detail" element={<ListingDetail />} />
       {/* <Route path="/login" element={<About />} /> */}
-      <Route path="/homepage" element={<Home />} />
+      <Route path="/home" element={<Home />} />
+      <Route path="/login" element={<Authentication />} />
     </Routes>
   );
 }
