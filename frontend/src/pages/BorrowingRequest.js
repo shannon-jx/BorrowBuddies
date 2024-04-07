@@ -29,7 +29,8 @@ function BorrowingRequest({ existingData = null }) {
     existingData ? existingData.coordinates : null
   );
   const [error, setError] = useState("");
-  const componentType = existingData ? "Confirm Changes" : "Create Listing";
+  const componentTypeSubmit = existingData ? "Confirm Changes" : "Create Listing";
+  const listingType = existingData ? "Edit Your Borrow Listing" : "What are you lending?";
 
   // Other hooks
   const fileInputRef = useRef();
@@ -102,7 +103,7 @@ function BorrowingRequest({ existingData = null }) {
         <form onSubmit={handleSubmit}>
           <div className="self-start pt-10">
             <p className="font-poppins font-semibold lg:text-[30px] md:text-[26px] sm:text-[24px] text-dark-blue">
-              What are you borrowing?
+              {listingType}
             </p>
           </div>
           <div className="flex md:flex-row flex-col justify-center">
@@ -271,7 +272,7 @@ function BorrowingRequest({ existingData = null }) {
                     <p className="text-red-500 text-[10px] mt-2">{error}</p>
                   )}
                   {coordinates && (
-                    <p className="text-green-500 text-[10px] mt-2 mb-4">
+                    <p className="text-turquoise text-[10px] mt-2 mb-4">
                       Latitude: {coordinates.latitude}, Longitude:{" "}
                       {coordinates.longitude}
                     </p>
@@ -283,7 +284,7 @@ function BorrowingRequest({ existingData = null }) {
                   type="submit"
                   className="font-medium font-poppins bg-light-blue rounded-md text-white text-[12px] p-1 pl-2 pr-2 sm:w-[25%] w-[50%]"
                 >
-                  {componentType}
+                  {componentTypeSubmit}
                 </button>
               </div>
             </div>
