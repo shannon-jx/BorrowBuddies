@@ -253,4 +253,206 @@ router.delete('/images/listings/:listingId', (0, asyncwrapper_utils_1.default)((
     }
     res.status(204).send();
 })));
+router.post('/images/orders/:orderId/collection', upload.single('image'), (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const orderId = parseInt(req.params.orderId);
+    try {
+        if (isNaN(orderId)) {
+            throw new error_utils_1.BadRequestError('Invalid order ID.');
+        }
+    }
+    catch (error) {
+        console.error('Error parsing order ID:', error);
+        throw error;
+    }
+    let updatedOrder;
+    try {
+        if (!req.file) {
+            throw new error_utils_1.BadRequestError('No image uploaded');
+        }
+        const imageName = crypto_1.default.randomBytes(32).toString('hex');
+        updatedOrder = yield (0, image_service_1.createCollectionOrderImage)(orderId, imageName);
+        const params = {
+            Bucket: process.env.AWS_BUCKET_NAME,
+            Key: imageName,
+            Body: req.file.buffer,
+            ContentType: req.file.mimetype,
+        };
+        const command = new client_s3_1.PutObjectCommand(params);
+        yield s3Client.send(command);
+    }
+    catch (error) {
+        console.error('Error uploading image:', error);
+        throw error;
+    }
+    res.status(201).json({ order: updatedOrder });
+})));
+router.get('/images/orders/collection', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const collectionOrderImages = yield (0, image_service_1.getCollectionOrderImages)();
+    const signedUrls = yield Promise.all(collectionOrderImages.map((imageName) => __awaiter(void 0, void 0, void 0, function* () {
+        const command = new client_s3_1.GetObjectCommand({
+            Bucket: process.env.AWS_BUCKET_NAME,
+            Key: imageName,
+        });
+        return (0, s3_request_presigner_1.getSignedUrl)(s3Client, command, { expiresIn: 3600 });
+    })));
+    res.status(200).json({ images: signedUrls });
+})));
+router.get('/images/orders/:orderId/collection', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const orderId = parseInt(req.params.orderId);
+    try {
+        if (isNaN(orderId)) {
+            throw new error_utils_1.BadRequestError('Invalid order ID.');
+        }
+    }
+    catch (error) {
+        console.error('Error parsing order ID:', error);
+        throw error;
+    }
+    const collectionOrderImages = yield (0, image_service_1.getCollectionOrderImagesByOrderId)(orderId);
+    const signedUrls = yield Promise.all(collectionOrderImages.map((imageName) => __awaiter(void 0, void 0, void 0, function* () {
+        const command = new client_s3_1.GetObjectCommand({
+            Bucket: process.env.AWS_BUCKET_NAME,
+            Key: imageName,
+        });
+        return (0, s3_request_presigner_1.getSignedUrl)(s3Client, command, { expiresIn: 3600 });
+    })));
+    res.status(200).json({ images: signedUrls });
+})));
+router.delete('/images/orders/collection', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const collectionOrderImages = yield (0, image_service_1.getCollectionOrderImages)();
+    yield Promise.all(collectionOrderImages.map((imageName) => __awaiter(void 0, void 0, void 0, function* () {
+        const params = {
+            Bucket: process.env.AWS_BUCKET_NAME,
+            Key: imageName,
+        };
+        const command = new client_s3_1.DeleteObjectCommand(params);
+        yield s3Client.send(command);
+    })));
+    yield (0, image_service_1.deleteCollectionOrderImages)();
+    res.status(204).send();
+})));
+router.delete('/images/orders/:orderId/collection', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const orderId = parseInt(req.params.orderId);
+    try {
+        if (isNaN(orderId)) {
+            throw new error_utils_1.BadRequestError('Invalid order ID.');
+        }
+    }
+    catch (error) {
+        console.error('Error parsing order ID:', error);
+        throw error;
+    }
+    const collectionOrderImages = yield (0, image_service_1.getCollectionOrderImagesByOrderId)(orderId);
+    yield (0, image_service_1.deleteCollectionOrderImagesByOrderId)(orderId);
+    yield Promise.all(collectionOrderImages.map((imageName) => __awaiter(void 0, void 0, void 0, function* () {
+        const params = {
+            Bucket: process.env.AWS_BUCKET_NAME,
+            Key: imageName,
+        };
+        const command = new client_s3_1.DeleteObjectCommand(params);
+        yield s3Client.send(command);
+    })));
+    res.status(204).send();
+})));
+router.post('/images/orders/:orderId/return', upload.single('image'), (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const orderId = parseInt(req.params.orderId);
+    try {
+        if (isNaN(orderId)) {
+            throw new error_utils_1.BadRequestError('Invalid order ID.');
+        }
+    }
+    catch (error) {
+        console.error('Error parsing order ID:', error);
+        throw error;
+    }
+    let updatedOrder;
+    try {
+        if (!req.file) {
+            throw new error_utils_1.BadRequestError('No image uploaded');
+        }
+        const imageName = crypto_1.default.randomBytes(32).toString('hex');
+        updatedOrder = yield (0, image_service_1.createReturnOrderImage)(orderId, imageName);
+        const params = {
+            Bucket: process.env.AWS_BUCKET_NAME,
+            Key: imageName,
+            Body: req.file.buffer,
+            ContentType: req.file.mimetype,
+        };
+        const command = new client_s3_1.PutObjectCommand(params);
+        yield s3Client.send(command);
+    }
+    catch (error) {
+        console.error('Error uploading image:', error);
+        throw error;
+    }
+    res.status(201).json({ order: updatedOrder });
+})));
+router.get('/images/orders/return', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const returnOrderImages = yield (0, image_service_1.getReturnOrderImages)();
+    const signedUrls = yield Promise.all(returnOrderImages.map((imageName) => __awaiter(void 0, void 0, void 0, function* () {
+        const command = new client_s3_1.GetObjectCommand({
+            Bucket: process.env.AWS_BUCKET_NAME,
+            Key: imageName,
+        });
+        return (0, s3_request_presigner_1.getSignedUrl)(s3Client, command, { expiresIn: 3600 });
+    })));
+    res.status(200).json({ images: signedUrls });
+})));
+router.get('/images/orders/:orderId/return', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const orderId = parseInt(req.params.orderId);
+    try {
+        if (isNaN(orderId)) {
+            throw new error_utils_1.BadRequestError('Invalid order ID.');
+        }
+    }
+    catch (error) {
+        console.error('Error parsing order ID:', error);
+        throw error;
+    }
+    const returnOrderImages = yield (0, image_service_1.getReturnOrderImagesByOrderId)(orderId);
+    const signedUrls = yield Promise.all(returnOrderImages.map((imageName) => __awaiter(void 0, void 0, void 0, function* () {
+        const command = new client_s3_1.GetObjectCommand({
+            Bucket: process.env.AWS_BUCKET_NAME,
+            Key: imageName,
+        });
+        return (0, s3_request_presigner_1.getSignedUrl)(s3Client, command, { expiresIn: 3600 });
+    })));
+    res.status(200).json({ images: signedUrls });
+})));
+router.delete('/images/orders/return', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const returnOrderImages = yield (0, image_service_1.getReturnOrderImages)();
+    yield Promise.all(returnOrderImages.map((imageName) => __awaiter(void 0, void 0, void 0, function* () {
+        const params = {
+            Bucket: process.env.AWS_BUCKET_NAME,
+            Key: imageName,
+        };
+        const command = new client_s3_1.DeleteObjectCommand(params);
+        yield s3Client.send(command);
+    })));
+    yield (0, image_service_1.deleteReturnOrderImages)();
+    res.status(204).send();
+})));
+router.delete('/images/orders/:orderId/return', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const orderId = parseInt(req.params.orderId);
+    try {
+        if (isNaN(orderId)) {
+            throw new error_utils_1.BadRequestError('Invalid order ID.');
+        }
+    }
+    catch (error) {
+        console.error('Error parsing order ID:', error);
+        throw error;
+    }
+    const returnOrderImages = yield (0, image_service_1.getReturnOrderImagesByOrderId)(orderId);
+    yield (0, image_service_1.deleteReturnOrderImagesByOrderId)(orderId);
+    yield Promise.all(returnOrderImages.map((imageName) => __awaiter(void 0, void 0, void 0, function* () {
+        const params = {
+            Bucket: process.env.AWS_BUCKET_NAME,
+            Key: imageName,
+        };
+        const command = new client_s3_1.DeleteObjectCommand(params);
+        yield s3Client.send(command);
+    })));
+    res.status(204).send();
+})));
 exports.default = router;

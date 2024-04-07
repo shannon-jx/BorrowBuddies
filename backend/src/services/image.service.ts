@@ -2,7 +2,8 @@ import prisma from "../utils/prismaclient.utils";
 
 import { PrismaClientKnownRequestError } from "@prisma/client/runtime/library";
 
-import { BadRequestError, NotFoundError } from "../utils/error.utils";
+import { BadRequestError, ConflictError, NotFoundError } from "../utils/error.utils";
+import { OrderStatus } from "@prisma/client";
 
 export const createUserImage = async (userId: number, imageName: string) => {
     try {
@@ -174,6 +175,190 @@ export const deleteListingImagesByListingId = async (listingId: number) => {
         console.error(`Error deleting images for listing with ID ${listingId}:`, error);
         if (error instanceof PrismaClientKnownRequestError && error.code === 'P2025') {
             throw new NotFoundError(`Listing with ID ${listingId} does not exist.`);
+        }
+        throw error;
+    }
+};
+
+export const createCollectionOrderImage = async (orderId: number, imageName: string) => {
+    try {
+        const order = await prisma.order.update({
+            where: {
+                id: orderId,
+            },
+            data: {
+                collectionImages: {
+                    push: imageName,
+                },
+            },
+        });
+        return order;
+    } catch (error) {
+        console.error(`Error updating order with ID ${orderId}:`, error);
+        if (error instanceof PrismaClientKnownRequestError && error.code === 'P2025') {
+            throw new NotFoundError(`Order with ID ${orderId} does not exist.`);
+        }
+        throw error;
+    }
+};
+
+export const getCollectionOrderImages = async () => {
+    try {
+        const orders = await prisma.order.findMany({
+            select: {
+                collectionImages: true,
+            },
+        });
+        return orders.flatMap((order) => order.collectionImages);
+    } catch (error) {
+        console.error('Error retrieving images:', error);
+        throw error;
+    }
+};
+
+export const getCollectionOrderImagesByOrderId = async (orderId: number) => {
+    try {
+        const order = await prisma.order.findUnique({
+            where: {
+                id: orderId,
+            },
+            select: {
+                collectionImages: true,
+            },
+        });
+        if (!order) {
+            throw new NotFoundError(`Order with ID ${orderId} does not exist.`);
+        }
+        return order.collectionImages;
+    } catch (error) {
+        console.error(`Error retrieving images for order with ID ${orderId}:`, error);
+        throw error;
+    }
+};
+
+export const deleteCollectionOrderImages = async () => {
+    try {
+        await prisma.order.updateMany({
+            data: {
+                collectionImages: {
+                    set: [],
+                },
+            },
+        });
+    } catch (error) {
+        console.error('Error deleting images:', error);
+        throw error;
+    }
+};
+
+export const deleteCollectionOrderImagesByOrderId = async (orderId: number) => {
+    try {
+        await prisma.order.update({
+            where: {
+                id: orderId,
+            },
+            data: {
+                collectionImages: {
+                    set: [],
+                },
+            },
+        });
+    } catch (error) {
+        console.error(`Error deleting images for order with ID ${orderId}:`, error);
+        if (error instanceof PrismaClientKnownRequestError && error.code === 'P2025') {
+            throw new NotFoundError(`Order with ID ${orderId} does not exist.`);
+        }
+        throw error;
+    }
+};
+
+export const createReturnOrderImage = async (orderId: number, imageName: string) => {
+    try {
+        const order = await prisma.order.update({
+            where: {
+                id: orderId,
+            },
+            data: {
+                returnImages: {
+                    push: imageName,
+                },
+            },
+        });
+        return order;
+    } catch (error) {
+        console.error(`Error updating order with ID ${orderId}:`, error);
+        if (error instanceof PrismaClientKnownRequestError && error.code === 'P2025') {
+            throw new NotFoundError(`Order with ID ${orderId} does not exist.`);
+        }
+        throw error;
+    }
+};
+
+export const getReturnOrderImages = async () => {
+    try {
+        const orders = await prisma.order.findMany({
+            select: {
+                returnImages: true,
+            },
+        });
+        return orders.flatMap((order) => order.returnImages);
+    } catch (error) {
+        console.error('Error retrieving images:', error);
+        throw error;
+    }
+};
+
+export const getReturnOrderImagesByOrderId = async (orderId: number) => {
+    try {
+        const order = await prisma.order.findUnique({
+            where: {
+                id: orderId,
+            },
+            select: {
+                returnImages: true,
+            },
+        });
+        if (!order) {
+            throw new NotFoundError(`Order with ID ${orderId} does not exist.`);
+        }
+        return order.returnImages;
+    } catch (error) {
+        console.error(`Error retrieving images for order with ID ${orderId}:`, error);
+        throw error;
+    }
+};
+
+export const deleteReturnOrderImages = async () => {
+    try {
+        await prisma.order.updateMany({
+            data: {
+                returnImages: {
+                    set: [],
+                },
+            },
+        });
+    } catch (error) {
+        console.error('Error deleting images:', error);
+        throw error;
+    }
+};
+
+export const deleteReturnOrderImagesByOrderId = async (orderId: number) => {
+    try {
+        await prisma.order.update({
+            where: {
+                id: orderId,
+            },
+            data: {
+                returnImages: {
+                    set: [],
+                },
+            },
+        });
+    } catch (error) {
+        console.error(`Error deleting images for order with ID ${orderId}:`, error);
+        if (error instanceof PrismaClientKnownRequestError && error.code === 'P2025') {
+            throw new NotFoundError(`Order with ID ${orderId} does not exist.`);
         }
         throw error;
     }

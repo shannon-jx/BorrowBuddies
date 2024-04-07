@@ -13,7 +13,7 @@ export default function ImageUpload() {
         formData.append("image", file);
 
         try {
-            await axios.post("/images/users/1", formData, { headers: { 'Content-Type': 'multipart/form-data' } });
+            await axios.post("/images/orders/1/return", formData, { headers: { 'Content-Type': 'multipart/form-data' } });
             setErrorMessage('');
         } catch (error) {
             console.log(error);

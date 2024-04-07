@@ -17,14 +17,12 @@ const client_1 = require("@prisma/client");
 const error_utils_1 = require("../utils/error.utils");
 class UpdateOrderDTO {
     constructor(data) {
-        this.data = Object.assign(Object.assign(Object.assign({}, data.orderStatus && { orderStatus: data.orderStatus.toUpperCase() }), data.collectionPhoto && { collectionPhoto: data.collectionPhoto }), data.returnPhoto && { returnPhoto: data.returnPhoto });
+        this.data = Object.assign({}, data.orderStatus && { orderStatus: data.orderStatus.toUpperCase() });
     }
     validate() {
         return __awaiter(this, void 0, void 0, function* () {
             const schema = joi_1.default.object({
                 orderStatus: joi_1.default.string().valid(...Object.values(client_1.OrderStatus)).required(),
-                collectionPhoto: joi_1.default.string().uri().optional(),
-                returnPhoto: joi_1.default.string().uri().optional(),
             });
             try {
                 yield schema.validateAsync(this.data, { abortEarly: false });
