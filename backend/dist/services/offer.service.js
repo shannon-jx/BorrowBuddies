@@ -123,7 +123,7 @@ const getOfferById = (offerId) => __awaiter(void 0, void 0, void 0, function* ()
             }
         });
         if (!offer) {
-            throw new error_utils_1.NotFoundError(`Offer with ID ${offerId} not found.`);
+            throw new error_utils_1.NotFoundError(`Offer with ID ${offerId} does not exist.`);
         }
         return offer;
     }
@@ -141,7 +141,7 @@ const updateOffer = (offerId, updatedOffer) => __awaiter(void 0, void 0, void 0,
             }
         });
         if (!existingOffer) {
-            throw new error_utils_1.NotFoundError(`Offer with ID ${offerId} not found.`);
+            throw new error_utils_1.NotFoundError(`Offer with ID ${offerId} does not exist.`);
         }
         else if (existingOffer.offerStatus !== client_1.OfferStatus.PENDING) {
             throw new error_utils_1.ConflictError(`Cannot update offer with status ${existingOffer.offerStatus}.`);
@@ -181,7 +181,7 @@ const updateOffer = (offerId, updatedOffer) => __awaiter(void 0, void 0, void 0,
     catch (error) {
         console.error(`Error updating offer with ID ${offerId}:`, error);
         if (error instanceof library_1.PrismaClientKnownRequestError && error.code === 'P2025') {
-            throw new error_utils_1.NotFoundError(`Offer with ID ${offerId} not found.`);
+            throw new error_utils_1.NotFoundError(`Offer with ID ${offerId} does not exist.`);
         }
         throw error;
     }
@@ -195,7 +195,7 @@ const deleteOffer = (offerId) => __awaiter(void 0, void 0, void 0, function* () 
             }
         });
         if (!existingOffer) {
-            throw new error_utils_1.NotFoundError(`Offer with ID ${offerId} not found.`);
+            throw new error_utils_1.NotFoundError(`Offer with ID ${offerId} does not exist.`);
         }
         if (existingOffer.offerStatus !== client_1.OfferStatus.PENDING) {
             throw new error_utils_1.ConflictError(`Cannot delete offer with status ${existingOffer.offerStatus}.`);

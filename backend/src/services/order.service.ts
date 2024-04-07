@@ -185,7 +185,7 @@ export const getOrderById = async (orderId: number) => {
             },
         });
         if (!order) {
-            throw new NotFoundError(`Order with ID ${orderId} not found.`);
+            throw new NotFoundError(`Order with ID ${orderId} does not exist.`);
         }
         return order;
     } catch (error) {
@@ -210,7 +210,7 @@ export const updateOrder = async (orderId: number, updatedOrder: UpdateOrderDTO)
             },
         });
         if (!order) {
-            throw new NotFoundError(`Order with ID ${orderId} not found.`);
+            throw new NotFoundError(`Order with ID ${orderId} does not exist.`);
         } else if (order.orderStatus === OrderStatus.COMPLETED) {
             throw new BadRequestError(`Order with ID ${orderId} has already been completed.`);
         } else if (order.orderStatus === OrderStatus.CANCELLED) {
@@ -301,7 +301,7 @@ export const updateOrder = async (orderId: number, updatedOrder: UpdateOrderDTO)
     } catch (error) {
         console.error(`Error updating order with ID ${orderId}`, error);
         if (error instanceof PrismaClientKnownRequestError && error.code === 'P2025') {
-            throw new NotFoundError(`Order with ID ${orderId} not found.`);
+            throw new NotFoundError(`Order with ID ${orderId} does not exist.`);
         }
         throw error;
     }
@@ -315,7 +315,7 @@ export const deleteOrder = async (orderId: number) => {
             },
         });
         if (!existingOrder) {
-            throw new NotFoundError(`Order with ID ${orderId} not found.`);
+            throw new NotFoundError(`Order with ID ${orderId} does not exist.`);
         } else if (existingOrder.orderStatus !== OrderStatus.CONFIRMED) {
             throw new BadRequestError(`Order with ID ${orderId} cannot be deleted. Current status is ${existingOrder.orderStatus}.`);
         }

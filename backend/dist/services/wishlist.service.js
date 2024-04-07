@@ -100,7 +100,7 @@ const deleteWishlistItem = (wishlistItemId) => __awaiter(void 0, void 0, void 0,
             },
         });
         if (!wishlistItem) {
-            throw new error_utils_1.NotFoundError(`Wishlist item with ID ${wishlistItemId} not found.`);
+            throw new error_utils_1.NotFoundError(`Wishlist item with ID ${wishlistItemId} does not exist.`);
         }
         yield prismaclient_utils_1.default.wishlistItem.delete({
             where: {

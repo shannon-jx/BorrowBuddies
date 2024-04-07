@@ -88,7 +88,7 @@ export const deleteWishlistItem = async (wishlistItemId: number) => {
             },
         });
         if (!wishlistItem) {
-            throw new NotFoundError(`Wishlist item with ID ${wishlistItemId} not found.`);
+            throw new NotFoundError(`Wishlist item with ID ${wishlistItemId} does not exist.`);
         }
 
         await prisma.wishlistItem.delete({

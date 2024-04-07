@@ -1,5 +1,6 @@
 import express from 'express';
 
+import imageController from '../controllers/image.controller';
 import listingController from '../controllers/listing.controller';
 import offerController from '../controllers/offer.controller';
 import orderController from '../controllers/order.controller';
@@ -9,6 +10,7 @@ import wishlistController from '../controllers/wishlist.controller';
 
 const router = express.Router();
 
+router.use(imageController)
 router.use(userController);
 router.use(listingController);
 router.use(offerController);
