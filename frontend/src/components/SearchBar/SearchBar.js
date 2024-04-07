@@ -21,8 +21,10 @@ const SearchBar = ({ onSearch, onTabChange }) => {
 
   const handleSearch = async () => {
     try {
-      const { latitude, longitude } = await getCoordinates(postalCode);
-      console.log(latitude, longitude);
+      if (postalCode != null && postalCode.trim() !== "") {
+        const { latitude, longitude } = await getCoordinates(postalCode);
+        console.log(latitude, longitude);
+      }
       onSearch({ searchQuery, minPrice, maxPrice, postalCode });
     } catch (error) {
       console.error('Error occurred while converting postal code to coordinates:', error);

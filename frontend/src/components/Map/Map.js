@@ -170,7 +170,7 @@ export default function Map({latitude, longitude}) {
       container: mapContainer.current,
       style: `https://api.maptiler.com/maps/streets-v2/style.json?key=${API_KEY}`,
       center: [longitude, latitude],
-      zoom: zoom,
+      zoom: 5,
       geolocateControl: true,
     });
 
