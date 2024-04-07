@@ -1,18 +1,16 @@
 import "./App.css";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import Login from "./pages/Login";
-import ListingRequest from "./pages/ListingRequest";
+import LendingRequest from "./pages/LendingRequest";
 import BorrowingRequest from "./pages/BorrowingRequest";
 import Home from "./pages/Homepage";
 
 function App() {
   return (
     <Routes>
-      {/* <Route path="/" element={<Home />} /> */}
-      <Route path="/login" element={<Login />} />
-      <Route path="/listing-request" element={<ListingRequest />} />
+      <Route path="/lending-request" element={<LendingRequest />} />
+      <Route path="/lending-listing/:id" element={<LendingRequest />} />
       <Route path="/borrowing-request" element={<BorrowingRequest />} />
-      {/* <Route path="/login" element={<About />} /> */}
+      <Route path="/borrowing-listing/:id" element={<BorrowingRequest />} />
       <Route path="/homepage" element={<Home />} />
     </Routes>
   );
