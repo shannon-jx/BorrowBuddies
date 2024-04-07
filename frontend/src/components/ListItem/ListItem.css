@@ -1,0 +1,8 @@
+.background-image {
+    background-image: url(https://www.cartier.sg/content/dam/rcq/car/23/88/32/6/2388326.png.scale.600.high.chain-bag-small-panth%C3%A8re-de-cartier-calfskin.png);
+    background-repeat: no-repeat;
+    background-size: 100%;
+    background-position: top center;
+    height: min-content;
+    width: 100px;
+}

@@ -18,6 +18,8 @@ module.exports = {
         'light-grey': '#ECECEC',
         'light-turquoise': '#AFE4DE',
         'dark-grey': '#A5A5A5',
+        'light-turquoise': '#AFE4DE',
+        'green': '#1B4B66',
         'red1': '#E34850',
       },
       fontFamily: {
@@ -28,10 +30,14 @@ module.exports = {
       },
       spacing: {
         '128': '32rem',
+        '1/11': 'calc((100vh - 100px) / 11)',
+        '213': '213px',
+        '100': '27rem',
+        '112': '28rem'
       },
-      
+
       screens: {
-        'xs': '320px', // Custom breakpoint for screens smaller than 640px
+        'xs': '320px',
       },
     },
   },

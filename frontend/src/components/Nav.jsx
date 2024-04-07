@@ -12,6 +12,7 @@ import MyOrders from "../assets/images/briefcase.png";
 import Logout from "../assets/images/log-out.png";
 import Hamburger from "../assets/images/hamburger.png";
 import Close from "../assets/images/close.png";
+import Avatar from "./Avatar";
 
 const Nav = () => {
   let Links = [
@@ -34,6 +35,20 @@ const Nav = () => {
   const openDropDown = () => {
     setOpenDropdown(!openDropdown);
   };
+
+  //authenticated userdata
+  const [userData, setUserData] = useState({
+    name: "John",
+    fullName: "John Doe",
+    NRIC: "1234567890",
+    birthday: "01/01/1990",
+    gender: "Male",
+    contactNumber: "123-456-7890",
+    address: "123 Street",
+    city: "City",
+    zipCode: "12345",
+    profileImage: "",
+  });
 
   if (!isAuthenticated) {
     return (
@@ -82,9 +97,7 @@ const Nav = () => {
                 </li>
               ))}
             </div>
-            <div
-              className="md:flex items-center justify-between md:ml-20 xl:ml-128"
-            >
+            <div className="md:flex items-center justify-between md:ml-20 xl:ml-128">
               <li className="ml-auto ld:text-base md:my-0 my-7">
                 <a href="/login" className="text-white hover:text-turquoise">
                   Login
@@ -196,56 +209,63 @@ const Nav = () => {
                     </NavLink>
                   </li>
                 </div>
-                <li>
-                  <div
-                    className="relative cursor-pointer"
-                    onClick={openDropDown}
-                  >
-                    <div className="lg:mr-10">
-                      <img src={Profile} alt="Profile" />
-                    </div>
-                    {openDropdown && (
-                      <div className="absolute w-48 top-20 right-0 mt-2 bg-white shadow-md p-5 rounded-lg">
-                        <ul>
-                          <div className="flex items-center ml-3">
-                            <img src={MyProfile} alt="My Profile" />
-                            <li className="py-2 font-normal ml-4">
-                              <NavLink to="/profile">My Profile</NavLink>
-                            </li>
-                          </div>
-                          <div className="flex items-center ml-3">
-                            <img src={MyListings} alt="My Listings" />
-                            <li className="py-2 font-normal ml-4">
-                              <NavLink to="/settings">My Listings</NavLink>
-                            </li>
-                          </div>
-                          <div className="flex items-center ml-3">
-                            <img src={MyOrders} alt="My Orders" />
-                            <li className="py-2 font-normal ml-4">
-                              <NavLink to="/settings">My Orders</NavLink>
-                            </li>
-                          </div>
-                          <div className="flex items-center ml-3">
-                            <img src={Logout} alt="Logout" />
-                            <li className="py-2 font-normal ml-4">
-                              <NavLink to="/homepage" onClick={handleLogout}>
-                                Logout
-                              </NavLink>
-                            </li>
-                          </div>
-                        </ul>
+                <div>
+                  <li>
+                    <div
+                      className="relative cursor-pointer"
+                      onClick={openDropDown}
+                    >
+                      <div className="lg:mr-10">
+                        <Avatar
+                          className="bg-white w-10 h-10 rounded-full object-cover shadow"
+                          src={userData.profilePicture}
+                          alt="Profile"
+                        />
                       </div>
-                    )}
-                  </div>
-                </li>
+
+                      {openDropdown && (
+                        <div className="fixed w-48 top-20 right-0 mt-2 bg-white shadow-md p-5 rounded-lg">
+                          <ul>
+                            <div className="flex items-center ml-3">
+                              <img src={MyProfile} alt="My Profile" />
+                              <li className="py-2 font-normal ml-4">
+                                <NavLink to="/profile">My Profile</NavLink>
+                              </li>
+                            </div>
+                            <div className="flex items-center ml-3">
+                              <img src={MyListings} alt="My Listings" />
+                              <li className="py-2 font-normal ml-4">
+                                <NavLink to="/listings">My Listings</NavLink>
+                              </li>
+                            </div>
+                            <div className="flex items-center ml-3">
+                              <img src={MyOrders} alt="My Orders" />
+                              <li className="py-2 font-normal ml-4">
+                                <NavLink to="/settings">My Orders</NavLink>
+                              </li>
+                            </div>
+                            <div className="flex items-center ml-3">
+                              <img src={Logout} alt="Logout" />
+                              <li className="py-2 font-normal ml-4">
+                                <NavLink to="/homepage" onClick={handleLogout}>
+                                  Logout
+                                </NavLink>
+                              </li>
+                            </div>
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+                  </li>
+                </div>
               </div>
             </div>
           </ul>
         </div>
 
         {openSidebar && (
-          <div className="fixed top-0 right-0 h-full lg:w-1/3 sm:w-1/2 xs:w-full bg-white p-10">
-            <div className="flex justify-between mb-8">
+          <div className="fixed top-0 right-0 h-full lg:w-1/3 sm:w-1/2 xs:w-full bg-white p-10 z-200">
+            <div className="flex justify-between mb-8 z-100">
               <h1 className="text-xl md:text-2xl lg:text-3xl">
                 All Categories
               </h1>
