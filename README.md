@@ -176,6 +176,14 @@ DATABASE_URL="postgresql://postgres:password@localhost:5432/borrowbuddies"
 
 ## Usage
 
+### Updating the Database Schema
+This command is used to generate new SQL migration files in the prisma/migrations folder. It automatically applies the new migration to your development database, updating the schema.
+It only needs to be run when:
+- You made changes to the `schema.prisma` file that require an update to your database schema.
+```bash
+npx prisma migrate dev
+```
+
 ### Database Initialization
 This command is used to apply database migrations in a production environment. It looks for new migrations (changes or updates to the database schema) in the Prisma migrations folder that have not been applied to the database yet and applies them in order.
 It only needs to be run when:
@@ -196,11 +204,37 @@ It only needs to be run when:
 npx prisma db seed
 ```
 
-### Running the Project
-```bash
-# In the backend directory:
-npm start
+### Running the Project (Backend)
 
-# In a new terminal, in the frontend directory:
+If there have been changes to the database:
+```powershell
+psql -U postgres
+DROP DATABASE borrowbuddies;
+CREATE DATABASE borrowbuddies;
+```
+```bash
+cd backend
+npx prisma migrate deploy
+npm run build
+npx prisma db seed
+npm start
+```
+If there have been changes to the backend but not the database:
+```bash
+cd backend
+npm run build
+npm start
+```
+Otherwise:
+```bash
+cd backend
+npm start
+```
+
+### Running the Project (Frontend)
+
+```bash
+# In a new terminal:
+cd frontend
 npm start
 ```
