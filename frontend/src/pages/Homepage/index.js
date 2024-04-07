@@ -8,8 +8,12 @@ import { ListingStatus, Tab } from "../../constants/enums";
 import Pagination from "../../components/Pagination";
 import SearchBar from "../../components/SearchBar/SearchBar";
 import axios from "axios";
+import { AuthContext } from "../../context/AuthContext"
+import { useAuth } from "../../context/AuthContext";
 
 const Home = () => {
+  const { user } = useAuth();
+  console.log(user);
   const itemList = [
     {
       id: 1,
@@ -680,6 +684,7 @@ const Home = () => {
       tab: "LENDER",
     },
   ];
+
 
   const itemsPerPage = 12;
   const [currentPage, setCurrentPage] = useState(1);
