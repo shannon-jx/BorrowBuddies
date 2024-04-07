@@ -12,7 +12,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.deleteOffer = exports.updateOffer = exports.getOfferById = exports.getOffers = exports.createOffer = void 0;
+exports.deleteOffer = exports.updateOffer = exports.getUserOffers = exports.getOfferById = exports.getOffers = exports.createOffer = void 0;
 const prismaclient_utils_1 = __importDefault(require("../utils/prismaclient.utils"));
 const client_1 = require("@prisma/client");
 const library_1 = require("@prisma/client/runtime/library");
@@ -133,6 +133,39 @@ const getOfferById = (offerId) => __awaiter(void 0, void 0, void 0, function* ()
     }
 });
 exports.getOfferById = getOfferById;
+const getUserOffers = (userId, role) => __awaiter(void 0, void 0, void 0, function* () {
+    try {
+        const user = yield prismaclient_utils_1.default.user.findUnique({
+            where: {
+                id: userId,
+            }
+        });
+        if (!user) {
+            throw new error_utils_1.NotFoundError(`User with ID ${userId} does not exist.`);
+        }
+        let offers;
+        if (role === 'lender') {
+            offers = yield prismaclient_utils_1.default.offer.findMany({
+                where: {
+                    lenderId: userId,
+                },
+            });
+        }
+        else {
+            offers = yield prismaclient_utils_1.default.offer.findMany({
+                where: {
+                    borrowerId: userId,
+                },
+            });
+        }
+        return offers;
+    }
+    catch (error) {
+        console.error(`Error fetching ${role} offers for user with ID ${userId}:`, error);
+        throw error;
+    }
+});
+exports.getUserOffers = getUserOffers;
 const updateOffer = (offerId, updatedOffer) => __awaiter(void 0, void 0, void 0, function* () {
     try {
         const existingOffer = yield prismaclient_utils_1.default.offer.findUnique({

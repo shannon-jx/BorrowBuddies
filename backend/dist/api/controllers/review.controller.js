@@ -39,10 +39,10 @@ router.get('/reviews/:reviewId', (0, asyncwrapper_utils_1.default)((req, res) =>
     const review = yield (0, review_service_1.getReviewById)(reviewId);
     res.status(200).json({ review });
 })));
-router.get('/users/:revieweeId/reviews', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
-    const revieweeId = parseInt(req.params.revieweeId);
+router.get('/users/:userId/reviews/reviewee', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const userId = parseInt(req.params.userId);
     try {
-        if (isNaN(revieweeId)) {
+        if (isNaN(userId)) {
             throw new error_utils_1.BadRequestError('Invalid user ID.');
         }
     }
@@ -50,7 +50,35 @@ router.get('/users/:revieweeId/reviews', (0, asyncwrapper_utils_1.default)((req,
         console.error('Error parsing user ID:', error);
         throw error;
     }
-    const reviews = yield (0, review_service_1.getReviewsByRevieweeId)(revieweeId);
+    const reviews = yield (0, review_service_1.getUserReviews)(userId, 'reviewee');
+    res.status(200).json({ reviews });
+})));
+router.get('/users/:userId/reviews/reviewee', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const userId = parseInt(req.params.userId);
+    try {
+        if (isNaN(userId)) {
+            throw new error_utils_1.BadRequestError('Invalid user ID.');
+        }
+    }
+    catch (error) {
+        console.error('Error parsing user ID:', error);
+        throw error;
+    }
+    const reviews = yield (0, review_service_1.getUserReviews)(userId, 'reviewee');
+    res.status(200).json({ reviews });
+})));
+router.get('/users/:userId/reviews/reviewer', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const userId = parseInt(req.params.userId);
+    try {
+        if (isNaN(userId)) {
+            throw new error_utils_1.BadRequestError('Invalid user ID.');
+        }
+    }
+    catch (error) {
+        console.error('Error parsing user ID:', error);
+        throw error;
+    }
+    const reviews = yield (0, review_service_1.getUserReviews)(userId, 'reviewer');
     res.status(200).json({ reviews });
 })));
 exports.default = router;

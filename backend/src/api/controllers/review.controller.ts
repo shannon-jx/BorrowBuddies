@@ -1,7 +1,7 @@
 import express, { Request, Response } from 'express';
 import asyncWrapper from '../../utils/asyncwrapper.utils';
 
-import { createReview, getReviewById, getReviews, getReviewsByRevieweeId } from '../../services/review.service';
+import { createReview, getReviewById, getReviews, getUserReviews } from '../../services/review.service';
 import { BadRequestError } from '../../utils/error.utils';
 
 const router = express.Router();
@@ -30,17 +30,45 @@ router.get('/reviews/:reviewId', asyncWrapper(async (req: Request, res: Response
     res.status(200).json({ review });
 }));
 
-router.get('/users/:revieweeId/reviews', asyncWrapper(async (req: Request, res: Response) => {
-    const revieweeId = parseInt(req.params.revieweeId);
+router.get('/users/:userId/reviews/reviewee', asyncWrapper(async (req: Request, res: Response) => {
+    const userId = parseInt(req.params.userId);
     try {
-        if (isNaN(revieweeId)) {
+        if (isNaN(userId)) {
             throw new BadRequestError('Invalid user ID.');
         }
     } catch (error) {
         console.error('Error parsing user ID:', error);
         throw error;
     }
-    const reviews = await getReviewsByRevieweeId(revieweeId);
+    const reviews = await getUserReviews(userId, 'reviewee');
+    res.status(200).json({ reviews });
+}));
+
+router.get('/users/:userId/reviews/reviewee', asyncWrapper(async (req: Request, res: Response) => {
+    const userId = parseInt(req.params.userId);
+    try {
+        if (isNaN(userId)) {
+            throw new BadRequestError('Invalid user ID.');
+        }
+    } catch (error) {
+        console.error('Error parsing user ID:', error);
+        throw error;
+    }
+    const reviews = await getUserReviews(userId, 'reviewee');
+    res.status(200).json({ reviews });
+}));
+
+router.get('/users/:userId/reviews/reviewer', asyncWrapper(async (req: Request, res: Response) => {
+    const userId = parseInt(req.params.userId);
+    try {
+        if (isNaN(userId)) {
+            throw new BadRequestError('Invalid user ID.');
+        }
+    } catch (error) {
+        console.error('Error parsing user ID:', error);
+        throw error;
+    }
+    const reviews = await getUserReviews(userId, 'reviewer');
     res.status(200).json({ reviews });
 }));
 

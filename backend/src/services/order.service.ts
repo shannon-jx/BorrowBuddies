@@ -194,6 +194,108 @@ export const getOrderById = async (orderId: number) => {
     }
 };
 
+export const getUserOrders = async (userId: number, role?: | 'lender' | 'borrower', orderStatus?: OrderStatus) => {
+    try {
+        const user = await prisma.user.findUnique({
+            where: {
+                id: userId,
+            },
+        });
+        if (!user) {
+            throw new NotFoundError(`User with ID ${userId} does not exist.`);
+        }
+
+        let orders;
+        if (role === 'lender') {
+            orders = await prisma.order.findMany({
+                where: {
+                    lenderId: userId,
+                    ...(orderStatus && { orderStatus: orderStatus }),
+                },
+                include: {
+                    offer: {
+                        include: {
+                            borrower: {
+                                select: {
+                                    id: true,
+                                    email: true,
+                                    firstName: true,
+                                    lastName: true,
+                                    contactNumber: true,
+                                },
+                            },
+                        },
+                    },
+                },
+            });
+        } else if (role === 'borrower') {
+            orders = await prisma.order.findMany({
+                where: {
+                    borrowerId: userId,
+                    ...(orderStatus && { orderStatus: orderStatus }),
+                },
+                include: {
+                    offer: {
+                        include: {
+                            lender: {
+                                select: {
+                                    id: true,
+                                    email: true,
+                                    firstName: true,
+                                    lastName: true,
+                                    contactNumber: true,
+                                },
+                            },
+                        },
+                    },
+                },
+            });
+        } else {
+            orders = await prisma.order.findMany({
+                where: {
+                    OR: [
+                        {
+                            lenderId: userId,
+                        },
+                        {
+                            borrowerId: userId,
+                        },
+                    ],
+                    ...(orderStatus && { orderStatus: orderStatus }),
+                },
+                include: {
+                    offer: {
+                        include: {
+                            lender: {
+                                select: {
+                                    id: true,
+                                    email: true,
+                                    firstName: true,
+                                    lastName: true,
+                                    contactNumber: true,
+                                },
+                            },
+                            borrower: {
+                                select: {
+                                    id: true,
+                                    email: true,
+                                    firstName: true,
+                                    lastName: true,
+                                    contactNumber: true,
+                                },
+                            },
+                        },
+                    },
+                },
+            });
+        }
+        return orders;
+    } catch (error) {
+        console.error(`Error fetching ${role} orders for user with ID ${userId}:`, error);
+        throw error;
+    }
+};
+
 export const updateOrder = async (orderId: number, updatedOrder: UpdateOrderDTO) => {
     try {
         let order;

@@ -42,11 +42,53 @@ router.get('/listings', (0, asyncwrapper_utils_1.default)((req, res) => __awaite
     res.status(200).json({ listings });
 })));
 router.get('/listings/lender', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
-    const listings = yield (0, listing_service_1.getAllLenderListings)();
+    const listings = yield (0, listing_service_1.getListings)(undefined, client_1.ListingType.LENDER);
     res.status(200).json({ listings });
 })));
 router.get('/listings/borrower', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
-    const listings = yield (0, listing_service_1.getAllBorrowerListings)();
+    const listings = yield (0, listing_service_1.getListings)(undefined, client_1.ListingType.BORROWER);
+    res.status(200).json({ listings });
+})));
+router.get('/listings/:productCategory', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const productCategory = req.params.productCategory.toUpperCase();
+    try {
+        if (!Object.values(client_1.ProductCategory).includes(productCategory)) {
+            throw new error_utils_1.BadRequestError(`Invalid product category. Product category must be one of ${Object.values(client_1.ProductCategory)}`);
+        }
+    }
+    catch (error) {
+        console.error('Error parsing product category:', error);
+        throw error;
+    }
+    const listings = yield (0, listing_service_1.getListings)(productCategory);
+    res.status(200).json({ listings });
+})));
+router.get('/listings/:productCategory/lender', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const productCategory = req.params.productCategory.toUpperCase();
+    try {
+        if (!Object.values(client_1.ProductCategory).includes(productCategory)) {
+            throw new error_utils_1.BadRequestError(`Invalid product category. Product category must be one of ${Object.values(client_1.ProductCategory)}`);
+        }
+    }
+    catch (error) {
+        console.error('Error parsing product category:', error);
+        throw error;
+    }
+    const listings = yield (0, listing_service_1.getListings)(productCategory, client_1.ListingType.LENDER);
+    res.status(200).json({ listings });
+})));
+router.get('/listings/:productCategory/borrower', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const productCategory = req.params.productCategory.toUpperCase();
+    try {
+        if (!Object.values(client_1.ProductCategory).includes(productCategory)) {
+            throw new error_utils_1.BadRequestError(`Invalid product category. Product category must be one of ${Object.values(client_1.ProductCategory)}`);
+        }
+    }
+    catch (error) {
+        console.error('Error parsing product category:', error);
+        throw error;
+    }
+    const listings = yield (0, listing_service_1.getListings)(productCategory, client_1.ListingType.BORROWER);
     res.status(200).json({ listings });
 })));
 router.get('/listings/:listingId', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
@@ -74,7 +116,35 @@ router.get('/users/:userId/listings', (0, asyncwrapper_utils_1.default)((req, re
         console.error('Error parsing user ID:', error);
         throw error;
     }
-    const listings = yield (0, listing_service_1.getListingsByUserId)(userId);
+    const listings = yield (0, listing_service_1.getUserListings)(userId);
+    res.status(200).json({ listings });
+})));
+router.get('/users/:userId/listings/lender', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const userId = parseInt(req.params.userId);
+    try {
+        if (isNaN(userId)) {
+            throw new error_utils_1.BadRequestError('Invalid user ID.');
+        }
+    }
+    catch (error) {
+        console.error('Error parsing user ID:', error);
+        throw error;
+    }
+    const listings = yield (0, listing_service_1.getUserListings)(userId, client_1.ListingType.LENDER);
+    res.status(200).json({ listings });
+})));
+router.get('/users/:userId/listings/borrower', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const userId = parseInt(req.params.userId);
+    try {
+        if (isNaN(userId)) {
+            throw new error_utils_1.BadRequestError('Invalid user ID.');
+        }
+    }
+    catch (error) {
+        console.error('Error parsing user ID:', error);
+        throw error;
+    }
+    const listings = yield (0, listing_service_1.getUserListings)(userId, client_1.ListingType.BORROWER);
     res.status(200).json({ listings });
 })));
 router.get('/users/:userId/listings/:listingStatus', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
@@ -85,14 +155,14 @@ router.get('/users/:userId/listings/:listingStatus', (0, asyncwrapper_utils_1.de
             throw new error_utils_1.BadRequestError('Invalid user ID.');
         }
         else if (!Object.values(client_1.ListingStatus).includes(listingStatus)) {
-            throw new error_utils_1.BadRequestError('Invalid listing status. Listing status must be one of [AVAILABLE, ON_LOAN, LOOKING_FOR, ITEM_FOUND, EXPIRED, HIDDEN]');
+            throw new error_utils_1.BadRequestError(`Invalid listing status. Listing status must be one of ${Object.values(client_1.ListingStatus)}`);
         }
     }
     catch (error) {
         console.error('Error parsing user ID or listing status:', error);
         throw error;
     }
-    const listings = yield (0, listing_service_1.getUserListingsByListingStatus)(userId, listingStatus);
+    const listings = yield (0, listing_service_1.getUserListings)(userId, undefined, listingStatus);
     res.status(200).json({ listings });
 })));
 router.put('/listings/:listingId', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {

@@ -1,6 +1,6 @@
 import prisma from '../utils/prismaclient.utils';
 
-import { AccountStatus, ListingStatus, ListingType, OfferStatus } from '@prisma/client';
+import { AccountStatus, ListingStatus, ListingType, OfferStatus, ProductCategory } from '@prisma/client';
 import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library';
 
 import CreateListingDTO from '../dto/create.listing.dto';
@@ -42,9 +42,16 @@ export const createListing = async (newListing: CreateListingDTO) => {
     }
 };
 
-export const getListings = async () => {
+export const getListings = async (productCategory?: ProductCategory, listingType?: ListingType) => {
     try {
         const listings = await prisma.listing.findMany({
+            where: {
+                ...(productCategory && { productCategory: productCategory }),
+                ...(listingType && { listingType: listingType }),
+                NOT: {
+                    listingStatus: ListingStatus.DELETED,
+                },
+            },
             include: {
                 user: true,
             },
@@ -52,40 +59,6 @@ export const getListings = async () => {
         return listings;
     } catch (error) {
         console.error('Error fetching listings:', error);
-        throw error;
-    }
-};
-
-export const getAllLenderListings = async () => {
-    try {
-        const listings = await prisma.listing.findMany({
-            where: {
-                listingType: ListingType.LENDER,
-            },
-            include: {
-                user: true,
-            },
-        });
-        return listings;
-    } catch (error) {
-        console.error('Error fetching lender listings:', error);
-        throw error;
-    }
-};
-
-export const getAllBorrowerListings = async () => {
-    try {
-        const listings = await prisma.listing.findMany({
-            where: {
-                listingType: ListingType.BORROWER,
-            },
-            include: {
-                user: true,
-            },
-        });
-        return listings;
-    } catch (error) {
-        console.error('Error fetching borrower listings:', error);
         throw error;
     }
 };
@@ -110,7 +83,7 @@ export const getListingById = async (listingId: number) => {
     }
 };
 
-export const getListingsByUserId = async (userId: number) => {
+export const getUserListings = async (userId: number, listingType?: ListingType, listingStatus?: ListingStatus) => {
     try {
         const userExists = await prisma.user.findUnique({
             where: {
@@ -123,34 +96,13 @@ export const getListingsByUserId = async (userId: number) => {
         const listings = await prisma.listing.findMany({
             where: {
                 userId: userId,
+                ...(listingType && { listingType: listingType }),
+                ...(listingStatus && { listingStatus: listingStatus }),
             },
         });
         return listings;
     } catch (error) {
         console.error(`Error fetching listings with User ID ${userId}:`, error);
-        throw error;
-    }
-};
-
-export const getUserListingsByListingStatus = async (userId: number, listingStatus: ListingStatus) => {
-    try {
-        const userExists = await prisma.user.findUnique({
-            where: {
-                id: userId,
-            },
-        });
-        if (!userExists) {
-            throw new NotFoundError(`User with ID ${userId} does not exist.`);
-        }
-        const listings = await prisma.listing.findMany({
-            where: {
-                userId: userId,
-                listingStatus: listingStatus,
-            },
-        });
-        return listings;
-    } catch (error) {
-        console.error(`Error fetching listings with User ID ${userId} and Listing Status ${listingStatus}:`, error);
         throw error;
     }
 };

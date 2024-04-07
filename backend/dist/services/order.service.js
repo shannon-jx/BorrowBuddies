@@ -12,7 +12,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.deleteOrder = exports.updateOrder = exports.getOrderById = exports.getOrders = exports.createOrder = void 0;
+exports.deleteOrder = exports.updateOrder = exports.getUserOrders = exports.getOrderById = exports.getOrders = exports.createOrder = void 0;
 const prismaclient_utils_1 = __importDefault(require("../utils/prismaclient.utils"));
 const client_1 = require("@prisma/client");
 const library_1 = require("@prisma/client/runtime/library");
@@ -205,6 +205,101 @@ const getOrderById = (orderId) => __awaiter(void 0, void 0, void 0, function* ()
     }
 });
 exports.getOrderById = getOrderById;
+const getUserOrders = (userId, role, orderStatus) => __awaiter(void 0, void 0, void 0, function* () {
+    try {
+        const user = yield prismaclient_utils_1.default.user.findUnique({
+            where: {
+                id: userId,
+            },
+        });
+        if (!user) {
+            throw new error_utils_1.NotFoundError(`User with ID ${userId} does not exist.`);
+        }
+        let orders;
+        if (role === 'lender') {
+            orders = yield prismaclient_utils_1.default.order.findMany({
+                where: Object.assign({ lenderId: userId }, (orderStatus && { orderStatus: orderStatus })),
+                include: {
+                    offer: {
+                        include: {
+                            borrower: {
+                                select: {
+                                    id: true,
+                                    email: true,
+                                    firstName: true,
+                                    lastName: true,
+                                    contactNumber: true,
+                                },
+                            },
+                        },
+                    },
+                },
+            });
+        }
+        else if (role === 'borrower') {
+            orders = yield prismaclient_utils_1.default.order.findMany({
+                where: Object.assign({ borrowerId: userId }, (orderStatus && { orderStatus: orderStatus })),
+                include: {
+                    offer: {
+                        include: {
+                            lender: {
+                                select: {
+                                    id: true,
+                                    email: true,
+                                    firstName: true,
+                                    lastName: true,
+                                    contactNumber: true,
+                                },
+                            },
+                        },
+                    },
+                },
+            });
+        }
+        else {
+            orders = yield prismaclient_utils_1.default.order.findMany({
+                where: Object.assign({ OR: [
+                        {
+                            lenderId: userId,
+                        },
+                        {
+                            borrowerId: userId,
+                        },
+                    ] }, (orderStatus && { orderStatus: orderStatus })),
+                include: {
+                    offer: {
+                        include: {
+                            lender: {
+                                select: {
+                                    id: true,
+                                    email: true,
+                                    firstName: true,
+                                    lastName: true,
+                                    contactNumber: true,
+                                },
+                            },
+                            borrower: {
+                                select: {
+                                    id: true,
+                                    email: true,
+                                    firstName: true,
+                                    lastName: true,
+                                    contactNumber: true,
+                                },
+                            },
+                        },
+                    },
+                },
+            });
+        }
+        return orders;
+    }
+    catch (error) {
+        console.error(`Error fetching ${role} orders for user with ID ${userId}:`, error);
+        throw error;
+    }
+});
+exports.getUserOrders = getUserOrders;
 const updateOrder = (orderId, updatedOrder) => __awaiter(void 0, void 0, void 0, function* () {
     try {
         let order;

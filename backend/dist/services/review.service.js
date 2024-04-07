@@ -12,7 +12,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getReviewsByRevieweeId = exports.getReviewById = exports.getReviews = exports.createReview = void 0;
+exports.getUserReviews = exports.getReviewById = exports.getReviews = exports.createReview = void 0;
 const prismaclient_utils_1 = __importDefault(require("../utils/prismaclient.utils"));
 const client_1 = require("@prisma/client");
 const library_1 = require("@prisma/client/runtime/library");
@@ -130,19 +130,19 @@ const getReviewById = (reviewId) => __awaiter(void 0, void 0, void 0, function* 
     }
 });
 exports.getReviewById = getReviewById;
-const getReviewsByRevieweeId = (revieweeId) => __awaiter(void 0, void 0, void 0, function* () {
+const getUserReviews = (userId, role) => __awaiter(void 0, void 0, void 0, function* () {
     try {
-        const userExists = yield prismaclient_utils_1.default.user.findUnique({
+        const user = yield prismaclient_utils_1.default.user.findUnique({
             where: {
-                id: revieweeId,
+                id: userId,
             },
         });
-        if (!userExists) {
-            throw new error_utils_1.NotFoundError(`User with ID ${revieweeId} does not exist.`);
+        if (!user) {
+            throw new error_utils_1.NotFoundError(`User with ID ${userId} does not exist.`);
         }
         const reviews = yield prismaclient_utils_1.default.review.findMany({
             where: {
-                revieweeId: revieweeId,
+                [role === 'reviewee' ? 'revieweeId' : 'reviewerId']: userId,
             },
             include: {
                 order: true,
@@ -157,8 +157,8 @@ const getReviewsByRevieweeId = (revieweeId) => __awaiter(void 0, void 0, void 0,
         return reviews;
     }
     catch (error) {
-        console.error(`Error fetching reviews with Reviewee ID ${revieweeId}:`, error);
+        console.error(`Error fetching ${role} reviews for user with ID ${userId}:`, error);
         throw error;
     }
 });
-exports.getReviewsByRevieweeId = getReviewsByRevieweeId;
+exports.getUserReviews = getUserReviews;

@@ -118,19 +118,20 @@ export const getReviewById = async (reviewId: number) => {
     }
 };
 
-export const getReviewsByRevieweeId = async (revieweeId: number) => {
+export const getUserReviews = async (userId: number, role: 'reviewee' | 'reviewer') => {
     try {
-        const userExists = await prisma.user.findUnique({
+        const user = await prisma.user.findUnique({
             where: {
-                id: revieweeId,
+                id: userId,
             },
         });
-        if (!userExists) {
-            throw new NotFoundError(`User with ID ${revieweeId} does not exist.`);
+        if (!user) {
+            throw new NotFoundError(`User with ID ${userId} does not exist.`);
         }
+
         const reviews = await prisma.review.findMany({
             where: {
-                revieweeId: revieweeId,
+                [role === 'reviewee' ? 'revieweeId' : 'reviewerId']: userId,
             },
             include: {
                 order: true,
@@ -144,7 +145,7 @@ export const getReviewsByRevieweeId = async (revieweeId: number) => {
         });
         return reviews;
     } catch (error) {
-        console.error(`Error fetching reviews with Reviewee ID ${revieweeId}:`, error);
+        console.error(`Error fetching ${role} reviews for user with ID ${userId}:`, error);
         throw error;
     }
-}
+};

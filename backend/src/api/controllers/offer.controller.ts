@@ -3,7 +3,7 @@ import asyncWrapper from "../../utils/asyncwrapper.utils";
 
 import CreateOfferDTO from "../../dto/create.offer.dto";
 import UpdateOfferDTO from "../../dto/update.offer.dto";
-import { createOffer, deleteOffer, getOfferById, getOffers, updateOffer } from "../../services/offer.service";
+import { createOffer, deleteOffer, getOfferById, getOffers, getUserOffers, updateOffer } from "../../services/offer.service";
 import { BadRequestError } from "../../utils/error.utils";
 
 const router = express.Router();
@@ -31,6 +31,34 @@ router.get('/offers/:offerId', asyncWrapper(async (req: Request, res: Response) 
     }
     const offer = await getOfferById(offerId);
     res.status(200).json({ offer });
+}));
+
+router.get('users/:userId/offers/lender', asyncWrapper(async (req: Request, res: Response) => {
+    const userId = parseInt(req.params.userId);
+    try {
+        if (isNaN(userId)) {
+            throw new BadRequestError('Invalid user ID.');
+        }
+    } catch (error) {
+        console.error('Error parsing user ID:', error);
+        throw error;
+    }
+    const offers = await getUserOffers(userId, 'lender');
+    res.status(200).json({ offers });
+}));
+
+router.get('users/:userId/offers/borrower', asyncWrapper(async (req: Request, res: Response) => {
+    const userId = parseInt(req.params.userId);
+    try {
+        if (isNaN(userId)) {
+            throw new BadRequestError('Invalid user ID.');
+        }
+    } catch (error) {
+        console.error('Error parsing user ID:', error);
+        throw error;
+    }
+    const offers = await getUserOffers(userId, 'borrower');
+    res.status(200).json({ offers });
 }));
 
 router.put('/offers/:offerId', asyncWrapper(async (req: Request, res: Response) => {

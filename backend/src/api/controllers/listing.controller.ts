@@ -1,11 +1,11 @@
 import express, { Request, Response } from 'express';
 import asyncWrapper from '../../utils/asyncwrapper.utils';
 
-import { ListingStatus } from '@prisma/client';
+import { ListingStatus, ListingType, ProductCategory } from '@prisma/client';
 
 import CreateListingDTO from '../../dto/create.listing.dto';
 import UpdateListingDTO from '../../dto/update.listing.dto';
-import { createListing, deleteListing, getAllBorrowerListings, getAllLenderListings, getListingById, getListings, getListingsByUserId, getUserListingsByListingStatus, updateListing } from '../../services/listing.service';
+import { createListing, deleteListing, getListingById, getListings, getUserListings, updateListing } from '../../services/listing.service';
 import { BadRequestError, ValidationError } from '../../utils/error.utils';
 import { geolocator } from '../../utils/geolocator.utils';
 
@@ -33,12 +33,54 @@ router.get('/listings', asyncWrapper(async (req: Request, res: Response) => {
 }));
 
 router.get('/listings/lender', asyncWrapper(async (req: Request, res: Response) => {
-    const listings = await getAllLenderListings();
+    const listings = await getListings(undefined, ListingType.LENDER);
     res.status(200).json({ listings });
 }));
 
 router.get('/listings/borrower', asyncWrapper(async (req: Request, res: Response) => {
-    const listings = await getAllBorrowerListings();
+    const listings = await getListings(undefined, ListingType.BORROWER);
+    res.status(200).json({ listings });
+}));
+
+router.get('/listings/:productCategory', asyncWrapper(async (req: Request, res: Response) => {
+    const productCategory = req.params.productCategory.toUpperCase();
+    try {
+        if (!Object.values(ProductCategory).includes(productCategory as any)) {
+            throw new BadRequestError(`Invalid product category. Product category must be one of ${Object.values(ProductCategory)}`);
+        }
+    } catch (error) {
+        console.error('Error parsing product category:', error);
+        throw error;
+    }
+    const listings = await getListings(productCategory as ProductCategory);
+    res.status(200).json({ listings });
+}));
+
+router.get('/listings/:productCategory/lender', asyncWrapper(async (req: Request, res: Response) => {
+    const productCategory = req.params.productCategory.toUpperCase();
+    try {
+        if (!Object.values(ProductCategory).includes(productCategory as any)) {
+            throw new BadRequestError(`Invalid product category. Product category must be one of ${Object.values(ProductCategory)}`);
+        }
+    } catch (error) {
+        console.error('Error parsing product category:', error);
+        throw error;
+    }
+    const listings = await getListings(productCategory as ProductCategory, ListingType.LENDER);
+    res.status(200).json({ listings });
+}));
+
+router.get('/listings/:productCategory/borrower', asyncWrapper(async (req: Request, res: Response) => {
+    const productCategory = req.params.productCategory.toUpperCase();
+    try {
+        if (!Object.values(ProductCategory).includes(productCategory as any)) {
+            throw new BadRequestError(`Invalid product category. Product category must be one of ${Object.values(ProductCategory)}`);
+        }
+    } catch (error) {
+        console.error('Error parsing product category:', error);
+        throw error;
+    }
+    const listings = await getListings(productCategory as ProductCategory, ListingType.BORROWER);
     res.status(200).json({ listings });
 }));
 
@@ -66,7 +108,35 @@ router.get('/users/:userId/listings', asyncWrapper(async (req: Request, res: Res
         console.error('Error parsing user ID:', error);
         throw error;
     }
-    const listings = await getListingsByUserId(userId);
+    const listings = await getUserListings(userId);
+    res.status(200).json({ listings });
+}));
+
+router.get('/users/:userId/listings/lender', asyncWrapper(async (req: Request, res: Response) => {
+    const userId = parseInt(req.params.userId);
+    try {
+        if (isNaN(userId)) {
+            throw new BadRequestError('Invalid user ID.');
+        }
+    } catch (error) {
+        console.error('Error parsing user ID:', error);
+        throw error;
+    }
+    const listings = await getUserListings(userId, ListingType.LENDER);
+    res.status(200).json({ listings });
+}));
+
+router.get('/users/:userId/listings/borrower', asyncWrapper(async (req: Request, res: Response) => {
+    const userId = parseInt(req.params.userId);
+    try {
+        if (isNaN(userId)) {
+            throw new BadRequestError('Invalid user ID.');
+        }
+    } catch (error) {
+        console.error('Error parsing user ID:', error);
+        throw error;
+    }
+    const listings = await getUserListings(userId, ListingType.BORROWER);
     res.status(200).json({ listings });
 }));
 
@@ -77,13 +147,13 @@ router.get('/users/:userId/listings/:listingStatus', asyncWrapper(async (req: Re
         if (isNaN(userId)) {
             throw new BadRequestError('Invalid user ID.');
         } else if (!Object.values(ListingStatus).includes(listingStatus as any)) {
-            throw new BadRequestError('Invalid listing status. Listing status must be one of [AVAILABLE, ON_LOAN, LOOKING_FOR, ITEM_FOUND, EXPIRED, HIDDEN]');
+            throw new BadRequestError(`Invalid listing status. Listing status must be one of ${Object.values(ListingStatus)}`);
         }
     } catch (error) {
         console.error('Error parsing user ID or listing status:', error);
         throw error;
     }
-    const listings = await getUserListingsByListingStatus(userId, listingStatus as ListingStatus);
+    const listings = await getUserListings(userId, undefined, listingStatus as ListingStatus);
     res.status(200).json({ listings });
 }));
 

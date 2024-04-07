@@ -42,6 +42,34 @@ router.get('/offers/:offerId', (0, asyncwrapper_utils_1.default)((req, res) => _
     const offer = yield (0, offer_service_1.getOfferById)(offerId);
     res.status(200).json({ offer });
 })));
+router.get('users/:userId/offers/lender', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const userId = parseInt(req.params.userId);
+    try {
+        if (isNaN(userId)) {
+            throw new error_utils_1.BadRequestError('Invalid user ID.');
+        }
+    }
+    catch (error) {
+        console.error('Error parsing user ID:', error);
+        throw error;
+    }
+    const offers = yield (0, offer_service_1.getUserOffers)(userId, 'lender');
+    res.status(200).json({ offers });
+})));
+router.get('users/:userId/offers/borrower', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const userId = parseInt(req.params.userId);
+    try {
+        if (isNaN(userId)) {
+            throw new error_utils_1.BadRequestError('Invalid user ID.');
+        }
+    }
+    catch (error) {
+        console.error('Error parsing user ID:', error);
+        throw error;
+    }
+    const offers = yield (0, offer_service_1.getUserOffers)(userId, 'borrower');
+    res.status(200).json({ offers });
+})));
 router.put('/offers/:offerId', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const offerId = parseInt(req.params.offerId);
     try {

@@ -119,6 +119,38 @@ export const getOfferById = async (offerId: number) => {
     }
 };
 
+export const getUserOffers = async (userId: number, role: 'lender' | 'borrower') => {
+    try {
+        const user = await prisma.user.findUnique({
+            where: {
+                id: userId,
+            }
+        });
+        if (!user) {
+            throw new NotFoundError(`User with ID ${userId} does not exist.`);
+        }
+
+        let offers;
+        if (role === 'lender') {
+            offers = await prisma.offer.findMany({
+                where: {
+                    lenderId: userId,
+                },
+            });
+        } else {
+            offers = await prisma.offer.findMany({
+                where: {
+                    borrowerId: userId,
+                },
+            });
+        }
+        return offers;
+    } catch (error) {
+        console.error(`Error fetching ${role} offers for user with ID ${userId}:`, error);
+        throw error;
+    }
+};
+
 export const updateOffer = async (offerId: number, updatedOffer: UpdateOfferDTO) => {
     try {
         const existingOffer = await prisma.offer.findUnique({
