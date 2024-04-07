@@ -49,7 +49,7 @@ router.get('/listings/borrower', (0, asyncwrapper_utils_1.default)((req, res) =>
     const listings = yield (0, listing_service_1.getListings)(undefined, client_1.ListingType.BORROWER);
     res.status(200).json({ listings });
 })));
-router.get('/listings/:productCategory', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+router.get('/listings/categories/:productCategory', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const productCategory = req.params.productCategory.toUpperCase();
     try {
         if (!Object.values(client_1.ProductCategory).includes(productCategory)) {
@@ -63,7 +63,7 @@ router.get('/listings/:productCategory', (0, asyncwrapper_utils_1.default)((req,
     const listings = yield (0, listing_service_1.getListings)(productCategory);
     res.status(200).json({ listings });
 })));
-router.get('/listings/:productCategory/lender', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+router.get('/listings/categories/:productCategory/lender', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const productCategory = req.params.productCategory.toUpperCase();
     try {
         if (!Object.values(client_1.ProductCategory).includes(productCategory)) {
@@ -77,7 +77,7 @@ router.get('/listings/:productCategory/lender', (0, asyncwrapper_utils_1.default
     const listings = yield (0, listing_service_1.getListings)(productCategory, client_1.ListingType.LENDER);
     res.status(200).json({ listings });
 })));
-router.get('/listings/:productCategory/borrower', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+router.get('/listings/categories/:productCategory/borrower', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const productCategory = req.params.productCategory.toUpperCase();
     try {
         if (!Object.values(client_1.ProductCategory).includes(productCategory)) {

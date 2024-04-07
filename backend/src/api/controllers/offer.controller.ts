@@ -33,7 +33,7 @@ router.get('/offers/:offerId', asyncWrapper(async (req: Request, res: Response) 
     res.status(200).json({ offer });
 }));
 
-router.get('users/:userId/offers/lender', asyncWrapper(async (req: Request, res: Response) => {
+router.get('/users/:userId/offers/lender', asyncWrapper(async (req: Request, res: Response) => {
     const userId = parseInt(req.params.userId);
     try {
         if (isNaN(userId)) {
@@ -47,7 +47,7 @@ router.get('users/:userId/offers/lender', asyncWrapper(async (req: Request, res:
     res.status(200).json({ offers });
 }));
 
-router.get('users/:userId/offers/borrower', asyncWrapper(async (req: Request, res: Response) => {
+router.get('/users/:userId/offers/borrower', asyncWrapper(async (req: Request, res: Response) => {
     const userId = parseInt(req.params.userId);
     try {
         if (isNaN(userId)) {

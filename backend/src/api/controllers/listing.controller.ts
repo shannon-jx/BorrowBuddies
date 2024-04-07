@@ -42,7 +42,7 @@ router.get('/listings/borrower', asyncWrapper(async (req: Request, res: Response
     res.status(200).json({ listings });
 }));
 
-router.get('/listings/:productCategory', asyncWrapper(async (req: Request, res: Response) => {
+router.get('/listings/categories/:productCategory', asyncWrapper(async (req: Request, res: Response) => {
     const productCategory = req.params.productCategory.toUpperCase();
     try {
         if (!Object.values(ProductCategory).includes(productCategory as any)) {
@@ -56,7 +56,7 @@ router.get('/listings/:productCategory', asyncWrapper(async (req: Request, res: 
     res.status(200).json({ listings });
 }));
 
-router.get('/listings/:productCategory/lender', asyncWrapper(async (req: Request, res: Response) => {
+router.get('/listings/categories/:productCategory/lender', asyncWrapper(async (req: Request, res: Response) => {
     const productCategory = req.params.productCategory.toUpperCase();
     try {
         if (!Object.values(ProductCategory).includes(productCategory as any)) {
@@ -70,7 +70,7 @@ router.get('/listings/:productCategory/lender', asyncWrapper(async (req: Request
     res.status(200).json({ listings });
 }));
 
-router.get('/listings/:productCategory/borrower', asyncWrapper(async (req: Request, res: Response) => {
+router.get('/listings/categories/:productCategory/borrower', asyncWrapper(async (req: Request, res: Response) => {
     const productCategory = req.params.productCategory.toUpperCase();
     try {
         if (!Object.values(ProductCategory).includes(productCategory as any)) {
