@@ -30,6 +30,7 @@ const Nav = () => {
   };
 
   const toggleDialog = () => {
+    console.log("toggle dialog");
     setOpenDialog(!openDialog);
   };
 
@@ -44,7 +45,9 @@ const Nav = () => {
   if (!isAuthenticated) {
     return (
       <div className="shadow-md w-full fixed top-0 left-0 font-poppins font-semibold">
-        <RequestTypeDialog onClick={() => {}} />
+        {openDialog && (
+          <RequestTypeDialog onClose={toggleDialog} />
+        )}
         <div className="md:flex items-center bg-dark-blue py-4 md:px-10 px-7">
           {openSidebar && (
             <div
@@ -97,8 +100,8 @@ const Nav = () => {
                   Login
                 </a>
               </li>
-              <div className="md:ml-4">
-                <Button onClick={toggleDialog}>Create Listing</Button>
+              <div onClick={toggleDialog} className="md:ml-4">
+                <Button>Create Listing</Button>
               </div>
             </div>
           </ul>

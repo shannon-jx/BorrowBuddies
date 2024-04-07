@@ -2,6 +2,7 @@ import { IoImagesOutline } from "react-icons/io5";
 import { useState, useEffect, useCallback, useRef } from "react";
 import meetupOptions from "../data/sgLocations.json";
 import Slider from "../components/MultiRangeSlider";
+import Nav from "../components/Nav";
 
 function BorrowingRequest() {
   // State changes
@@ -64,7 +65,11 @@ function BorrowingRequest() {
   };
 
   return (
-    <div className="w-full relative flex flex-col items-center pb-14">
+    <>
+    <div className="fixed z-20">
+      <Nav />
+    </div>
+    <div className="w-full relative flex flex-col items-center pt-20 pb-14">
       <form onSubmit={handleSubmit}>
         <div className="self-start pt-10">
           <p className="font-poppins font-semibold lg:text-[30px] md:text-[26px] sm:text-[24px] text-dark-blue">
@@ -225,6 +230,7 @@ function BorrowingRequest() {
         </div>
       </form>
     </div>
+    </>
   );
 }
 
