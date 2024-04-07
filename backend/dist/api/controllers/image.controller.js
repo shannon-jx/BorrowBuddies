@@ -32,6 +32,114 @@ const s3Client = new client_s3_1.S3Client({
 const router = express_1.default.Router();
 const storage = multer_1.default.memoryStorage();
 const upload = (0, multer_1.default)({ storage });
+router.post('/images/users/:userId', upload.single('image'), (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    var _c;
+    const userId = parseInt(req.params.userId);
+    try {
+        if (isNaN(userId)) {
+            throw new error_utils_1.BadRequestError('Invalid user ID.');
+        }
+    }
+    catch (error) {
+        console.error('Error parsing user ID:', error);
+        throw error;
+    }
+    let updatedUser;
+    try {
+        if (!req.file) {
+            throw new error_utils_1.BadRequestError('No image uploaded');
+        }
+        const imageName = (_c = yield (0, image_service_1.getUserImageByUserId)(userId)) !== null && _c !== void 0 ? _c : crypto_1.default.randomBytes(32).toString('hex');
+        updatedUser = yield (0, image_service_1.createUserImage)(userId, imageName);
+        const params = {
+            Bucket: process.env.AWS_BUCKET_NAME,
+            Key: imageName,
+            Body: req.file.buffer,
+            ContentType: req.file.mimetype,
+        };
+        const command = new client_s3_1.PutObjectCommand(params);
+        yield s3Client.send(command);
+    }
+    catch (error) {
+        console.error('Error uploading image:', error);
+        throw error;
+    }
+    res.status(201).json({ user: updatedUser });
+})));
+router.get('/images/users', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const imageName = yield (0, image_service_1.getUserImages)();
+    const signedUrls = yield Promise.all(imageName
+        .filter((imageName) => imageName !== null)
+        .map((imageName) => __awaiter(void 0, void 0, void 0, function* () {
+        const command = new client_s3_1.GetObjectCommand({
+            Bucket: process.env.AWS_BUCKET_NAME,
+            Key: imageName,
+        });
+        return (0, s3_request_presigner_1.getSignedUrl)(s3Client, command, { expiresIn: 3600 });
+    })));
+    res.status(200).json({ images: signedUrls });
+})));
+router.get('/images/users/:userId', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const userId = parseInt(req.params.userId);
+    try {
+        if (isNaN(userId)) {
+            throw new error_utils_1.BadRequestError('Invalid user ID.');
+        }
+    }
+    catch (error) {
+        console.error('Error parsing user ID:', error);
+        throw error;
+    }
+    const imageName = yield (0, image_service_1.getUserImageByUserId)(userId);
+    if (!imageName) {
+        throw new error_utils_1.BadRequestError('User has no profile picture.');
+    }
+    const command = new client_s3_1.GetObjectCommand({
+        Bucket: process.env.AWS_BUCKET_NAME,
+        Key: imageName,
+    });
+    const signedUrl = yield (0, s3_request_presigner_1.getSignedUrl)(s3Client, command, { expiresIn: 3600 });
+    res.status(200).json({ image: signedUrl });
+})));
+router.delete('/images/users', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const imageNames = yield (0, image_service_1.getUserImages)();
+    yield Promise.all(imageNames
+        .filter((imageName) => imageName !== null)
+        .map((imageName) => __awaiter(void 0, void 0, void 0, function* () {
+        const params = {
+            Bucket: process.env.AWS_BUCKET_NAME,
+            Key: imageName,
+        };
+        const command = new client_s3_1.DeleteObjectCommand(params);
+        yield s3Client.send(command);
+    })));
+    yield (0, image_service_1.deleteUserImages)();
+    res.status(204).send();
+})));
+router.delete('/images/users/:userId', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const userId = parseInt(req.params.userId);
+    try {
+        if (isNaN(userId)) {
+            throw new error_utils_1.BadRequestError('Invalid user ID.');
+        }
+    }
+    catch (error) {
+        console.error('Error parsing user ID:', error);
+        throw error;
+    }
+    const imageName = yield (0, image_service_1.getUserImageByUserId)(userId);
+    if (!imageName) {
+        throw new error_utils_1.BadRequestError('User has no profile picture.');
+    }
+    const params = {
+        Bucket: process.env.AWS_BUCKET_NAME,
+        Key: imageName,
+    };
+    const command = new client_s3_1.DeleteObjectCommand(params);
+    yield s3Client.send(command);
+    yield (0, image_service_1.deleteUserImageByUserId)(userId);
+    res.status(204).send();
+})));
 router.post('/images/listings/:listingId', upload.single('image'), (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const listingId = parseInt(req.params.listingId);
     try {

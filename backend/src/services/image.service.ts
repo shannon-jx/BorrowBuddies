@@ -2,7 +2,90 @@ import prisma from "../utils/prismaclient.utils";
 
 import { PrismaClientKnownRequestError } from "@prisma/client/runtime/library";
 
-import { NotFoundError } from "../utils/error.utils";
+import { BadRequestError, NotFoundError } from "../utils/error.utils";
+
+export const createUserImage = async (userId: number, imageName: string) => {
+    try {
+        const user = await prisma.user.update({
+            where: {
+                id: userId,
+            },
+            data: {
+                profilePicture: imageName,
+            },
+        });
+        return user;
+    } catch (error) {
+        console.error(`Error updating user with ID ${userId}:`, error);
+        throw error;
+    }
+};
+
+export const getUserImages = async () => {
+    try {
+        const users = await prisma.user.findMany({
+            select: {
+                profilePicture: true,
+            },
+        });
+        return users.flatMap((user) => user.profilePicture);
+    } catch (error) {
+        console.error('Error retrieving images:', error);
+        throw error;
+    }
+};
+
+export const getUserImageByUserId = async (userId: number) => {
+    try {
+        const user = await prisma.user.findUnique({
+            where: {
+                id: userId,
+            },
+            select: {
+                profilePicture: true,
+            },
+        });
+        if (!user) {
+            throw new NotFoundError(`User with ID ${userId} does not exist.`);
+        }
+        return user.profilePicture;
+    } catch (error) {
+        console.error(`Error retrieving image for user with ID ${userId}:`, error);
+        throw error;
+    }
+};
+
+export const deleteUserImages = async () => {
+    try {
+        await prisma.user.updateMany({
+            data: {
+                profilePicture: null,
+            },
+        });
+    } catch (error) {
+        console.error('Error deleting images:', error);
+        throw error;
+    }
+};
+
+export const deleteUserImageByUserId = async (userId: number) => {
+    try {
+        await prisma.user.update({
+            where: {
+                id: userId,
+            },
+            data: {
+                profilePicture: null,
+            },
+        });
+    } catch (error) {
+        console.error(`Error deleting image for user with ID ${userId}:`, error);
+        if (error instanceof PrismaClientKnownRequestError && error.code === 'P2025') {
+            throw new NotFoundError(`User with ID ${userId} does not exist.`);
+        }
+        throw error;
+    }
+};
 
 export const createListingImage = async (listingId: number, imageName: string) => {
     try {
