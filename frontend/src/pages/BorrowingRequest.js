@@ -6,19 +6,30 @@ import Slider from "../components/MultiRangeSlider";
 import Nav from "../components/Nav";
 import { geolocatorService } from "../hooks/geolocatorService";
 
-function BorrowingRequest() {
+function BorrowingRequest({ existingData = null }) {
   // State changes
-  const [pickupInfo, setPickupInfo] = useState(false);
-  const [selectedConditions, setSelectedConditions] = useState([]);
-  const [productTitle, setProductTitle] = useState("");
-  const [loanPrice, setLoanPrice] = useState("");
-  const [category, setCategory] = useState("");
-  const [productDescription, setProductDescription] = useState("");
-  const [pickupLocation, setPickupLocation] = useState("");
-  const [images, setImages] = useState([]);
-  const [query, setQuery] = useState("");
-  const [coordinates, setCoordinates] = useState(null);
+  const [selectedConditions, setSelectedConditions] = useState(
+    existingData ? existingData.selectedConditions : []
+  );
+  const [productTitle, setProductTitle] = useState(
+    existingData ? existingData.productTitle : ""
+  );
+  const [loanPrice, setLoanPrice] = useState(
+    existingData ? existingData.loanPrice : ""
+  );
+  const [category, setCategory] = useState(
+    existingData ? existingData.category : ""
+  );
+  const [productDescription, setProductDescription] = useState(
+    existingData ? existingData.productDescription : ""
+  );
+  const [images, setImages] = useState(existingData ? existingData.images : []);
+  const [query, setQuery] = useState(existingData ? existingData.query : "");
+  const [coordinates, setCoordinates] = useState(
+    existingData ? existingData.coordinates : null
+  );
   const [error, setError] = useState("");
+  const componentType = existingData ? "Confirm Changes" : "Create Listing";
 
   // Other hooks
   const fileInputRef = useRef();
@@ -73,9 +84,10 @@ function BorrowingRequest() {
     console.log({
       productTitle,
       productDescription,
-      pickupInfo,
-      pickupLocation,
       images,
+      category,
+      coordinates,
+      query,
       selectedConditions,
       loanPrice,
     });
@@ -147,6 +159,7 @@ function BorrowingRequest() {
                 </p>
                 <input
                   type="text"
+                  value={productTitle}
                   placeholder="Enter product title"
                   className="sm:ml-7 sm:mr-7 sm:h-7 ml-4 mr-4 h-7 w-[90%] rounded-md bg-white placeholder:: text-[10px] pl-[8px] bg-white border border-gray-200"
                   onChange={(e) => setProductTitle(e.target.value)}
@@ -156,6 +169,7 @@ function BorrowingRequest() {
                 </p>
                 <textarea
                   id="product-description"
+                  value={productDescription}
                   placeholder="Write a product description here..."
                   className="sm:ml-7 sm:mr-7 ml-4 mr-4 h-24 w-[90%] rounded-md bg-white text-[10px] p-2 border border-gray-200 resize-none"
                   onChange={(e) => setProductDescription(e.target.value)}
@@ -165,6 +179,7 @@ function BorrowingRequest() {
                 </p>
                 <input
                   type="number"
+                  value={loanPrice}
                   placeholder="Enter loan price for daily rates"
                   className="sm:ml-7 sm:mr-7 sm:h-7 ml-4 mr-4 h-7 w-[90%] rounded-md bg-white placeholder:: text-[10px] pl-[8px] bg-white border border-gray-200"
                   onChange={(e) => setLoanPrice(e.target.value)}
@@ -176,6 +191,7 @@ function BorrowingRequest() {
                 <div className="flex flex-col sm:pl-7 pl-6 font-poppins mb-7">
                   <select
                     name="Select category"
+                    value={category}
                     className="mr-7 h-7 w-[90%] rounded-md bg-white placeholder:: text-[10px] pl-[8px] bg-white border border-gray-200"
                     onChange={(e) => setCategory(e.target.value)}
                   >
@@ -234,7 +250,7 @@ function BorrowingRequest() {
               </div>
               <div className="w-full sm:w-[527px] w-[360px] relative bg-white border border-gray-200 rounded-lg shadow-custom">
                 <p className="p-7 pb-2 z-10 font-poppins font-semibold text-[14px]">
-                  Collection Options
+                  Collection Location
                 </p>
                 <div className="flex flex-col items-center">
                   <input
@@ -267,7 +283,7 @@ function BorrowingRequest() {
                   type="submit"
                   className="font-medium font-poppins bg-light-blue rounded-md text-white text-[12px] p-1 pl-2 pr-2 sm:w-[25%] w-[50%]"
                 >
-                  Confirm Listing
+                  {componentType}
                 </button>
               </div>
             </div>
