@@ -2,8 +2,7 @@ import prisma from "../utils/prismaclient.utils";
 
 import { PrismaClientKnownRequestError } from "@prisma/client/runtime/library";
 
-import { BadRequestError, ConflictError, NotFoundError } from "../utils/error.utils";
-import { OrderStatus } from "@prisma/client";
+import { NotFoundError } from "../utils/error.utils";
 
 export const createUserImage = async (userId: number, imageName: string) => {
     try {
