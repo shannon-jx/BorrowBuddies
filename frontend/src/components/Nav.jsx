@@ -12,6 +12,7 @@ import MyOrders from "../assets/images/briefcase.png";
 import Logout from "../assets/images/log-out.png";
 import Hamburger from "../assets/images/hamburger.png";
 import Close from "../assets/images/close.png";
+import RequestTypeDialog from "./RequestTypeDialog"
 
 const Nav = () => {
   let Links = [
@@ -22,9 +23,14 @@ const Nav = () => {
   const [openSidebar, setOpenSidebar] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [openDropdown, setOpenDropdown] = useState(false);
+  const [openDialog, setOpenDialog] = useState(false);
 
   const toggleSidebar = () => {
     setOpenSidebar(!openSidebar);
+  };
+
+  const toggleDialog = () => {
+    setOpenDialog(!openDialog);
   };
 
   const handleLogout = () => {
@@ -38,6 +44,7 @@ const Nav = () => {
   if (!isAuthenticated) {
     return (
       <div className="shadow-md w-full fixed top-0 left-0 font-poppins font-semibold">
+        <RequestTypeDialog onClick={() => {}} />
         <div className="md:flex items-center bg-dark-blue py-4 md:px-10 px-7">
           {openSidebar && (
             <div
@@ -91,7 +98,7 @@ const Nav = () => {
                 </a>
               </li>
               <div className="md:ml-4">
-                <Button>Create Listing</Button>
+                <Button onClick={toggleDialog}>Create Listing</Button>
               </div>
             </div>
           </ul>
