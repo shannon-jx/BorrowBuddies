@@ -162,7 +162,6 @@ export default function Map({latitude, longitude}) {
     },
   ];
 
-
   useEffect(() => {
     if (map.current) return; // stops map from intializing more than once
 

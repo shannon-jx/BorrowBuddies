@@ -685,7 +685,6 @@ const Home = () => {
     },
   ];
 
-
   const itemsPerPage = 12;
   const [currentPage, setCurrentPage] = useState(1);
   const handlePageChange = (page) => {
