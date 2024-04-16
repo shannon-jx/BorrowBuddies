@@ -9,3 +9,213 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
+model User {
+  id                 Int            @id @default(autoincrement())
+  username           String         @unique
+  email              String         @unique
+  password           String
+  firstName          String
+  lastName           String
+  gender             Gender
+  contactNumber      String
+  birthday           DateTime
+  profileDescription String?
+  profilePicture     String?
+  accountStatus      AccountStatus  @default(ACTIVE)
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+  listings           Listing[]
+  offersAsLender     Offer[]        @relation("offersAsLender")
+  offersAsBorrower   Offer[]        @relation("offersAsBorrower")
+  ordersAsLender     Order[]        @relation("ordersAsLender")
+  ordersAsBorrower   Order[]        @relation("ordersAsBorrower")
+  chatsAsLender      Chat[]         @relation("chatsAsLender")
+  chatsAsBorrower    Chat[]         @relation("chatsAsBorrower")
+  messages           Message[]
+  reviewsWritten     Review[]       @relation("ReviewsWritten")
+  reviewsReceived    Review[]       @relation("ReviewsReceived")
+  wishlistItems      WishlistItem[]
+}
+
+model Listing {
+  id              Int             @id @default(autoincrement())
+  listingType     ListingType
+  itemName        String
+  description     String
+  condition       String
+  productCategory ProductCategory
+  images          String[]
+  pricePerDay     Float
+  depositAmount   Float?
+  postalCode      String
+  latitude        Float?
+  longitude       Float?
+  listingStatus   ListingStatus
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  userId          Int
+  user            User            @relation(fields: [userId], references: [id])
+  offers          Offer[]
+  orders          Order[]
+  chats           Chat[]
+  wishlists       WishlistItem[]
+
+  @@index([listingType])
+  @@index([itemName])
+  @@index([productCategory])
+  @@index([latitude, longitude])
+}
+
+model Offer {
+  id            Int         @id @default(autoincrement())
+  startDate     DateTime
+  endDate       DateTime
+  pricePerDay   Float
+  depositAmount Float
+  offerStatus   OfferStatus @default(PENDING)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  listingId     Int
+  listing       Listing     @relation(fields: [listingId], references: [id])
+  lenderId      Int
+  lender        User        @relation(name: "offersAsLender", fields: [lenderId], references: [id])
+  borrowerId    Int
+  borrower      User        @relation(name: "offersAsBorrower", fields: [borrowerId], references: [id])
+  orderId       Int?
+  order         Order?
+
+  @@index([listingId])
+  @@index([lenderId])
+  @@index([borrowerId])
+}
+
+model Order {
+  id               Int         @id @default(autoincrement())
+  collectionDate   DateTime
+  returnDate       DateTime
+  collectionImages String[]
+  returnImages     String[]
+  orderStatus      OrderStatus @default(CONFIRMED)
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+  listingId        Int
+  listing          Listing     @relation(fields: [listingId], references: [id])
+  offerId          Int         @unique
+  offer            Offer       @relation(fields: [offerId], references: [id])
+  lenderId         Int
+  lender           User        @relation(name: "ordersAsLender", fields: [lenderId], references: [id])
+  borrowerId       Int
+  borrower         User        @relation(name: "ordersAsBorrower", fields: [borrowerId], references: [id])
+  reviews          Review[]
+
+  @@index([listingId])
+}
+
+model Review {
+  id         Int     @id @default(autoincrement())
+  rating     Int
+  comment    String?
+  orderId    Int
+  order      Order   @relation(fields: [orderId], references: [id])
+  reviewerId Int
+  reviewer   User    @relation(name: "ReviewsWritten", fields: [reviewerId], references: [id])
+  revieweeId Int
+  reviewee   User    @relation(name: "ReviewsReceived", fields: [revieweeId], references: [id])
+
+  @@unique([orderId, reviewerId])
+  @@index([revieweeId])
+}
+
+model WishlistItem {
+  id        Int      @id @default(autoincrement())
+  addedAt   DateTime @default(now())
+  listingId Int
+  listing   Listing  @relation(fields: [listingId], references: [id])
+  userId    Int      @unique
+  user      User     @relation(fields: [userId], references: [id])
+
+  @@unique([listingId, userId])
+  @@index([listingId, userId])
+}
+
+model Chat {
+  id            Int       @id @default(autoincrement())
+  lastMessageAt DateTime  @updatedAt
+  messages      Message[]
+  listingId     Int
+  listing       Listing   @relation(fields: [listingId], references: [id])
+  lenderId      Int
+  lender        User      @relation(name: "chatsAsLender", fields: [lenderId], references: [id])
+  borrowerId    Int
+  borrower      User      @relation(name: "chatsAsBorrower", fields: [borrowerId], references: [id])
+
+  @@index([lastMessageAt])
+}
+
+model Message {
+  id        Int      @id @default(autoincrement())
+  content   String
+  createdAt DateTime @default(now())
+  chatId    Int
+  chat      Chat     @relation(fields: [chatId], references: [id])
+  senderId  Int
+  sender    User     @relation(fields: [senderId], references: [id])
+
+  @@index([chatId])
+}
+
+enum AccountStatus {
+  ACTIVE
+  INACTIVE
+  BANNED
+}
+
+enum Gender {
+  WOMAN
+  MAN
+  NON_BINARY
+  PREFER_NOT_TO_SAY
+}
+
+enum ListingType {
+  LENDER
+  BORROWER
+}
+
+enum ListingStatus {
+  AVAILABLE
+  ON_LOAN
+  LOOKING_FOR
+  ITEM_FOUND
+  DELETED
+}
+
+enum ProductCategory {
+  ELECTRONICS_GADGETS
+  WOMEN_FASHION
+  MEN_FASHION
+  LUXURY
+  AUDIO
+  VIDEO_GAMING
+  FURNITURE_HOME_LIVING
+  SPORTS_EQUIPMENT
+  PET_SUPPLIES
+  OTHERS
+}
+
+enum OfferStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  WITHDRAWN
+  BLOCKED
+}
+
+enum OrderStatus {
+  CONFIRMED
+  COLLECTED
+  RETURNED
+  COMPLETED
+  CANCELLED
+}

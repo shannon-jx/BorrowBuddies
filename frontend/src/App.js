@@ -1,15 +1,14 @@
+import { Route, Routes } from "react-router-dom";
 import "./App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import Login from "./pages/Authentication";
-import ListingRequest from "./pages/ListingRequest";
+import { default as Authentication, default as Login } from "./pages/Authentication";
 import BorrowingRequest from "./pages/BorrowingRequest";
-import ListingDetail from "./pages/ListingDetail";
-import Authentication from "./pages/Authentication";
 import Home from "./pages/Homepage";
-import Wishlist from "./pages/Wishlist";
-import OrderDetails from "./pages/OrderDetails";
+import ListingDetail from "./pages/ListingDetail";
+import ListingRequest from "./pages/ListingRequest";
 import Listings from "./pages/Listings";
-import ProfilePage from "./pages/Profile"
+import OrderDetails from "./pages/OrderDetails";
+import ProfilePage from "./pages/Profile";
+import Wishlist from "./pages/Wishlist";
 
 function App() {
   // const { user, login, logout, setUser } = useAuth();
