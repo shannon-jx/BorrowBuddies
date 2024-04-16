@@ -2,11 +2,19 @@ import Avatar from "../Avatar";
 import HeartButton from "../HeartButton";
 import "./ListItem.css";
 import StatusLabel from "../StatusLabel";
+import { useNavigate } from 'react-router-dom';
 
 const ListItem = ({ item }) => {
+  const navigate = useNavigate();
+
+  const handleClick = () => {
+    // Navigate to listing details page with item ID
+    navigate(`/listing-detail/${item.id}`);
+  };
+
     return (
       // Add onClick to direct user to ListingDetailsPage
-      <div className="relative flex flex-col border border-gray-200 rounded">
+      <div className="relative flex flex-col border border-gray-200 rounded cursor-pointer" onClick={handleClick}>
         <div className="absolute flex flex-row p-2 items-start justify-between w-full">
             <HeartButton />
             <StatusLabel item={item} />

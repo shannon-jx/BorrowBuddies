@@ -28,7 +28,7 @@ const Review = ({ review }) => {
         <div className="flex items-center">
           <div className="text-sm font-poppins font-medium text-gray-700 mr-5">{review.userName}</div>
           {/* Display time ago */}
-          <div className="text-xs font-poppins font-normal text-gray-500">{review.timeAgo}</div>
+          <div className="text-xs font-poppins font-normal text-gray-500">{review.creationTime}</div>
         </div>
         {/* Display review content */}
         <div className="text-sm font-poppins font-normal text-gray-700 mt-2">{review.content}</div>

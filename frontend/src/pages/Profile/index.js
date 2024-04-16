@@ -105,23 +105,6 @@ const ProfilePage = () => {
                   )}
                 </p>
               </div>
-              {/* NRIC */}
-              <div>
-                <p className="font-medium text-gray-500">NRIC</p>
-                <p className="font-medium text-black text-xl mb-[20px]">
-                  {isEditing ? (
-                    <input
-                      className="border border-gray-300 rounded px-2 py-1"
-                      value={userData.NRIC}
-                      onChange={(e) => {
-                        setUserData({ ...userData, NRIC: e.target.value });
-                      }}
-                    />
-                  ) : (
-                    userData.NRIC
-                  )}
-                </p>
-              </div>
               {/* Birthday */}
               <div>
                 <p className="font-medium text-gray-500">Birthday</p>

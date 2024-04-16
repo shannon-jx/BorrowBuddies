@@ -13,16 +13,32 @@ import Logout from "../assets/images/log-out.png";
 import Hamburger from "../assets/images/hamburger.png";
 import Close from "../assets/images/close.png";
 import Avatar from "./Avatar";
+import { AuthContext } from "../context/AuthContext";
+import { useAuth } from "../context/AuthContext";
 
 const Nav = () => {
   let Links = [
-    { name: "Home", link: "/homepage" },
+    { name: "Home", link: "/" },
     { name: "All Categories", hasSidebar: true },
   ];
   let [open, setOpen] = useState(false);
   const [openSidebar, setOpenSidebar] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [openDropdown, setOpenDropdown] = useState(false);
+  const { user } = useAuth();
+
+  const categories = [
+    "Electronics and Gadgets",
+    "Women's Fashion",
+    "Men's Fashion",
+    "Luxury",
+    "Audio",
+    "Video Gaming",
+    "Furniture and Home Living",
+    "Sports Equipment",
+    "Pet Supplies",
+    "Everything Else",
+  ];
 
   const toggleSidebar = () => {
     setOpenSidebar(!openSidebar);
@@ -50,7 +66,7 @@ const Nav = () => {
     profileImage: "",
   });
 
-  if (!isAuthenticated) {
+  if (!user) {
     return (
       <div className="shadow-md w-full fixed top-0 left-0 font-poppins font-semibold">
         <div className="md:flex items-center bg-dark-blue py-4 md:px-10 px-7">
@@ -121,17 +137,19 @@ const Nav = () => {
                 className="cursor-pointer"
               ></ion-icon>
             </div>
-            <ul className="text-black">
-              <li className="py-3 font-normal">Electronics and Gadgets</li>
-              <li className="py-3 font-normal">Women's Fashion</li>
-              <li className="py-3 font-normal">Men's Fashion</li>
-              <li className="py-3 font-normal">Luxury</li>
-              <li className="py-3 font-normal">Audio</li>
-              <li className="py-3 font-normal">Video Gaming</li>
-              <li className="py-3 font-normal">Furniture and Home Living</li>
-              <li className="py-3 font-normal">Sports Equipment</li>
-              <li className="py-3 font-normal">Pet Supplies</li>
-              <li className="py-3 font-normal">Everything Else</li>
+            <ul className="text-black cursor-pointer">
+              {categories.map((category, index) => (
+                <li key={index} className="py-3 font-normal">
+                  <NavLink
+                    to={`/categories/${category
+                      .toLowerCase()
+                      .replace(/ /g, "-")}`}
+                    className="text-black hover:text-turquoise duration-500"
+                  >
+                    {category}
+                  </NavLink>
+                </li>
+              ))}
             </ul>
           </div>
         )}
@@ -193,13 +211,8 @@ const Nav = () => {
                   id="shortcuts"
                   className="flex items-center justify-start lg:pl-10 lg:pr-10 md:pl-2 md:pr-2"
                 >
-                  <li>
-                    <NavLink to="/notification">
-                      <img src={Bell} alt="Notification" />
-                    </NavLink>
-                  </li>
-                  <li>
-                    <NavLink to="/likes">
+                  <li className="lg:mr-2">
+                    <NavLink to="/wishlist">
                       <img src={Heart} alt="Likes" />
                     </NavLink>
                   </li>
@@ -217,7 +230,7 @@ const Nav = () => {
                     >
                       <div className="lg:mr-10">
                         <Avatar
-                          className="bg-white w-10 h-10 rounded-full object-cover shadow"
+                          className="bg-white w-12 h-12 rounded-full object-cover shadow"
                           src={userData.profilePicture}
                           alt="Profile"
                         />

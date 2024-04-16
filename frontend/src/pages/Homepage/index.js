@@ -8,12 +8,32 @@ import { ListingStatus, Tab } from "../../constants/enums";
 import Pagination from "../../components/Pagination";
 import SearchBar from "../../components/SearchBar/SearchBar";
 import axios from "axios";
-import { AuthContext } from "../../context/AuthContext"
+import { AuthContext } from "../../context/AuthContext";
 import { useAuth } from "../../context/AuthContext";
+import { useParams } from "react-router-dom";
 
 const Home = () => {
-  const { user } = useAuth();
-  console.log(user);
+  const { category } = useParams();
+
+  function revertCategoryFormat(formattedCategory) {
+    // Replace hyphens with spaces
+    if (formattedCategory && formattedCategory !== "") {
+      const stringWithSpaces = formattedCategory.replace(/-/g, " ");
+
+      // Capitalize words
+      const originalCategory = stringWithSpaces
+        .toLowerCase()
+        .split(" ")
+        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(" ");
+
+      return originalCategory;
+    }
+    return "";
+  }
+
+  let categoryName = revertCategoryFormat(category) || "All Categories";
+
   const itemList = [
     {
       id: 1,
@@ -685,7 +705,6 @@ const Home = () => {
     },
   ];
 
-
   const itemsPerPage = 12;
   const [currentPage, setCurrentPage] = useState(1);
   const handlePageChange = (page) => {
@@ -730,7 +749,7 @@ const Home = () => {
 
   const [longitude, setLongitude] = useState(103.8198);
   const [latitude, setLatitude] = useState(1.3521);
-  const [zoom, setZoom] = useState(11.5);
+  const [zoom, setZoom] = useState(18);
   const handleSearch = ({ searchQuery, minPrice, maxPrice, postalCode }) => {
     setSearchQuery(searchQuery.trim()); // Update the search query state
 
@@ -844,16 +863,19 @@ const Home = () => {
   };
 
   useEffect(() => {
-    document
-      .getElementById("downArrow")
-      .addEventListener("click", scrollToSection);
+    const downArrowElement = document.getElementById("downArrow");
 
-    return () => {
-      document
-        .getElementById("downArrow")
-        .removeEventListener("click", scrollToSection);
-    };
-  }, []);
+    if (downArrowElement) {
+      downArrowElement.addEventListener("click", scrollToSection);
+
+      return () => {
+        downArrowElement.removeEventListener("click", scrollToSection);
+      };
+    }
+
+    // If element with ID "downArrow" is not found, return a no-op function
+    return () => {};
+  }, []); // Empty dependency array to run only once on mount
 
   return (
     <div>
@@ -861,7 +883,7 @@ const Home = () => {
         <div className="sticky top-0 z-10">
           <Nav />
           <div className="flex justify-center items-center">
-            <div className="absolute mt-64 z-1">
+            <div className="absolute justify-center mt-56 z-1">
               <SearchBar
                 onSearch={handleSearch}
                 onTabChange={handleTabChange}
@@ -870,7 +892,7 @@ const Home = () => {
           </div>
         </div>
         <div className="relative z-0">
-          <Map latitude={latitude} longitude={longitude}/>
+          <Map latitude={latitude} longitude={longitude} zoom={zoom} />
         </div>
         <div className="relative w-full h-1/11 bg-black opacity-50 flex justify-center items-center">
           <img
@@ -884,25 +906,10 @@ const Home = () => {
 
       <div id="trendingSection" className="p-[20px]">
         <div className="flex flex-row items-center justify-between">
-          <span className="text-l font-bold mt-40">All Categories</span>
-          <div className="flex flex-row mt-40">
-            <button className="border py-[10px] px-[20px] mx-[5px] rounded flex flex-row items-center bg-[#DDDDDD]">
-              <span className="text-[12px] font-light text-[#737373]">
-                Popularity
-              </span>{" "}
-              {/* Make this functional */}
-              <IoIosArrowDown className="mx-[5px]" />
-            </button>
-            <button className="border py-[10px] px-[20px] rounded bg-[#23A6F0] text-white font-bold text-[12px]">
-              Filter
-            </button>{" "}
-            {/* Make this functional */}
-          </div>
+          <span className="text-xl font-bold mt-40">{categoryName}</span>
         </div>
 
         <div className="h-[30px]" />
-
-        <div className="ml-[15px] text-xl font-bold">Trending</div>
 
         <div className="h-[10px]" />
 
