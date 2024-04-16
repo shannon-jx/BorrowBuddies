@@ -3,6 +3,7 @@ import "./App.css";
 import { default as Authentication, default as Login } from "./pages/Authentication";
 import BorrowingRequest from "./pages/BorrowingRequest";
 import Home from "./pages/Homepage";
+import Map from "./components/Map/Map.js";
 import ListingDetail from "./pages/ListingDetail";
 import ListingRequest from "./pages/ListingRequest";
 import Listings from "./pages/Listings";
@@ -15,13 +16,12 @@ function App() {
 
   return (
     <Routes>
-      {/* <Route path="/" element={<Home />} /> */}
+      <Route path="/" element={<Home />} />
       <Route path="/login" element={<Login />} />
       <Route path="/listing-request" element={<ListingRequest />} />
       <Route path="/borrowing-request" element={<BorrowingRequest />} />
-      <Route path="/listing-detail" element={<ListingDetail />} />
-      {/* <Route path="/login" element={<About />} /> */}
-      <Route path="/homepage" element={<Home />} />
+      <Route path="/listing-detail/:id" element={<ListingDetail />} />
+      <Route path="/categories/:category" element={<Home />} />
       <Route path="/wishlist" element={<Wishlist />} />
       <Route path="/order-details" element={<OrderDetails />} />
       <Route path="/listings" element={<Listings />} />

@@ -56,7 +56,8 @@ const SearchBar = ({ onSearch, onTabChange }) => {
   };
 
   return (
-    <div className="fixed z-[-1] ml-[-500px] flex items-center p-2 bg-white shadow-md rounded">
+    <div className="flex justify-center">
+    <div className="fixed z-[-1] flex items-center p-2 bg-white shadow-md rounded">
       <div className="flex items-center">
         <div className="flex items-center border rounded py-0">
           <div className="">
@@ -125,6 +126,7 @@ const SearchBar = ({ onSearch, onTabChange }) => {
         <button onClick={() => handleTabChange('VIEW_ALL')} className={`px-2 py-2 rounded ${selectedTab === 'VIEW_ALL' ? 'bg-gray-200' : ''}`}>View All</button>
         </div>
       </div>
+    </div>
     </div>
   );
 };
