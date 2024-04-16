@@ -2,6 +2,7 @@ import { ErrorMessage, Field, Form, Formik } from 'formik';
 import React, { useState } from 'react';
 import { IoIosArrowBack } from "react-icons/io";
 import * as Yup from 'yup';
+
 import axios from '../../api/axios.js';
 import Logo from '../../assets/images/BBLogo.png';
 import Background from '../../assets/images/auth_background.png';
@@ -74,12 +75,8 @@ const Register = ({ setRegister }) => {
         >
             {({ errors, touched, isSubmitting }) => (
                 <>
-                    <img
-                        src={Logo}
-                        className="sm:w-1/3 md:w-1/5 lg:w-1/12 pb-3"
-                        alt="Logo"
-                    />
                     <Form className="flex flex-row justify-center items-center w-[70%] mt-5 bg-light-grey rounded-lg">
+
                         <div className="relative flex flex-col w-full md:w-3/4 justify-center items-center h-[60%] rounded-lg mt-[10%] mb-[10%]">
 
                             {/* Navigate back arrow */}
@@ -191,7 +188,7 @@ const Register = ({ setRegister }) => {
                                 </div>
                             </div>
 
-                            {/* Error message */}
+                            {/* Server error message */}
                             {serverError && <div className="text-red-500 text-center w-full">{serverError}</div>}
 
                             {/* Create account button */}
@@ -202,7 +199,7 @@ const Register = ({ setRegister }) => {
                         </div>
 
                         {/* Background image */}
-                        <div className="md:flex flex-initial m-[20px] md:w-[60%] lg:w-[60%] xl:w-[60%]" style={{ maxWidth: "1000px" }}>
+                        <div className="md:flex flex-initial mr-[40px] md:w-[60%] lg:w-[60%] xl:w-[60%]" style={{ maxWidth: "1000px" }}>
                             <img
                                 src={Background}
                                 className="rounded-lg object-cover w-full"

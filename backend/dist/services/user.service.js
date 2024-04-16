@@ -12,7 +12,8 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.deleteUser = exports.updateUser = exports.getUserById = exports.getUsers = exports.createUser = void 0;
+exports.deleteUser = exports.updateUser = exports.getUserById = exports.getUsers = exports.loginUser = exports.createUser = void 0;
+const bcryptjs_1 = __importDefault(require("bcryptjs"));
 const prismaclient_utils_1 = __importDefault(require("../utils/prismaclient.utils"));
 const client_1 = require("@prisma/client");
 const library_1 = require("@prisma/client/runtime/library");
@@ -50,6 +51,28 @@ const createUser = (newUser) => __awaiter(void 0, void 0, void 0, function* () {
     }
 });
 exports.createUser = createUser;
+const loginUser = (email, password) => __awaiter(void 0, void 0, void 0, function* () {
+    try {
+        const user = yield prismaclient_utils_1.default.user.findUnique({
+            where: {
+                email: email,
+            },
+        });
+        if (!user) {
+            throw new error_utils_1.NotFoundError('User with that email does not exist.');
+        }
+        const passwordMatch = yield bcryptjs_1.default.compare(password, user.password);
+        if (!passwordMatch) {
+            throw new error_utils_1.ConflictError('Incorrect password.');
+        }
+        return user.id;
+    }
+    catch (error) {
+        console.error('Error logging in user:', error);
+        throw error;
+    }
+});
+exports.loginUser = loginUser;
 const getUsers = () => __awaiter(void 0, void 0, void 0, function* () {
     try {
         const users = yield prismaclient_utils_1.default.user.findMany();

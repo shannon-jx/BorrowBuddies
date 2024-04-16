@@ -1,3 +1,4 @@
+import bcrypt from 'bcryptjs';
 import prisma from '../utils/prismaclient.utils';
 
 import { AccountStatus, ListingStatus, OrderStatus } from '@prisma/client';
@@ -37,6 +38,27 @@ export const createUser = async (newUser: CreateUserDTO) => {
         throw error;
     }
 };
+
+export const loginUser = async (email: string, password: string) => {
+    try {
+        const user = await prisma.user.findUnique({
+            where: {
+                email: email,
+            },
+        });
+        if (!user) {
+            throw new NotFoundError('User with that email does not exist.');
+        }
+        const passwordMatch = await bcrypt.compare(password, user.password);
+        if (!passwordMatch) {
+            throw new ConflictError('Incorrect password.');
+        }
+        return user.id;
+    } catch (error) {
+        console.error('Error logging in user:', error);
+        throw error;
+    }
+}
 
 export const getUsers = async () => {
     try {
