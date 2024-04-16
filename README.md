@@ -214,7 +214,7 @@ CREATE DATABASE borrowbuddies;
 ```
 ```bash
 cd backend
-npx prisma migrate deploy
+npx prisma migrate dev
 npm run build
 npx prisma db seed
 npm start
@@ -233,8 +233,14 @@ npm start
 
 ### Running the Project (Frontend)
 
+If there have been changes to the enums in the backend:
 ```bash
-# In a new terminal:
+cd frontend
+npm run generate:enums
+npm start
+```
+Otherwise:
+```bash
 cd frontend
 npm start
 ```
