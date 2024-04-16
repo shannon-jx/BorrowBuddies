@@ -233,8 +233,14 @@ npm start
 
 ### Running the Project (Frontend)
 
+If there have been changes to the enums in the backend:
 ```bash
-# In a new terminal:
+cd frontend
+npm run generate:enums
+npm start
+```
+Otherwise:
+```bash
 cd frontend
 npm start
 ```

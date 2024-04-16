@@ -239,6 +239,7 @@ export default function Map({ latitude, longitude, newZoom }) {
         .setLngLat([item.lng, item.lat])
         .addTo(map.current)
         .setPopup(new maplibregl.Popup().setHTML(popupHTML));
+
     });
   }, [API_KEY, defaultLng, defaultLat, defaultZoom, itemList]);
 
