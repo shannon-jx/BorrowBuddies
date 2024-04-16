@@ -214,7 +214,7 @@ CREATE DATABASE borrowbuddies;
 ```
 ```bash
 cd backend
-npx prisma migrate dev
+npx prisma migrate deploy
 npm run build
 npx prisma db seed
 npm start
