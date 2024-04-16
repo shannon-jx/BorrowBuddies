@@ -1,10 +1,10 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import ListComponent from "../../components/ListComponent";
-import ReviewComponent from "../../components/ReviewComponent";
-import { ListingStatus, Tab } from "../../constants/enums";
-import Pagination from "../../components/Pagination";
-import ReviewPagination from "../../components/ReviewPagination";
 import Nav from "../../components/Nav";
+import Pagination from "../../components/Pagination";
+import ReviewComponent from "../../components/ReviewComponent";
+import ReviewPagination from "../../components/ReviewPagination";
+import { ListingStatus } from "../../constants/enums";
 
 const Listings = () => {
   // Sample profile data
@@ -104,17 +104,15 @@ const Listings = () => {
       {/* Sub Navigation Bar */}
       <div className="p-4 flex mt-20 shadow">
         <button
-          className={`ml-8 lg:ml-100 mx-2 px-4 ${
-            activeTab === Tab.Listings ? "text-blue-500" : "text-gray-400"
-          }`}
+          className={`ml-8 lg:ml-100 mx-2 px-4 ${activeTab === Tab.Listings ? "text-blue-500" : "text-gray-400"
+            }`}
           onClick={() => setActiveTab(Tab.Listings)}
         >
           Listings
         </button>
         <button
-          className={`mx-2 px-4 ${
-            activeTab === Tab.Reviews ? "text-blue-500" : "text-gray-400"
-          }`}
+          className={`mx-2 px-4 ${activeTab === Tab.Reviews ? "text-blue-500" : "text-gray-400"
+            }`}
           onClick={() => setActiveTab(Tab.Reviews)}
         >
           Reviews
