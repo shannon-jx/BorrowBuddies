@@ -1,5 +1,5 @@
 import { ErrorMessage, Field, Form, Formik } from 'formik';
-import React from 'react';
+import React, { useState } from 'react';
 import { IoIosArrowBack } from "react-icons/io";
 import * as Yup from 'yup';
 import axios from '../../api/axios.js';
@@ -29,6 +29,8 @@ const formatGenderOption = (genderKey) => {
 
 const Register = ({ setRegister }) => {
 
+    const [serverError, setServerError] = useState('');
+
     const genderOptions = Object.values(Gender).map(gender => (
         <option key={gender} value={gender}>
             {formatGenderOption(gender)}
@@ -36,18 +38,22 @@ const Register = ({ setRegister }) => {
     ));
 
     const handleSubmit = async (values, { setSubmitting }) => {
+        setServerError('');
         try {
             const formattedValues = {
                 ...values,
                 birthday: values.birthday ? new Date(values.birthday).toISOString() : ''
             };
             const response = await axios.post('/users', formattedValues);
-            console.log('Server Response:', response.data);
+            console.log('Server Response:', response);
             setRegister(false);
         } catch (error) {
-            console.error('Error posting data:', error);
+            console.error('Error data:', error);
+            if (error.response) {
+                setServerError(error.response.data.message || 'An error occurred. Please try again.');
+            }
+            setSubmitting(false);
         }
-        setSubmitting(false);
     };
 
     return (
@@ -184,6 +190,9 @@ const Register = ({ setRegister }) => {
                                     <ErrorMessage name="confirmPassword" component="div" />
                                 </div>
                             </div>
+
+                            {/* Error message */}
+                            {serverError && <div className="text-red-500 text-center w-full">{serverError}</div>}
 
                             {/* Create account button */}
                             <button type="submit" className="bg-dark-blue text-white rounded-lg mt-3 px-4 py-2">
