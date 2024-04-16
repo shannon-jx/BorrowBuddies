@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import axios from '../../api/axios';
 import { ListingStatus } from '../../types/enums.ts';
 
-function Listings() {
+function ListingsTest() {
     const [listings, setListings] = useState([]);
 
     const fetchListings = () => {
@@ -29,3 +29,5 @@ function Listings() {
         </div>
     );
 }
+
+export default ListingsTest;
