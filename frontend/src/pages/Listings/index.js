@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import axios from '../../api/axios';
+import { ListingStatus } from '../../types/enums.ts';
 
 function Listings() {
     const [listings, setListings] = useState([]);
@@ -10,16 +11,19 @@ function Listings() {
 
     useEffect(() => {
         fetchListings().then(response => {
-            setListings(response.data.listings);
+            const availableListings = response.data.listings.filter(listing => listing.listingStatus === ListingStatus.AVAILABLE);
+            setListings(availableListings);
         }).catch(error => console.error("Fetching listings failed: ", error));
     }, []);
 
     return (
         <div>
-            <h1>Listings</h1>
+            <h1>Available Listings</h1>
             <ul>
                 {listings.map(listing => (
-                    <li key={listing.id}>{listing.itemName}</li>
+                    <li key={listing.id}>
+                        {listing.itemname} - Status: {ListingStatus[listing.listingStatus]}
+                    </li>
                 ))}
             </ul>
         </div>

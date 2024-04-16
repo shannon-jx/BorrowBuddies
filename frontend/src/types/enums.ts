@@ -1,0 +1,57 @@
+// This file is auto-generated. Do not edit directly.
+
+export enum Gender {
+  WOMAN = 'WOMAN',
+  MAN = 'MAN',
+  NON_BINARY = 'NON_BINARY',
+  PREFER_NOT_TO_SAY = 'PREFER_NOT_TO_SAY'
+}
+
+export enum AccountStatus {
+  ACTIVE = 'ACTIVE',
+  INACTIVE = 'INACTIVE',
+  BANNED = 'BANNED'
+}
+
+export enum ListingType {
+  LENDER = 'LENDER',
+  BORROWER = 'BORROWER'
+}
+
+export enum ProductCategory {
+  ELECTRONICS_GADGETS = 'ELECTRONICS_GADGETS',
+  WOMEN_FASHION = 'WOMEN_FASHION',
+  MEN_FASHION = 'MEN_FASHION',
+  LUXURY = 'LUXURY',
+  AUDIO = 'AUDIO',
+  VIDEO_GAMING = 'VIDEO_GAMING',
+  FURNITURE_HOME_LIVING = 'FURNITURE_HOME_LIVING',
+  SPORTS_EQUIPMENT = 'SPORTS_EQUIPMENT',
+  PET_SUPPLIES = 'PET_SUPPLIES',
+  OTHERS = 'OTHERS'
+}
+
+export enum ListingStatus {
+  AVAILABLE = 'AVAILABLE',
+  ON_LOAN = 'ON_LOAN',
+  LOOKING_FOR = 'LOOKING_FOR',
+  ITEM_FOUND = 'ITEM_FOUND',
+  DELETED = 'DELETED'
+}
+
+export enum OfferStatus {
+  PENDING = 'PENDING',
+  ACCEPTED = 'ACCEPTED',
+  REJECTED = 'REJECTED',
+  WITHDRAWN = 'WITHDRAWN',
+  BLOCKED = 'BLOCKED'
+}
+
+export enum OrderStatus {
+  CONFIRMED = 'CONFIRMED',
+  COLLECTED = 'COLLECTED',
+  RETURNED = 'RETURNED',
+  COMPLETED = 'COMPLETED',
+  CANCELLED = 'CANCELLED'
+}
+
