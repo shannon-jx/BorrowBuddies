@@ -6,9 +6,11 @@ import CustomButton from "../../components/CustomButton";
 import personImage from '../../assets/images/person.jpg';
 import chatIcon from '../../assets/images/chat.png';
 import arrowIcon from '../../assets/images/right-arrow.png';
+import { BorrowerOrderDetailsActions, LenderOrderDetailsActions } from "./OrderDetailsActions";
 
 const OrderDetails = () => {
     const user = {
+        id: 1,
         username: "john_doe",
         email: "john.doe@example.com",
         password: "password123",
@@ -22,36 +24,38 @@ const OrderDetails = () => {
         updatedAt: "2024-03-01T00:00:00Z",
     };
 
-    const offer = {
-        startDate: "2024-03-01T00:00:00Z",
-        endDate: "2024-03-10T00:00:00Z",
-        pricePerDay: 50.0,
-        depositAmount: 100.0,
-        offerStatus: "ACTIVE",
-        listingId: 1,
-        lenderId: 1,
-        borrowerId: 2,
-        createdAt: "2024-03-01T00:00:00Z",
-        updatedAt: "2024-03-01T00:00:00Z",
-    };
-
-    const listing = {
-        itemName: "Listing 1",
-        description: "Description of Listing 1",
-        condition: "NEW", // use enum?
-        images: [
-            "https://media.gucci.com/style/DarkGray_Center_0_0_490x490/1659974403/443496_DTDIT_1000_001_066_0000_Light.jpg"
-        ]
-    }
-
     const order = {
-        orderStatus: "COMPLETED",
+        orderStatus: "Collected",
         collectionPhoto: null,
         returnPhoto: null,
         listingId: 1,
         offerId: 1,
+        lenderId: 1,
+        borrowerId: 2,
         createdAt: "2024-03-10T00:00:00Z",
         updatedAt: "2024-03-10T00:00:00Z",
+        listing: {
+            itemName: "Listing 1",
+            description: "Description of Listing 1",
+            condition: "NEW", // use enum?
+            images: [
+                "https://media.gucci.com/style/DarkGray_Center_0_0_490x490/1659974403/443496_DTDIT_1000_001_066_0000_Light.jpg"
+            ]
+        },
+        offer: {
+            startDate: "2024-03-01T00:00:00Z",
+            endDate: "2024-03-10T00:00:00Z",
+            pricePerDay: 50.0,
+            depositAmount: 100.0,
+            offerStatus: "ACTIVE",
+            listingId: 1,
+            lenderId: 1,
+            borrowerId: 2,
+            createdAt: "2024-03-01T00:00:00Z",
+            updatedAt: "2024-03-01T00:00:00Z",
+            
+        
+        }
     };
 
     return (
@@ -71,24 +75,18 @@ const OrderDetails = () => {
                 <p className="text-[20px] font-bold">Order #93823234</p>
                 <Card>
                     <div className="flex flex-row">
-                        <img src={listing.images[0]} alt="Product" width={150} height={150} className="px-[10px]"/>
+                        <img src={order.listing.images[0]} alt="Product" width={150} height={150} className="px-[10px]"/>
                         <div className="flex-col grow">
-                            <OrderStatusPill />
-                            <div className="text-[20px] font-medium">{listing.itemName}</div>
+                            <OrderStatusPill order={order}/>
+                            <div className="text-[20px] font-medium">{order.listing.itemName}</div>
                             <div className="text-[14px] font-medium">Description</div>
-                            <div className="text-[12px]">{listing.description}</div>
+                            <div className="text-[12px]">{order.listing.description}</div>
                         </div>
                         <div className="flex flex-col justify-center">
-                            {/* <CustomButton bgColour="#23A6F0" fontColour="#fff" >
-                                Ready to Collect
-                            </CustomButton> */}
-                            <CustomButton className="bg-[#23A6F0] text-white" >
-                                Ready to Collect
-                            </CustomButton>
-                            <div className="h-[7px]" />
-                            <CustomButton className="bg-[#E74040] text-white" >
-                                Cancel Order
-                            </CustomButton>
+                            {user.id === order.lenderId ?
+                                <LenderOrderDetailsActions order={order} /> :
+                                <BorrowerOrderDetailsActions order={order} />
+                            }
                         </div>
                     </div>
                 </Card>
@@ -101,12 +99,14 @@ const OrderDetails = () => {
                             <span>{user.firstName} {user.lastName}</span>
                             <span>@{user.username}</span>
                         </div>
+                        {(order.orderStatus === "Completed" || order.orderStatus === "Cancelled") &&
+                            <CustomButton className="bg-turquoise text-white h-[35px] flex justify-center items-center mx-[5px]" >
+                                Review User
+                            </CustomButton>
+                        }
                         <CustomButton className="bg-[#F3F3F3] text-[#252B42] border border-[#252B42] h-[35px] flex flex-row justify-center items-center mx-[5px]" >
                             <img src={chatIcon} alt="Chat Icon" width={14} height={8} />
                             <span className="pl-[5px] pt-[2px]">Chat</span>
-                        </CustomButton>
-                        <CustomButton className="bg-[#E74040] text-white h-[35px] flex justify-center items-center mx-[5px]" >
-                            Report User
                         </CustomButton>
                         <CustomButton className="bg-[#252B42] text-white h-[35px] flex flex-row justify-center items-center mx-[5px]" >
                             <span className="pl-[5px] pt-[2px]">View Profile</span>
@@ -124,8 +124,12 @@ const OrderDetails = () => {
                                 <span className="font-bold">$20{}</span>
                             </div>
                             <div>
-                                <span>Rental Duration: </span>
-                                <span className="font-bold">{}3 Days</span>
+                                <span>Start Date: </span>
+                                <span className="font-bold">{}12 May 2024</span>
+                            </div>
+                            <div>
+                                <span>End Date: </span>
+                                <span className="font-bold">{}24 May 2024</span>
                             </div>
                             <div>
                                 <span>Deposit Amount: </span>

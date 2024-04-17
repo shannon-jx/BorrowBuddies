@@ -1,9 +1,15 @@
 import gucci from "../assets/images/gucci.png";
 import { useEffect, useState } from "react";
+import { useNavigate } from 'react-router-dom';
 
 function OrderItem({ item, onItemClick }) {
+    const navigate = useNavigate();
   const status = item.status;
   const statusTask = item.statusTask;
+
+//   const handleClick = () => {
+//     navigate(`/order-details/${item.id}`);
+//   };
 
   // Status methods
   const statusStyles = (currentStatus) => {
@@ -55,6 +61,7 @@ function OrderItem({ item, onItemClick }) {
           </button>
           <button
             className="absolute bottom-3 md:bottom-10 right-3 md:right-10 h-5 md:h-10 bg-turquoise rounded-md flex justify-center items-center md:px-3 text-[8px] md:text-[14px] whitespace-nowrap"
+            // onClick={handleClick}
           >
             <span className="text-[#FFFFFF] font-medium mx-2 md:mx-4">
               {statusTask}
