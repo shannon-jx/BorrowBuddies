@@ -17,7 +17,6 @@ import OfferDialog from "../components/OfferDialog/OfferDialog";
 function ListingDetail() {
   const [itemStatus, setItemStatus] = useState("lookingFor");
   const [buttonColour, setButtonColour] = useState("#FFFFFF");
-  const [isBorrowingDetail, setIsBorrowingDetail] = useState(false);
   const [currSlideIndex, setCurrSlideIndex] = useState(0);
   const { id } = useParams();
   const [item, setItem] = useState(null);
@@ -727,11 +726,9 @@ function ListingDetail() {
     } else if (itemStatus === "onLoan") {
       setItemStatus("On Loan");
       setButtonColour("bg-light-blue");
-      setIsBorrowingDetail(true);
     } else if (itemStatus === "avail") {
       setItemStatus("Available Now");
       setButtonColour("bg-green");
-      setIsBorrowingDetail(true);
     }
   }, [itemStatus]); // Only depend on itemStatus changes for this effect
 
@@ -795,12 +792,10 @@ function ListingDetail() {
               <p className="text-[24px] font-semibold font-poppins">
                 {item.itemName}
               </p>
-              {isBorrowingDetail && (
-                <IoHeartOutline
-                  color="#F43F5E"
-                  className="bg-pink rounded-[10px] w-[30px] h-[30px] p-[5px] items-end sm:ml-2 md:ml-5 lg:ml-8"
-                />
-              )}
+              <IoHeartOutline
+                color="#F43F5E"
+                className="bg-pink rounded-[10px] w-[30px] h-[30px] p-[5px] items-end sm:ml-2 md:ml-5 lg:ml-8"
+              />
             </div>
             <p className="text-dark-grey font-semibold font-poppins text-[16px]">
               ${item.pricePerDay}/day
@@ -836,7 +831,7 @@ function ListingDetail() {
                 />
                 Chat
               </button>
-              <button className="ml-5 flex flex-row text-[14px] mt-7 rounded-[20px] text-white font-semibold bg-dark-blue pb-2 pt-2 pl-10 pr-10 md:pl-20 md:pr-20" onClick={handleClickToOpen}>
+              <button className="ml-5 flex flex-row text-[14px] mt-7 rounded-[20px] text-white font-semibold bg-dark-blue pb-2 pt-2 pl-10 pr-10 md:pl-20 md:pr-20">
                 <IoBagHandleOutline
                   color="#FFFFFF"
                   size={"1rem"}
@@ -844,8 +839,7 @@ function ListingDetail() {
                 />
                 Offer
               </button>
-              {open && <OfferDialog open={open} onClose={handleToClose}/>}
-              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -854,3 +848,69 @@ function ListingDetail() {
 }
 
 export default ListingDetail;
+
+// nice looking input button
+
+{
+  /* <div className="flex flex-row mt-7 border border-2 border-dark-blue rounded-[20px] ml-5">
+<input
+  type="text"
+  className="w-full sm:w-auto outline-none font-poppins text-[14px] ml-3"
+/>
+
+<button className="pb-1.5 pt-1.5 pr-4 pl-4 bg-dark-blue rounded-r-[20px]">
+  <span className="flex flex-row">
+    <IoBagHandleOutline
+      color="#FFFFFF"
+      size={"1rem"}
+      className="mt-[2px] hidden md:block"
+    />
+    <p className="text-[14px] md:ml-2 text-white font-semibold font-poppins">
+      Offer
+    </p>
+  </span>
+</button>
+</div> */
+}
+
+// delivery / pickup
+
+{
+  /* {isBorrowingDetail && (
+  <div className="flex flex-col border border-light-grey border-1 rounded-lg w-full md:w-[90%] lg:w-[80%] justify-center pl-3 pb-3 translate-y-[55%]">
+    <div className="flex flex-row mb-3 mt-3">
+      <CiDeliveryTruck
+        color="#23A6F0"
+        size={"1.5rem"}
+        className="mr-3"
+      />
+      <div className="flex flex-col font-poppins">
+        <span className="flex flex-row font-semibold text-dark-blue text-[12px]">
+          <p>Delivery</p>
+          <p className="ml-2">+$3</p>
+        </span>
+        <p className="text-dark-grey text-[10px] underline underline-offset-2">
+          Normal mail
+        </p>
+      </div>
+    </div>
+    <hr></hr>
+    <div className="flex flex-row mt-3">
+      <IoBagHandleOutline
+        color="#23A6F0"
+        size={"1.3rem"}
+        className="mr-3.5 mt-[2px]"
+      />
+      <div className="flex flex-col font-poppins">
+        <span className="flex flex-row font-semibold text-dark-blue text-[12px]">
+          <p>Pickups at Tampines</p>
+          <p className="ml-2">+$3</p>
+        </span>
+        <p className="text-dark-grey text-[10px] underline underline-offset-2">
+          Timings to be discussed via chat
+        </p>
+      </div>
+    </div>
+  </div>
+)} */
+}
