@@ -59,7 +59,7 @@ const ListItem = ({ item }) => {
                     <div className="text-[10px] text-gray-500">{item.user.username}</div>
                 </div>
                 <div className="text-end font-bold text-[12px]">
-                    ${item.pricePerDay}/day
+                    ${item.pricePerDay.toFixed(2)}/day
                 </div>
             </div>
         </div>

@@ -104,6 +104,7 @@ CREATE TABLE "Review" (
     "id" SERIAL NOT NULL,
     "rating" INTEGER NOT NULL,
     "comment" TEXT,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "orderId" INTEGER NOT NULL,
     "reviewerId" INTEGER NOT NULL,
     "revieweeId" INTEGER NOT NULL,

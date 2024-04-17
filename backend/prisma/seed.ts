@@ -54,8 +54,8 @@ async function main() {
     // Create Offer
     const offer1 = await prisma.offer.create({
         data: {
-            startDate: new Date('2024-04-10'),
-            endDate: new Date('2024-04-15'),
+            startDate: new Date('2024-04-17'),
+            endDate: new Date('2024-04-21'),
             pricePerDay: 15.0,
             depositAmount: 150.0,
             offerStatus: 'PENDING',

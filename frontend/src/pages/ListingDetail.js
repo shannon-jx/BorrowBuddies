@@ -143,7 +143,7 @@ function ListingDetail() {
                                 )}
                             </div>
                             <p className="text-dark-grey font-semibold font-poppins text-[16px]">
-                                ${item.pricePerDay}/day
+                                ${item.pricePerDay.toFixed(2)}/day
                             </p>
                             <p className="text-black font-poppins text-[14px] font-semibold pt-5">
                                 Description
