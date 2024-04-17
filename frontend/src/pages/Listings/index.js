@@ -1,21 +1,14 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import axios from "../../api/axios.js";
 import ListComponent from "../../components/ListComponent";
 import Nav from "../../components/Nav";
 import Pagination from "../../components/Pagination";
 import ReviewComponent from "../../components/ReviewComponent";
 import ReviewPagination from "../../components/ReviewPagination";
-import { useAuth } from "../../context/AuthContext.js";
 import { DEFAULT_PROFILE_PICTURE } from "../../constants/constants.js";
+import { useAuth } from "../../context/AuthContext.js";
 
 const Listings = () => {
-    // Sample profile data
-    const profile = {
-        username: "YourUsername",
-        profilePicture: "path_to_your_profile_picture",
-        rating: 4.5,
-        totalRatings: 21,
-    };
 
     const { user } = useAuth();
 
@@ -82,7 +75,6 @@ const Listings = () => {
     const reviewsPerPage = 6;
 
     // Sample filteredItems, itemsPerPage, currentPage, and handlePageChange
-    const filteredItems = []; // Your filtered items array
     const itemsPerPage = 10; // Number of items per page
     const currentPage = 1; // Current page number
 
@@ -116,7 +108,7 @@ const Listings = () => {
             {/* Main Content */}
             <div className="p-4 mt-8">
                 <div className="flex justify-between items-start">
-                    <div className="mt-4 ml-32 flex flex-col items-center hidden lg:block">
+                    <div className="mt-4 ml-32 flex flex-col items-center lg:block">
                         <img
                             className="w-213 h-213 rounded-full object-cover shadow-lg"
                             src={profilePictureURL}

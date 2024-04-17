@@ -177,7 +177,7 @@ function ListingDetail() {
                                                 Chat
                                             </button>
                                             {!isBorrowingDetail ? (
-                                                <div className="flex flex-row mt-7 border border-2 border-dark-blue rounded-[20px] ml-5">
+                                                <div className="flex flex-row mt-7 border-2 border-dark-blue rounded-[20px] ml-5">
                                                     <input
                                                         type="text"
                                                         className="w-full sm:w-auto outline-none font-poppins text-[14px] ml-3"

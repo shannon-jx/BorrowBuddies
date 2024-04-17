@@ -37,7 +37,7 @@ const ReviewPagination = ({
         return pageNumbers.map((page, index) => (
             <React.Fragment key={page}>
                 {page === "..." ? (
-                    <span className="flex items-center justify-center border border-[#DFE3E8] mx-1 border cursor-default h-7 w-7 rounded font-bold">
+                    <span className="flex items-center justify-center border border-[#DFE3E8] mx-1 cursor-default h-7 w-7 rounded font-bold">
                         {page}
                     </span>
                 ) : (
