@@ -15,20 +15,25 @@ const ProfilePage = () => {
 
     const [profilePictureURL, setProfilePictureURL] = useState(DEFAULT_PROFILE_PICTURE);
 
+    const [error, setError] = useState("");
+
     useEffect(() => {
         const fetchUserData = async () => {
             try {
                 const userResponse = await axios.get(`/users/${user.id}`);
                 setUserData(userResponse.data.user);
+                setError("");
             } catch (error) {
                 console.error("Failed to fetch user data:", error);
+                setError("Failed to fetch user data.");
             }
             try {
                 const imageResponse = await axios.get(`/images/users/${user.id}`);
-                console.log("imageResponse", imageResponse);
                 setProfilePictureURL(imageResponse.data.image);
+                setError("");
             } catch (error) {
                 console.error("User has no profile picture:", error);
+                setError("");
             }
         };
         fetchUserData();
@@ -36,6 +41,7 @@ const ProfilePage = () => {
 
     const handleEditProfile = () => {
         setIsEditing(!isEditing);
+        if (!isEditing) setError("");
     };
 
     const handleUploadProfilePicture = async (event) => {
@@ -43,7 +49,6 @@ const ProfilePage = () => {
         if (file) {
             const formData = new FormData();
             formData.append("image", file);
-
             try {
                 const uploadResponse = await axios.post(`/images/users/${user.id}`, formData, {
                     headers: {
@@ -51,8 +56,10 @@ const ProfilePage = () => {
                     },
                 });
                 setProfilePictureURL(uploadResponse.data.imageUrl);
+                setError("");
             } catch (error) {
                 console.error("Failed to upload image:", error);
+                setError("Failed to upload image.");
             }
             const reader = new FileReader();
             reader.onloadend = () => {
@@ -66,8 +73,10 @@ const ProfilePage = () => {
         try {
             await axios.delete(`/images/users/${user.id}`);
             setProfilePictureURL(DEFAULT_PROFILE_PICTURE);
+            setError("");
         } catch (error) {
             console.error("Failed to delete profile picture:", error);
+            setError("Failed to delete profile picture.");
         }
     };
 
@@ -75,10 +84,20 @@ const ProfilePage = () => {
         try {
             await axios.put(`/users/${user.id}`, userData);
             setIsEditing(false);
+            setError("");
         } catch (error) {
             console.error("Failed to save user data:", error);
+            setError("Failed to save user data.");
         }
     };
+
+    const returnDateISO = (date) => {
+        try {
+            return new Date(date).toISOString();
+        } catch (error) {
+            setError("Failed to convert date to ISO.");
+        }
+    }
 
     return (
         <div>
@@ -161,8 +180,8 @@ const ProfilePage = () => {
                                     <input
                                         type="date"
                                         className="border border-gray-300 rounded px-2 py-1"
-                                        value={userData.birthday.split('T')[0]}
-                                        onChange={(e) => setUserData({ ...userData, birthday: new Date(e.target.value).toISOString() })}
+                                        value={userData.birthday ? new Date(userData.birthday).toISOString().split('T')[0] : ""}
+                                        onChange={(e) => setUserData({ ...userData, birthday: returnDateISO(e.target.value) })}
                                     />
                                 ) : (
                                     new Date(userData.birthday).toLocaleDateString('en-UK', { year: 'numeric', month: 'long', day: 'numeric' })
@@ -218,14 +237,23 @@ const ProfilePage = () => {
                         </div>
                     </div>
 
-                    {/* Edit Profile Button */}
                     <div className="mt-4 flex flex-col justify-center">
+
+                        {/* Error Message Display */}
+                        {error && (
+                            <div className="text-red-500 text-sm mb-4">
+                                {error}
+                            </div>
+                        )}
+
+                        {/* Edit Profile Button */}
                         <button
-                            className="bg-green hover:bg-turquoise text-white text-sm font-semibold py-2 px-20 rounded"
+                            className="bg-blue hover:bg-turquoise text-white text-sm font-semibold py-2 px-20 rounded"
                             onClick={isEditing ? saveChanges : handleEditProfile}
                         >
                             {isEditing ? "Save Changes" : "Edit Profile"}
                         </button>
+
                     </div>
 
                 </div>

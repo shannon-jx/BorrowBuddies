@@ -246,14 +246,14 @@ const Nav = () => {
                                         >
                                             <div className="lg:mr-10">
                                                 <Avatar
-                                                    className="bg-white w-12 h-12 rounded-full object-cover shadow"
+                                                    className="bg-white w-8 h-8 rounded-full object-cover shadow"
                                                     src={profilePictureURL}
                                                     alt="Profile"
                                                 />
                                             </div>
 
                                             {openDropdown && (
-                                                <div className="fixed w-48 top-20 right-0 mt-2 bg-white shadow-md p-5 rounded-lg">
+                                                <div className="fixed w-48 top-15 right-16 mr-2 mt-2 bg-white shadow-md p-5 rounded-lg">
                                                     <ul>
                                                         <NavLink to="/my-profile" className="flex items-center ml-3 py-2 font-normal">
                                                             <img src={MyProfile} alt="My Profile" />
@@ -263,7 +263,7 @@ const Nav = () => {
                                                             <img src={MyListings} alt="My Listings" />
                                                             <span className="ml-4">My Listings</span>
                                                         </NavLink>
-                                                        <NavLink to="/settings" className="flex items-center ml-3 py-2 font-normal">
+                                                        <NavLink to="/my-orders" className="flex items-center ml-3 py-2 font-normal">
                                                             <img src={MyOrders} alt="My Orders" />
                                                             <span className="ml-4">My Orders</span>
                                                         </NavLink>
