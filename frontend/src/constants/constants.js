@@ -1,0 +1,1 @@
+export const DEFAULT_PROFILE_PICTURE="https://cdn.iconscout.com/icon/free/png-256/free-avatar-370-456322.png?f=webp";

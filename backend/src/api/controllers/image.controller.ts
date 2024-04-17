@@ -85,7 +85,7 @@ router.get('/images/users/:userId', asyncWrapper(async (req: Request, res: Respo
     }
     const imageName = await getUserImageByUserId(userId);
     if (!imageName) {
-        throw new BadRequestError('User has no profile picture.');
+        return;
     }
     const command = new GetObjectCommand({
         Bucket: process.env.AWS_BUCKET_NAME,

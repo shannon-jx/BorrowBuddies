@@ -134,11 +134,10 @@ export const getUserReviews = async (userId: number, role: 'reviewee' | 'reviewe
                 [role === 'reviewee' ? 'revieweeId' : 'reviewerId']: userId,
             },
             include: {
-                order: true,
                 reviewer: {
                     select: {
-                        firstName: true,
-                        lastName: true,
+                        id: true,
+                        username: true,
                     }
                 },
             },

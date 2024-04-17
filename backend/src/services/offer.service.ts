@@ -50,6 +50,14 @@ export const createOffer = async (newOffer: CreateOfferDTO) => {
             throw new ConflictError(`Lender and borrower cannot be the same user.`);
         }
 
+        if (newOffer.data.offererId !== lender.id && newOffer.data.offererId !== borrower.id) {
+            throw new ConflictError(`Offerer with ID ${newOffer.data.offererId} is neither the lender nor borrower.`);
+        } else if (newOffer.data.offereeId !== lender.id && newOffer.data.offereeId !== borrower.id) {
+            throw new ConflictError(`Offeree with ID ${newOffer.data.offereeId} is neither the lender nor borrower.`);
+        } else if (newOffer.data.offererId === newOffer.data.offereeId) {
+            throw new ConflictError(`Offerer and offeree cannot be the same user.`);
+        }
+
         const existingOffer = await prisma.offer.findFirst({
             where: {
                 listingId: newOffer.data.listing.connect?.id,

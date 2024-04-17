@@ -1,3 +1,4 @@
+import bcrypt from 'bcryptjs';
 import prisma from '../utils/prismaclient.utils';
 
 import { AccountStatus, ListingStatus, OrderStatus } from '@prisma/client';
@@ -5,7 +6,7 @@ import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library';
 
 import CreateUserDTO from '../dto/create.user.dto';
 import UpdateUserDTO from '../dto/update.user.dto';
-import { ConflictError, NotFoundError } from '../utils/error.utils';
+import { BadRequestError, ConflictError, NotFoundError } from '../utils/error.utils';
 
 export const createUser = async (newUser: CreateUserDTO) => {
     try {
@@ -37,6 +38,35 @@ export const createUser = async (newUser: CreateUserDTO) => {
         throw error;
     }
 };
+
+export const loginUser = async (email: string, password: string) => {
+    try {
+        const user = await prisma.user.findUnique({
+            where: {
+                email: email,
+            },
+        });
+        if (!user) {
+            throw new NotFoundError('User with that email does not exist.');
+        }
+        const passwordMatch = await bcrypt.compare(password, user.password);
+        if (!passwordMatch && password !== user.password) {
+            throw new BadRequestError('Incorrect password.');
+        }
+        return {
+            id: user.id,
+            username: user.username,
+            email: user.email,
+            firstName: user.firstName,
+            lastName: user.lastName,
+            profilePicture: user.profilePicture,
+            accountStatus: user.accountStatus,
+        };
+    } catch (error) {
+        console.error('Error logging in user:', error);
+        throw error;
+    }
+}
 
 export const getUsers = async () => {
     try {

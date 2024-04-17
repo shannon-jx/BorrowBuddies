@@ -63,6 +63,15 @@ const createOffer = (newOffer) => __awaiter(void 0, void 0, void 0, function* ()
         else if (lender.id === borrower.id) {
             throw new error_utils_1.ConflictError(`Lender and borrower cannot be the same user.`);
         }
+        if (newOffer.data.offererId !== lender.id && newOffer.data.offererId !== borrower.id) {
+            throw new error_utils_1.ConflictError(`Offerer with ID ${newOffer.data.offererId} is neither the lender nor borrower.`);
+        }
+        else if (newOffer.data.offereeId !== lender.id && newOffer.data.offereeId !== borrower.id) {
+            throw new error_utils_1.ConflictError(`Offeree with ID ${newOffer.data.offereeId} is neither the lender nor borrower.`);
+        }
+        else if (newOffer.data.offererId === newOffer.data.offereeId) {
+            throw new error_utils_1.ConflictError(`Offerer and offeree cannot be the same user.`);
+        }
         const existingOffer = yield prismaclient_utils_1.default.offer.findFirst({
             where: {
                 listingId: (_o = newOffer.data.listing.connect) === null || _o === void 0 ? void 0 : _o.id,

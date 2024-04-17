@@ -74,6 +74,8 @@ CREATE TABLE "Offer" (
     "listingId" INTEGER NOT NULL,
     "lenderId" INTEGER NOT NULL,
     "borrowerId" INTEGER NOT NULL,
+    "offererId" INTEGER NOT NULL,
+    "offereeId" INTEGER NOT NULL,
     "orderId" INTEGER,
 
     CONSTRAINT "Offer_pkey" PRIMARY KEY ("id")
@@ -102,6 +104,7 @@ CREATE TABLE "Review" (
     "id" SERIAL NOT NULL,
     "rating" INTEGER NOT NULL,
     "comment" TEXT,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "orderId" INTEGER NOT NULL,
     "reviewerId" INTEGER NOT NULL,
     "revieweeId" INTEGER NOT NULL,
@@ -179,9 +182,6 @@ CREATE INDEX "Review_revieweeId_idx" ON "Review"("revieweeId");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "Review_orderId_reviewerId_key" ON "Review"("orderId", "reviewerId");
-
--- CreateIndex
-CREATE UNIQUE INDEX "WishlistItem_userId_key" ON "WishlistItem"("userId");
 
 -- CreateIndex
 CREATE INDEX "WishlistItem_listingId_userId_idx" ON "WishlistItem"("listingId", "userId");

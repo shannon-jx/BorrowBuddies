@@ -1,25 +1,41 @@
-import Logo from "../../assets/images/BBLogo.png";
-import Background from "../../assets/images/auth_background.png";
-import { FcGoogle } from "react-icons/fc";
-import { IoIosArrowBack } from "react-icons/io";
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+
+import Logo from '../../assets/images/BBLogo.png';
 import Login from "./Login";
 import Register from "./Register";
 
 function Authentication() {
-  const [register, setRegister] = useState(false);
 
+    const navigate = useNavigate();
 
-  return (
-    <div className="bg-dark-blue flex flex-col justify-center items-center h-screen w-full font-poppins">
-      {!register && (
-        <Login setRegister={setRegister}/>
-      )}
-      {register && (
-        <Register setRegister={setRegister} />
-      )}
-    </div>
-  );
+    const [register, setRegister] = useState(false);
+
+    return (
+        <div className="bg-dark-blue flex flex-col h-full w-full font-poppins">
+            <div className="mt-10 mb-10 flex flex-col justify-center items-center ">
+                
+                {/* BorrowBuddies Logo - navigates to Home */}
+                <img
+                    src={Logo}
+                    className="sm:w-1/3 md:w-1/5 lg:w-1/12 pb-3 cursor-pointer"
+                    alt="Logo"
+                    onClick={() => navigate('/')}
+                />
+                
+                {/* Login Component */}
+                {!register && (
+                    <Login setRegister={setRegister} />
+                )}
+                
+                {/* Register Component */}
+                {register && (
+                    <Register setRegister={setRegister} />
+                )}
+
+            </div>
+        </div>
+    );
 }
 
 export default Authentication;
