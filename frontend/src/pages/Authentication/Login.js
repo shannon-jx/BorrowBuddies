@@ -1,10 +1,12 @@
 import { ErrorMessage, Field, Form, Formik } from 'formik';
 import React, { useState } from 'react';
 import { FcGoogle } from "react-icons/fc";
+import { useNavigate } from "react-router-dom";
 import * as Yup from 'yup';
 
 import axios from '../../api/axios.js';
 import Background from '../../assets/images/auth_background.png';
+import { useAuth } from '../../context/AuthContext.js';
 
 const LoginSchema = Yup.object().shape({
     email: Yup.string().email('Invalid email').required('Email is required'),
@@ -13,6 +15,10 @@ const LoginSchema = Yup.object().shape({
 
 
 const Login = ({ setRegister }) => {
+
+    const { login } = useAuth();
+
+    const navigate = useNavigate();
 
     const [serverError, setServerError] = useState('');
 
@@ -26,6 +32,8 @@ const Login = ({ setRegister }) => {
             console.log('Server Response:', response);
             setServerError('');
             setRegister(false);
+            login(response.data);
+            navigate('/');
         } catch (error) {
             console.error('Login error:', error);
             if (error.response) {
@@ -49,7 +57,6 @@ const Login = ({ setRegister }) => {
                     <Form className="flex flex-row justify-center items-center w-[70%] mt-5 bg-light-grey rounded-lg">
 
                         <div className="relative flex flex-col w-full md:w-3/4 justify-center items-center h-[60%] rounded-lg mt-[10%] mb-[10%]">
-
 
                             <h1 className="mb-3 font-semibold text-[18px] md:text-[24px] text-dark-blue">Login</h1>
 
@@ -88,7 +95,7 @@ const Login = ({ setRegister }) => {
                             <div className="flex flex-col">
                                 <span className="text-[9px] md:text-[12px] mt-3 flex flex-row">
                                     Don't have an account?
-                                    <p onClick={handleRegister} className="text-turquoise ml-[5px] font-semibold">
+                                    <p onClick={handleRegister} className="text-turquoise ml-[5px] font-semibold cursor-pointer">
                                         Sign up
                                     </p>
                                 </span>

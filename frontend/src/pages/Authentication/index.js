@@ -20,7 +20,7 @@ function Authentication() {
                     src={Logo}
                     className="sm:w-1/3 md:w-1/5 lg:w-1/12 pb-3 cursor-pointer"
                     alt="Logo"
-                    onClick={() => navigate('/home')}
+                    onClick={() => navigate('/')}
                 />
                 
                 {/* Login Component */}

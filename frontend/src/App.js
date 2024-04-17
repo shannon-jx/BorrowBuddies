@@ -26,7 +26,6 @@ function App() {
       <Route path="/order-details" element={<OrderDetails />} />
       <Route path="/listings" element={<Listings />} />
       <Route path="/profile" element={<ProfilePage />} />
-      <Route path="/home" element={<Home />} />
       <Route path="/login" element={<Authentication />} />
     </Routes>
   );

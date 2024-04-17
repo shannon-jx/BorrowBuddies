@@ -26,8 +26,8 @@ router.post('/users', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(
 })));
 router.post('/users/login', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const { email, password } = req.body;
-    const userId = yield (0, user_service_1.loginUser)(email, password);
-    res.status(200).json({ userId });
+    const user = yield (0, user_service_1.loginUser)(email, password);
+    res.status(200).json({ user });
 })));
 router.get('/users', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const users = yield (0, user_service_1.getUsers)();

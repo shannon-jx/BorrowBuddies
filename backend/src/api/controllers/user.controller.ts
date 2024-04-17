@@ -17,8 +17,8 @@ router.post('/users', asyncWrapper(async (req: Request, res: Response) => {
 
 router.post('/users/login', asyncWrapper(async (req: Request, res: Response) => {
     const { email, password } = req.body;
-    const userId = await loginUser(email, password);
-    res.status(200).json({ userId });
+    const user = await loginUser(email, password);
+    res.status(200).json({ user });
 }));
 
 router.get('/users', asyncWrapper(async (req: Request, res: Response) => {

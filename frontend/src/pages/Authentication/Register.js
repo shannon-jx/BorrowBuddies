@@ -4,7 +4,6 @@ import { IoIosArrowBack } from "react-icons/io";
 import * as Yup from 'yup';
 
 import axios from '../../api/axios.js';
-import Logo from '../../assets/images/BBLogo.png';
 import Background from '../../assets/images/auth_background.png';
 import { Gender } from '../../types/enums.ts';
 
@@ -81,7 +80,7 @@ const Register = ({ setRegister }) => {
 
                             {/* Navigate back arrow */}
                             <IoIosArrowBack
-                                className="absolute -top-12 md:-top-20 left-5 z-10 text-[15px] md:text-[20px]"
+                                className="absolute -top-12 md:-top-20 left-5 z-10 text-[15px] md:text-[20px] cursor-pointer"
                                 onClick={() => setRegister(false)}
                             />
                             <h1 className="mb-3 font-semibold text-[18px] md:text-[24px] text-dark-blue">Register</h1>

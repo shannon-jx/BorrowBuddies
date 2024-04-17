@@ -53,7 +53,15 @@ export const loginUser = async (email: string, password: string) => {
         if (!passwordMatch) {
             throw new ConflictError('Incorrect password.');
         }
-        return user.id;
+        return {
+            id: user.id,
+            username:user.username,
+            email: user.email,
+            firstName: user.firstName,
+            lastName: user.lastName,
+            profilePicture: user.profilePicture,
+            accountStatus: user.accountStatus,
+        };
     } catch (error) {
         console.error('Error logging in user:', error);
         throw error;
