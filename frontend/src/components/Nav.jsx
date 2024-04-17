@@ -218,7 +218,7 @@ const Nav = () => {
                                     className="flex items-center justify-start lg:pl-10 lg:pr-10 md:pl-2 md:pr-2"
                                 >
                                     <li className="lg:mr-2">
-                                        <NavLink to="/wishlist">
+                                        <NavLink to="/my-wishlist">
                                             <img src={Heart} alt="Likes" />
                                         </NavLink>
                                     </li>
@@ -245,11 +245,11 @@ const Nav = () => {
                                             {openDropdown && (
                                                 <div className="fixed w-48 top-20 right-0 mt-2 bg-white shadow-md p-5 rounded-lg">
                                                     <ul>
-                                                        <NavLink to="/profile" className="flex items-center ml-3 py-2 font-normal">
+                                                        <NavLink to="/my-profile" className="flex items-center ml-3 py-2 font-normal">
                                                             <img src={MyProfile} alt="My Profile" />
                                                             <span className="ml-4">My Profile</span>
                                                         </NavLink>
-                                                        <NavLink to="/listings" className="flex items-center ml-3 py-2 font-normal">
+                                                        <NavLink to="/my-listings" className="flex items-center ml-3 py-2 font-normal">
                                                             <img src={MyListings} alt="My Listings" />
                                                             <span className="ml-4">My Listings</span>
                                                         </NavLink>

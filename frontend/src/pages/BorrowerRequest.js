@@ -3,7 +3,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import meetupOptions from "../data/sgLocations.json";
 import Slider from "../components/MultiRangeSlider";
 
-function BorrowingRequest() {
+function BorrowerRequest() {
   // State changes
   const [pickupInfo, setPickupInfo] = useState(false);
   const [selectedConditions, setSelectedConditions] = useState([]);
@@ -228,4 +228,4 @@ function BorrowingRequest() {
   );
 }
 
-export default BorrowingRequest;
+export default BorrowerRequest;

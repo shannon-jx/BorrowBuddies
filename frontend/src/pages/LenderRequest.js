@@ -2,7 +2,7 @@ import { IoImagesOutline } from "react-icons/io5";
 import { useState, useRef } from "react";
 import meetupOptions from "../data/sgLocations.json";
 
-function ListingRequest() {
+function LenderRequest() {
   // State changes
   const [deliveryInfo, setDeliveryInfo] = useState(false);
   const [pickupInfo, setPickupInfo] = useState(false);
@@ -295,6 +295,6 @@ function ListingRequest() {
   );
 }
 
-export default ListingRequest;
+export default LenderRequest;
 
 
