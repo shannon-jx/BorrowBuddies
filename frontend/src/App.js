@@ -10,7 +10,6 @@ import Listings from "./pages/Listings";
 import OrderDetails from "./pages/OrderDetails";
 import ProfilePage from "./pages/Profile";
 import Wishlist from "./pages/Wishlist";
-import Orders from "./pages/Orders";
 
 function App() {
   // const { user, login, logout, setUser } = useAuth();
@@ -29,7 +28,6 @@ function App() {
       <Route path="/profile" element={<ProfilePage />} />
       <Route path="/home" element={<Home />} />
       <Route path="/login" element={<Authentication />} />
-      <Route path="/orders" element={<Orders />} />
     </Routes>
   );
 }

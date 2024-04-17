@@ -10,6 +10,7 @@ module.exports = {
         "mid-grey": "#B6B6B6",
         "dark-grey": "#A5A5A5",
         "dark-turqoise": "#23856D",
+        "green": "#2DC071",
         "pink": "#FFE4E6",
         "red": "#F43F5E",
         'white': '#FFFFFF',
@@ -18,11 +19,8 @@ module.exports = {
         'light-turquoise': '#AFE4DE',
         'dark-grey': '#A5A5A5',
         'light-turquoise': '#AFE4DE',
-        'red1': '#E34850',,
-        'green': '#2EC071',
-        'offwhite': '#F8F8F8',
-        'blue': '#22A6F0',
-        'red': '#E74040'
+        'green': '#1B4B66',
+        'red1': '#E34850',
       },
       fontFamily: {
         poppins: ["Poppins", "sans-serif"],
