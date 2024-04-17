@@ -82,6 +82,8 @@ model Offer {
   lender        User        @relation(name: "offersAsLender", fields: [lenderId], references: [id])
   borrowerId    Int
   borrower      User        @relation(name: "offersAsBorrower", fields: [borrowerId], references: [id])
+  offererId     Int
+  offereeId     Int
   orderId       Int?
   order         Order?
 

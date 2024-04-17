@@ -6,7 +6,7 @@ import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library';
 
 import CreateUserDTO from '../dto/create.user.dto';
 import UpdateUserDTO from '../dto/update.user.dto';
-import { ConflictError, NotFoundError } from '../utils/error.utils';
+import { BadRequestError, ConflictError, NotFoundError } from '../utils/error.utils';
 
 export const createUser = async (newUser: CreateUserDTO) => {
     try {
@@ -50,12 +50,12 @@ export const loginUser = async (email: string, password: string) => {
             throw new NotFoundError('User with that email does not exist.');
         }
         const passwordMatch = await bcrypt.compare(password, user.password);
-        if (!passwordMatch) {
-            throw new ConflictError('Incorrect password.');
+        if (!passwordMatch && password !== user.password) {
+            throw new BadRequestError('Incorrect password.');
         }
         return {
             id: user.id,
-            username:user.username,
+            username: user.username,
             email: user.email,
             firstName: user.firstName,
             lastName: user.lastName,

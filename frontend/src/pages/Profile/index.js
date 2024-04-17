@@ -12,6 +12,7 @@ const ProfilePage = () => {
     const [userData, setUserData] = useState({});
 
     const [isEditing, setIsEditing] = useState(false);
+    
     const [profilePictureURL, setProfilePictureURL] = useState(DEFAULT_PROFILE_PICTURE);
 
     useEffect(() => {

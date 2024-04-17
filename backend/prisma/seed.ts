@@ -62,6 +62,8 @@ async function main() {
             listingId: listing1.id,
             lenderId: alice.id,
             borrowerId: bob.id,
+            offererId: alice.id,
+            offereeId: bob.id,
         },
     });
 

@@ -74,6 +74,8 @@ CREATE TABLE "Offer" (
     "listingId" INTEGER NOT NULL,
     "lenderId" INTEGER NOT NULL,
     "borrowerId" INTEGER NOT NULL,
+    "offererId" INTEGER NOT NULL,
+    "offereeId" INTEGER NOT NULL,
     "orderId" INTEGER,
 
     CONSTRAINT "Offer_pkey" PRIMARY KEY ("id")

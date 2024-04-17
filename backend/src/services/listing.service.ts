@@ -99,6 +99,9 @@ export const getUserListings = async (userId: number, listingType?: ListingType,
                 ...(listingType && { listingType: listingType }),
                 ...(listingStatus && { listingStatus: listingStatus }),
             },
+            include: {
+                user: true,
+            },
         });
         return listings;
     } catch (error) {

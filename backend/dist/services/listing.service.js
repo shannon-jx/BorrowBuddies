@@ -104,6 +104,9 @@ const getUserListings = (userId, listingType, listingStatus) => __awaiter(void 0
         }
         const listings = yield prismaclient_utils_1.default.listing.findMany({
             where: Object.assign(Object.assign({ userId: userId }, (listingType && { listingType: listingType })), (listingStatus && { listingStatus: listingStatus })),
+            include: {
+                user: true,
+            },
         });
         return listings;
     }

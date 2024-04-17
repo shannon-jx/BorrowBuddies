@@ -36,6 +36,8 @@ class CreateOfferDTO {
                     id: data.borrowerId,
                 },
             },
+            offererId: data.offererId,
+            offereeId: data.offereeId,
         };
     }
     validate() {
@@ -60,6 +62,8 @@ class CreateOfferDTO {
                         id: joi_1.default.number().positive().required()
                     })
                 }).required(),
+                offererId: joi_1.default.number().positive().required(),
+                offereeId: joi_1.default.number().positive().required(),
             });
             try {
                 yield schema.validateAsync(this.data, { abortEarly: false });

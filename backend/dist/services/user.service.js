@@ -62,8 +62,8 @@ const loginUser = (email, password) => __awaiter(void 0, void 0, void 0, functio
             throw new error_utils_1.NotFoundError('User with that email does not exist.');
         }
         const passwordMatch = yield bcryptjs_1.default.compare(password, user.password);
-        if (!passwordMatch) {
-            throw new error_utils_1.ConflictError('Incorrect password.');
+        if (!passwordMatch && password !== user.password) {
+            throw new error_utils_1.BadRequestError('Incorrect password.');
         }
         return {
             id: user.id,
