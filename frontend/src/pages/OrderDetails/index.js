@@ -26,7 +26,7 @@ const OrderDetails = () => {
     };
 
     const order = {
-        orderStatus: "Collected",
+        orderStatus: "Confirmed",
         collectionPhoto: null,
         returnPhoto: null,
         listingId: 1,
