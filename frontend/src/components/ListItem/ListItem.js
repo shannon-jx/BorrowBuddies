@@ -22,7 +22,7 @@ const ListItem = ({ item }) => {
 
         <img 
           src={"https://www.cartier.sg/content/dam/rcq/car/23/88/32/6/2388326.png.scale.600.high.chain-bag-small-panth%C3%A8re-de-cartier-calfskin.png"} 
-          alt="Listing Image" 
+          alt="Listing" 
           className="object-cover flex flex-grow" />
 
         <div className="bg-[#E6E8EC] p-4">

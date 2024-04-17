@@ -121,8 +121,8 @@ const SearchBar = ({ onSearch, onTabChange }) => {
           </button>
         </div>
         <div className="flex ml-4 border p-1 rounded md:text-xs hidden lg:flex">
-        <button onClick={() => handleTabChange('BORROWER')} className={`px-2 mr-1 py-2 rounded ${selectedTab === 'BORROWER' ? 'bg-gray-200' : ''}`}>Borrower</button>
-        <button onClick={() => handleTabChange('LENDER')} className={`px-2 py-2 mr-1 rounded ${selectedTab === 'LENDER' ? 'bg-gray-200' : ''}`}>Lender</button>
+        <button onClick={() => handleTabChange('LENDER')} className={`px-2 mr-1 py-2 rounded ${selectedTab === 'LENDER' ? 'bg-gray-200' : ''}`}>Borrow</button>
+        <button onClick={() => handleTabChange('BORROWER')} className={`px-2 py-2 mr-1 rounded ${selectedTab === 'BORROWER' ? 'bg-gray-200' : ''}`}>Lend</button>
         <button onClick={() => handleTabChange('VIEW_ALL')} className={`px-2 py-2 rounded ${selectedTab === 'VIEW_ALL' ? 'bg-gray-200' : ''}`}>View All</button>
         </div>
       </div>
