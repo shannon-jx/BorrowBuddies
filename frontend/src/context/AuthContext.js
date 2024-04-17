@@ -9,9 +9,9 @@ export const AuthProvider = ({ children }) => {
         return storedUserData ? JSON.parse(storedUserData) : null;
     });
 
-    const login = (userData) => {
-        setUser(userData);
-        localStorage.setItem("user", JSON.stringify(userData));
+    const login = (user) => {
+        setUser(user.user);
+        localStorage.setItem("user", JSON.stringify(user.user));
     };
 
     const logout = () => {

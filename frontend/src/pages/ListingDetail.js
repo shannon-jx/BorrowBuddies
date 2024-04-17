@@ -59,7 +59,7 @@ function ListingDetail() {
                 const response = await axios.get(`/listings/${id}`);
                 setItem(response.data.listing);
                 if (user) {
-                    setIsOwner(response.data.listing.user.id === user.user.id);
+                    setIsOwner(response.data.listing.user.id === user.id);
                 }
             } catch (error) {
                 setError('Failed to fetch item details');
