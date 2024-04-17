@@ -12,7 +12,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.deleteWishlistItem = exports.getWishlistByUserId = exports.createWishlistItem = void 0;
+exports.deleteWishlistItem = exports.getItemInWishlist = exports.getWishlistByUserId = exports.createWishlistItem = void 0;
 const prismaclient_utils_1 = __importDefault(require("../utils/prismaclient.utils"));
 const client_1 = require("@prisma/client");
 const library_1 = require("@prisma/client/runtime/library");
@@ -81,7 +81,16 @@ const getWishlistByUserId = (userId) => __awaiter(void 0, void 0, void 0, functi
                 userId,
             },
             include: {
-                listing: true,
+                listing: {
+                    include: {
+                        user: {
+                            select: {
+                                id: true,
+                                username: true,
+                            },
+                        },
+                    }
+                }
             },
         });
         return wishlist;
@@ -92,6 +101,38 @@ const getWishlistByUserId = (userId) => __awaiter(void 0, void 0, void 0, functi
     }
 });
 exports.getWishlistByUserId = getWishlistByUserId;
+const getItemInWishlist = (userId, listingId) => __awaiter(void 0, void 0, void 0, function* () {
+    try {
+        const user = yield prismaclient_utils_1.default.user.findUnique({
+            where: {
+                id: userId,
+            },
+        });
+        if (!user) {
+            throw new error_utils_1.NotFoundError(`User with ID ${userId} does not exist.`);
+        }
+        const listing = yield prismaclient_utils_1.default.listing.findUnique({
+            where: {
+                id: listingId,
+            },
+        });
+        if (!listing) {
+            throw new error_utils_1.NotFoundError(`Listing with ID ${listingId} does not exist.`);
+        }
+        const wishlistItem = yield prismaclient_utils_1.default.wishlistItem.findFirst({
+            where: {
+                userId,
+                listingId,
+            },
+        });
+        return wishlistItem !== null ? wishlistItem.id : -1;
+    }
+    catch (error) {
+        console.error(`Error fetching wishlist item for user with ID ${userId} and listing with ID ${listingId}:`, error);
+        throw error;
+    }
+});
+exports.getItemInWishlist = getItemInWishlist;
 const deleteWishlistItem = (wishlistItemId) => __awaiter(void 0, void 0, void 0, function* () {
     try {
         const wishlistItem = yield prismaclient_utils_1.default.wishlistItem.findUnique({

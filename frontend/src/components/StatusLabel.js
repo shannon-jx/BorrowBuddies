@@ -1,15 +1,15 @@
 import React from 'react'
-import { ListingStatus } from '../constants/enums'
+import { ListingStatus } from '../types/enums.ts';
 
 const StatusLabel = (item) => {
 
-    const type = item.item.type;
+    const listingStatus = item.item.listingStatus;
     const getColour = () => {
-        if (type === ListingStatus.AVAILABLE) {
+        if (listingStatus === ListingStatus.AVAILABLE) {
             return "#2DC071";
-        } else if (type === ListingStatus.ON_LOAN) {
+        } else if (listingStatus === ListingStatus.ON_LOAN) {
             return "#23A6F0";
-        } else if (type === ListingStatus.LOOKING_FOR) {
+        } else if (listingStatus === ListingStatus.LOOKING_FOR) {
             return "#23856D";
         } else {
             return "#000000";
@@ -18,7 +18,7 @@ const StatusLabel = (item) => {
 
     return (
         <div className={`flex items-center border px-2 rounded text-white text-xs bg-[${getColour()}]`}>
-            {type}
+            {listingStatus}
         </div>
     )
 }

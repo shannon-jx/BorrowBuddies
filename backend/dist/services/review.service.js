@@ -145,11 +145,10 @@ const getUserReviews = (userId, role) => __awaiter(void 0, void 0, void 0, funct
                 [role === 'reviewee' ? 'revieweeId' : 'reviewerId']: userId,
             },
             include: {
-                order: true,
                 reviewer: {
                     select: {
-                        firstName: true,
-                        lastName: true,
+                        id: true,
+                        username: true,
                     }
                 },
             },

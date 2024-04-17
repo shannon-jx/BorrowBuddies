@@ -70,12 +70,54 @@ export const getWishlistByUserId = async (userId: number) => {
                 userId,
             },
             include: {
-                listing: true,
+                listing: {
+                    include: {
+                        user: {
+                            select: {
+                                id: true,
+                                username: true,
+                            },
+                        },
+                    }
+                }
             },
         });
         return wishlist;
     } catch (error) {
         console.error(`Error fetching wishlist items for user with ID ${userId}:`, error);
+        throw error;
+    }
+}
+
+export const getItemInWishlist = async (userId: number, listingId: number) => {
+    try {
+        const user = await prisma.user.findUnique({
+            where: {
+                id: userId,
+            },
+        });
+        if (!user) {
+            throw new NotFoundError(`User with ID ${userId} does not exist.`);
+        }
+
+        const listing = await prisma.listing.findUnique({
+            where: {
+                id: listingId,
+            },
+        });
+        if (!listing) {
+            throw new NotFoundError(`Listing with ID ${listingId} does not exist.`);
+        }
+
+        const wishlistItem = await prisma.wishlistItem.findFirst({
+            where: {
+                userId,
+                listingId,
+            },
+        });
+        return wishlistItem !== null ? wishlistItem.id : -1;
+    } catch (error) {
+        console.error(`Error fetching wishlist item for user with ID ${userId} and listing with ID ${listingId}:`, error);
         throw error;
     }
 }

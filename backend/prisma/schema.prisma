@@ -82,6 +82,8 @@ model Offer {
   lender        User        @relation(name: "offersAsLender", fields: [lenderId], references: [id])
   borrowerId    Int
   borrower      User        @relation(name: "offersAsBorrower", fields: [borrowerId], references: [id])
+  offererId     Int
+  offereeId     Int
   orderId       Int?
   order         Order?
 
@@ -113,15 +115,16 @@ model Order {
 }
 
 model Review {
-  id         Int     @id @default(autoincrement())
+  id         Int      @id @default(autoincrement())
   rating     Int
   comment    String?
+  createdAt  DateTime @default(now())
   orderId    Int
-  order      Order   @relation(fields: [orderId], references: [id])
+  order      Order    @relation(fields: [orderId], references: [id])
   reviewerId Int
-  reviewer   User    @relation(name: "ReviewsWritten", fields: [reviewerId], references: [id])
+  reviewer   User     @relation(name: "ReviewsWritten", fields: [reviewerId], references: [id])
   revieweeId Int
-  reviewee   User    @relation(name: "ReviewsReceived", fields: [revieweeId], references: [id])
+  reviewee   User     @relation(name: "ReviewsReceived", fields: [revieweeId], references: [id])
 
   @@unique([orderId, reviewerId])
   @@index([revieweeId])
@@ -132,7 +135,7 @@ model WishlistItem {
   addedAt   DateTime @default(now())
   listingId Int
   listing   Listing  @relation(fields: [listingId], references: [id])
-  userId    Int      @unique
+  userId    Int
   user      User     @relation(fields: [userId], references: [id])
 
   @@unique([listingId, userId])

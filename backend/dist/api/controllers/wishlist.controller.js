@@ -49,6 +49,24 @@ router.get('/users/:userId/wishlists', (0, asyncwrapper_utils_1.default)((req, r
     const wishlist = yield (0, wishlist_service_1.getWishlistByUserId)(userId);
     res.status(200).json({ wishlist });
 })));
+router.get('/wishlists/:userId/:listingId', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const userId = parseInt(req.params.userId);
+    const listingId = parseInt(req.params.listingId);
+    try {
+        if (isNaN(userId)) {
+            throw new error_utils_1.BadRequestError('Invalid user ID.');
+        }
+        else if (isNaN(listingId)) {
+            throw new error_utils_1.BadRequestError('Invalid listing ID.');
+        }
+    }
+    catch (error) {
+        console.error('Error parsing user ID or listing ID:', error);
+        throw error;
+    }
+    const wishlistItemId = yield (0, wishlist_service_1.getItemInWishlist)(userId, listingId);
+    res.status(200).json({ wishlistItemId });
+})));
 router.delete('/wishlists/:wishlistItemId', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const wishlistItemId = parseInt(req.params.wishlistItemId);
     try {

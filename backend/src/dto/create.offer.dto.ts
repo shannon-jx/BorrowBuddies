@@ -29,6 +29,8 @@ class CreateOfferDTO {
                     id: data.borrowerId,
                 },
             },
+            offererId: data.offererId,
+            offereeId: data.offereeId,
         }
     }
 
@@ -53,6 +55,8 @@ class CreateOfferDTO {
                     id: Joi.number().positive().required()
                 })
             }).required(),
+            offererId: Joi.number().positive().required(),
+            offereeId: Joi.number().positive().required(),
         });
 
         try {

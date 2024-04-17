@@ -43,7 +43,7 @@ router.get('/listings/borrower', asyncWrapper(async (req: Request, res: Response
 }));
 
 router.get('/listings/categories/:productCategory', asyncWrapper(async (req: Request, res: Response) => {
-    const productCategory = req.params.productCategory.toUpperCase();
+    const productCategory = req.params.productCategory.replace(/-/g, '_').toUpperCase();
     try {
         if (!Object.values(ProductCategory).includes(productCategory as any)) {
             throw new BadRequestError(`Invalid product category. Product category must be one of ${Object.values(ProductCategory)}`);
@@ -57,7 +57,7 @@ router.get('/listings/categories/:productCategory', asyncWrapper(async (req: Req
 }));
 
 router.get('/listings/categories/:productCategory/lender', asyncWrapper(async (req: Request, res: Response) => {
-    const productCategory = req.params.productCategory.toUpperCase();
+    const productCategory = req.params.productCategory.replace(/-/g, '_').toUpperCase();
     try {
         if (!Object.values(ProductCategory).includes(productCategory as any)) {
             throw new BadRequestError(`Invalid product category. Product category must be one of ${Object.values(ProductCategory)}`);
@@ -71,7 +71,7 @@ router.get('/listings/categories/:productCategory/lender', asyncWrapper(async (r
 }));
 
 router.get('/listings/categories/:productCategory/borrower', asyncWrapper(async (req: Request, res: Response) => {
-    const productCategory = req.params.productCategory.toUpperCase();
+    const productCategory = req.params.productCategory.replace(/-/g, '_').toUpperCase();
     try {
         if (!Object.values(ProductCategory).includes(productCategory as any)) {
             throw new BadRequestError(`Invalid product category. Product category must be one of ${Object.values(ProductCategory)}`);

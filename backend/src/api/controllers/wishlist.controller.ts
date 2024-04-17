@@ -1,7 +1,7 @@
 import express, { Request, Response } from "express";
 import asyncWrapper from "../../utils/asyncwrapper.utils";
 
-import { createWishlistItem, deleteWishlistItem, getWishlistByUserId } from "../../services/wishlist.service";
+import { createWishlistItem, deleteWishlistItem, getItemInWishlist, getWishlistByUserId } from "../../services/wishlist.service";
 import { BadRequestError } from "../../utils/error.utils";
 
 const router = express.Router();
@@ -35,6 +35,23 @@ router.get('/users/:userId/wishlists', asyncWrapper(async (req: Request, res: Re
     }
     const wishlist = await getWishlistByUserId(userId);
     res.status(200).json({ wishlist });
+}));
+
+router.get('/wishlists/:userId/:listingId', asyncWrapper(async (req: Request, res: Response) => {
+    const userId = parseInt(req.params.userId);
+    const listingId = parseInt(req.params.listingId);
+    try {
+        if (isNaN(userId)) {
+            throw new BadRequestError('Invalid user ID.');
+        } else if (isNaN(listingId)) {
+            throw new BadRequestError('Invalid listing ID.');
+        }
+    } catch (error) {
+        console.error('Error parsing user ID or listing ID:', error);
+        throw error;
+    }
+    const wishlistItemId = await getItemInWishlist(userId, listingId);
+    res.status(200).json({ wishlistItemId });
 }));
 
 router.delete('/wishlists/:wishlistItemId', asyncWrapper(async (req: Request, res: Response) => {

@@ -28,7 +28,7 @@ class CreateListingDTO {
             postalCode: data.postalCode,
             latitude: latitude,
             longitude: longitude,
-            listingStatus: data.listingStatus.toUpperCase(),
+            listingStatus: data.listingType === client_1.ListingType.LENDER ? client_1.ListingStatus.AVAILABLE : client_1.ListingStatus.LOOKING_FOR,
             user: {
                 connect: {
                     id: data.userId,

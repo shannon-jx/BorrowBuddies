@@ -50,7 +50,7 @@ router.get('/listings/borrower', (0, asyncwrapper_utils_1.default)((req, res) =>
     res.status(200).json({ listings });
 })));
 router.get('/listings/categories/:productCategory', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
-    const productCategory = req.params.productCategory.toUpperCase();
+    const productCategory = req.params.productCategory.replace(/-/g, '_').toUpperCase();
     try {
         if (!Object.values(client_1.ProductCategory).includes(productCategory)) {
             throw new error_utils_1.BadRequestError(`Invalid product category. Product category must be one of ${Object.values(client_1.ProductCategory)}`);
@@ -64,7 +64,7 @@ router.get('/listings/categories/:productCategory', (0, asyncwrapper_utils_1.def
     res.status(200).json({ listings });
 })));
 router.get('/listings/categories/:productCategory/lender', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
-    const productCategory = req.params.productCategory.toUpperCase();
+    const productCategory = req.params.productCategory.replace(/-/g, '_').toUpperCase();
     try {
         if (!Object.values(client_1.ProductCategory).includes(productCategory)) {
             throw new error_utils_1.BadRequestError(`Invalid product category. Product category must be one of ${Object.values(client_1.ProductCategory)}`);
@@ -78,7 +78,7 @@ router.get('/listings/categories/:productCategory/lender', (0, asyncwrapper_util
     res.status(200).json({ listings });
 })));
 router.get('/listings/categories/:productCategory/borrower', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
-    const productCategory = req.params.productCategory.toUpperCase();
+    const productCategory = req.params.productCategory.replace(/-/g, '_').toUpperCase();
     try {
         if (!Object.values(client_1.ProductCategory).includes(productCategory)) {
             throw new error_utils_1.BadRequestError(`Invalid product category. Product category must be one of ${Object.values(client_1.ProductCategory)}`);

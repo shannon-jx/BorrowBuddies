@@ -27,7 +27,7 @@ export const createListing = async (newListing: CreateListingDTO) => {
                 userId: newListing.data.user.connect?.id,
             },
         });
-        if (existingListing) {
+        if (existingListing && existingListing.listingStatus !== ListingStatus.DELETED) {
             throw new ConflictError(`User already has a listing for the item "${newListing.data.itemName}" with the type "${newListing.data.listingType}".`);
         }
 
@@ -98,6 +98,9 @@ export const getUserListings = async (userId: number, listingType?: ListingType,
                 userId: userId,
                 ...(listingType && { listingType: listingType }),
                 ...(listingStatus && { listingStatus: listingStatus }),
+            },
+            include: {
+                user: true,
             },
         });
         return listings;
