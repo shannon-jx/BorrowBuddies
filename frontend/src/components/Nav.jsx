@@ -224,32 +224,22 @@ const Nav = () => {
                                             {openDropdown && (
                                                 <div className="fixed w-48 top-20 right-0 mt-2 bg-white shadow-md p-5 rounded-lg">
                                                     <ul>
-                                                        <div className="flex items-center ml-3">
+                                                        <NavLink to="/profile" className="flex items-center ml-3 py-2 font-normal">
                                                             <img src={MyProfile} alt="My Profile" />
-                                                            <li className="py-2 font-normal ml-4">
-                                                                <NavLink to="/profile">My Profile</NavLink>
-                                                            </li>
-                                                        </div>
-                                                        <div className="flex items-center ml-3">
+                                                            <span className="ml-4">My Profile</span>
+                                                        </NavLink>
+                                                        <NavLink to="/listings" className="flex items-center ml-3 py-2 font-normal">
                                                             <img src={MyListings} alt="My Listings" />
-                                                            <li className="py-2 font-normal ml-4">
-                                                                <NavLink to="/listings">My Listings</NavLink>
-                                                            </li>
-                                                        </div>
-                                                        <div className="flex items-center ml-3">
+                                                            <span className="ml-4">My Listings</span>
+                                                        </NavLink>
+                                                        <NavLink to="/settings" className="flex items-center ml-3 py-2 font-normal">
                                                             <img src={MyOrders} alt="My Orders" />
-                                                            <li className="py-2 font-normal ml-4">
-                                                                <NavLink to="/settings">My Orders</NavLink>
-                                                            </li>
-                                                        </div>
-                                                        <div className="flex items-center ml-3">
+                                                            <span className="ml-4">My Orders</span>
+                                                        </NavLink>
+                                                        <NavLink to="/" onClick={handleLogout} className="flex items-center ml-3 py-2 font-normal">
                                                             <img src={Logout} alt="Logout" />
-                                                            <li className="py-2 font-normal ml-4">
-                                                                <NavLink to="/" onClick={handleLogout}>
-                                                                    Logout
-                                                                </NavLink>
-                                                            </li>
-                                                        </div>
+                                                            <span className="ml-4">Logout</span>
+                                                        </NavLink>
                                                     </ul>
                                                 </div>
                                             )}
