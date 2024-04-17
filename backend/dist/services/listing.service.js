@@ -38,7 +38,7 @@ const createListing = (newListing) => __awaiter(void 0, void 0, void 0, function
                 userId: (_d = newListing.data.user.connect) === null || _d === void 0 ? void 0 : _d.id,
             },
         });
-        if (existingListing) {
+        if (existingListing && existingListing.listingStatus !== client_1.ListingStatus.DELETED) {
             throw new error_utils_1.ConflictError(`User already has a listing for the item "${newListing.data.itemName}" with the type "${newListing.data.listingType}".`);
         }
         yield newListing.validate();
