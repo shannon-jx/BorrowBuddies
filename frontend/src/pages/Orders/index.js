@@ -3,7 +3,6 @@ import gucci from "../../assets/images/gucci.png";
 import { useEffect, useState } from "react";
 import Pagination from "../../components/Pagination";
 import OrderComponent from "../../components/OrderComponent";
-import DialogBox from "../../components/DialogBox";
 import OfferComponent from "../../components/OfferComponent";
 
 function Orders() {
@@ -11,9 +10,9 @@ function Orders() {
   const [lending, setLending] = useState(false);
   const [status, setStatus] = useState("Cancelled");
   const [statusTask, setStatusTask] = useState("");
-  const [viewDialog, setViewDialog] = useState(true);
+  const [viewDialog, setViewDialog] = useState(false);
   const [selectedId, setSelectedId] = useState(null);
-  const [activeTab, setActiveTab] = useState("Orders"); 
+  const [activeTab, setActiveTab] = useState("Orders");
 
   const orderList = [
     {
@@ -473,12 +472,6 @@ function Orders() {
     <div className="fixed top-0 left-0 w-full z-20">
       <Nav />
     </div>
-      {viewDialog && (
-        <DialogBox 
-          id={selectedId} 
-          onClose={handleCloseDialog} 
-        />
-      )}
       <div className="w-[85%] md:w-[70%] flex flex-col pt-14 mt-14">
         <p className="font-semibold lg:text-[40px] md:text-[36px] sm:text-[32px] text-dark-blue">
           My Orders

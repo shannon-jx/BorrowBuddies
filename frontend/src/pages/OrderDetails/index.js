@@ -6,8 +6,29 @@ import CustomButton from "../../components/CustomButton";
 import personImage from '../../assets/images/person.jpg';
 import chatIcon from '../../assets/images/chat.png';
 import arrowIcon from '../../assets/images/right-arrow.png';
+import DialogBox from "../../components/DialogBox";
+import DialogBox2 from "../../components/DialogBox2";
 
 const OrderDetails = () => {
+    const [open, setOpen] = useState(false);
+    const [open2, setOpen2] = useState(false);
+
+    const handleClickToOpen = () => {
+        setOpen(true);
+      };
+    
+      const handleToClose = () => {
+        setOpen(false);
+      };
+    
+      const handleClickToOpen2 = () => {
+        setOpen2(true);
+      };
+    
+      const handleToClose2 = () => {
+        setOpen2(false);
+      };
+
     const user = {
         username: "john_doe",
         email: "john.doe@example.com",
@@ -82,9 +103,10 @@ const OrderDetails = () => {
                             {/* <CustomButton bgColour="#23A6F0" fontColour="#fff" >
                                 Ready to Collect
                             </CustomButton> */}
-                            <CustomButton className="bg-[#23A6F0] text-white" >
+                            <CustomButton className="bg-[#23A6F0] text-white" onClick={handleClickToOpen}>
                                 Ready to Collect
                             </CustomButton>
+                            {open && <DialogBox open={open} onClose={handleToClose}/>}
                             <div className="h-[7px]" />
                             <CustomButton className="bg-[#E74040] text-white" >
                                 Cancel Order

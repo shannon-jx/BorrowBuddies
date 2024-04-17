@@ -254,13 +254,13 @@ const Nav = () => {
                             <div className="flex items-center ml-3">
                               <img src={MyOrders} alt="My Orders" />
                               <li className="py-2 font-normal ml-4">
-                                <NavLink to="/settings">My Orders</NavLink>
+                                <NavLink to="/orders">My Orders</NavLink>
                               </li>
                             </div>
                             <div className="flex items-center ml-3">
                               <img src={Logout} alt="Logout" />
                               <li className="py-2 font-normal ml-4">
-                                <NavLink to="/homepage" onClick={handleLogout}>
+                                <NavLink to="/" onClick={handleLogout}>
                                   Logout
                                 </NavLink>
                               </li>
