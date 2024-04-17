@@ -236,7 +236,7 @@ const Home = () => {
                     </div>
                 </div>
                 <div className="relative z-0">
-                    <Map latitude={latitude} longitude={longitude} zoom={zoom} />
+                    <Map latitude={latitude} longitude={longitude} zoom={zoom} itemList={filteredItems} />
                 </div>
                 <div className="relative w-full h-1/11 bg-black opacity-50 flex justify-center items-center">
                     <img
