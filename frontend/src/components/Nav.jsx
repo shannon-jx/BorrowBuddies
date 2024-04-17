@@ -22,7 +22,7 @@ const Nav = () => {
 
     let Links = [
         { name: "Home", link: "/" },
-        { name: "All Categories", hasSidebar: true },
+        { name: "Categories", hasSidebar: true },
     ];
     let [open, setOpen] = useState(false);
     const [openSidebar, setOpenSidebar] = useState(false);
@@ -103,7 +103,7 @@ const Nav = () => {
                     <div className="fixed top-0 right-0 h-full lg:w-1/3 sm:w-1/2 xs:w-full bg-white p-10">
                         <div className="flex justify-between mb-8">
                             <h1 className="text-xl md:text-2xl lg:text-3xl">
-                                All Categories
+                                Categories
                             </h1>
                             <div className="cursor-pointer">
                                 <ion-icon
@@ -113,6 +113,15 @@ const Nav = () => {
                             </div>
                         </div>
                         <ul className="text-black cursor-pointer">
+                            <li className="py-3 font-normal">
+                                <NavLink
+                                    to="/"
+                                    className="text-black hover:text-turquoise duration-500"
+                                    onClick={toggleSidebar}
+                                >
+                                    All Items
+                                </NavLink>
+                            </li>
                             {Object.values(ProductCategory).map((category, index) => (
                                 <li key={index} className="py-3 font-normal">
                                     <NavLink
@@ -120,6 +129,7 @@ const Nav = () => {
                                             .toLowerCase()
                                             .replace(/_/g, "-")}`}
                                         className="text-black hover:text-turquoise duration-500"
+                                        onClick={toggleSidebar}
                                     >
                                         {category.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()).join(' ')}
                                     </NavLink>
@@ -255,7 +265,7 @@ const Nav = () => {
                     <div className="fixed top-0 right-0 h-full lg:w-1/3 sm:w-1/2 xs:w-full bg-white p-10 z-200">
                         <div className="flex justify-between mb-8 z-100">
                             <h1 className="text-xl md:text-2xl lg:text-3xl">
-                                All Categories
+                                Categories
                             </h1>
                             <div className="cursor-pointer">
                                 <ion-icon
@@ -265,6 +275,15 @@ const Nav = () => {
                             </div>
                         </div>
                         <ul className="text-black cursor-pointer">
+                            <li className="py-3 font-normal">
+                                <NavLink
+                                    to="/"
+                                    className="text-black hover:text-turquoise duration-500"
+                                    onClick={toggleSidebar}
+                                >
+                                    All Items
+                                </NavLink>
+                            </li>
                             {Object.values(ProductCategory).map((category, index) => (
                                 <li key={index} className="py-3 font-normal">
                                     <NavLink
@@ -272,6 +291,7 @@ const Nav = () => {
                                             .toLowerCase()
                                             .replace(/_/g, "-")}`}
                                         className="text-black hover:text-turquoise duration-500"
+                                        onClick={toggleSidebar}
                                     >
                                         {category.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()).join(' ')}
                                     </NavLink>

@@ -36,7 +36,8 @@ const Home = () => {
     useEffect(() => {
         const fetchListings = async () => {
             try {
-                const response = await axios.get('/listings');
+                const endpoint = category ? `/listings/categories/${category}` : '/listings';
+                const response = await axios.get(endpoint);
                 setItemList(response.data.listings);
                 setFilteredItems(response.data.listings);
             } catch (error) {
