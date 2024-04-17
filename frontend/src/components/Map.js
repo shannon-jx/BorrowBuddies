@@ -1,9 +1,11 @@
-import React, { useRef, useEffect, useState } from "react";
-import maplibregl from "maplibre-gl";
-import "maplibre-gl/dist/maplibre-gl.css";
-import "./Map.css";
 import "@maptiler/geocoding-control/maplibregl";
 import "@maptiler/geocoding-control/style.css";
+import maplibregl from "maplibre-gl";
+import "maplibre-gl/dist/maplibre-gl.css";
+import React, { useEffect, useRef, useState } from "react";
+import { DEFAULT_PROFILE_PICTURE } from "../constants/constants";
+import { ListingStatus } from "../types/enums.ts";
+import "./Map.css";
 
 export default function Map({ defaultLatitude, defaultLongitude }) {
     //default state
@@ -26,7 +28,7 @@ export default function Map({ defaultLatitude, defaultLongitude }) {
             type: ListingStatus.AVAILABLE,
             description: "Listing 1",
             images: [
-                "https://cdn.iconscout.com/icon/free/png-256/free-avatar-370-456322.png?f=webp",
+                DEFAULT_PROFILE_PICTURE,
             ],
             pricePerDay: 12,
             user: { username: "johnnytan22" },
@@ -41,7 +43,7 @@ export default function Map({ defaultLatitude, defaultLongitude }) {
             type: ListingStatus.LOOKING_FOR,
             description: "Listing 2",
             images: [
-                "https://cdn.iconscout.com/icon/free/png-256/free-avatar-370-456322.png?f=webp",
+                DEFAULT_PROFILE_PICTURE,
             ],
             pricePerDay: 46,
             user: { username: "jamiekohdf" },
@@ -56,7 +58,7 @@ export default function Map({ defaultLatitude, defaultLongitude }) {
             type: ListingStatus.ITEM_FOUND,
             description: "Listing 3",
             images: [
-                "https://cdn.iconscout.com/icon/free/png-256/free-avatar-370-456322.png?f=webp",
+                DEFAULT_PROFILE_PICTURE,
             ],
             pricePerDay: 89,
             user: { username: "wendyliu23" },
@@ -71,7 +73,7 @@ export default function Map({ defaultLatitude, defaultLongitude }) {
             type: ListingStatus.ON_LOAN,
             description: "Listing 4",
             images: [
-                "https://cdn.iconscout.com/icon/free/png-256/free-avatar-370-456322.png?f=webp",
+                DEFAULT_PROFILE_PICTURE,
             ],
             pricePerDay: 23,
             user: { username: "kayliegond3" },
@@ -86,7 +88,7 @@ export default function Map({ defaultLatitude, defaultLongitude }) {
             type: ListingStatus.LOOKING_FOR,
             description: "Listing 5",
             images: [
-                "https://cdn.iconscout.com/icon/free/png-256/free-avatar-370-456322.png?f=webp",
+                DEFAULT_PROFILE_PICTURE,
             ],
             pricePerDay: 45,
             user: { username: "tanweeyin3" },
@@ -101,7 +103,7 @@ export default function Map({ defaultLatitude, defaultLongitude }) {
             type: ListingStatus.AVAILABLE,
             description: "Listing 6",
             images: [
-                "https://cdn.iconscout.com/icon/free/png-256/free-avatar-370-456322.png?f=webp",
+                DEFAULT_PROFILE_PICTURE,
             ],
             pricePerDay: 56,
             user: { username: "sakfero" },
@@ -116,7 +118,7 @@ export default function Map({ defaultLatitude, defaultLongitude }) {
             type: ListingStatus.LOOKING_FOR,
             description: "Listing 7",
             images: [
-                "https://cdn.iconscout.com/icon/free/png-256/free-avatar-370-456322.png?f=webp",
+                DEFAULT_PROFILE_PICTURE,
             ],
             pricePerDay: 76,
             user: { username: "salkfdje" },
@@ -131,7 +133,7 @@ export default function Map({ defaultLatitude, defaultLongitude }) {
             type: ListingStatus.EXPIRED,
             description: "Listing 8",
             images: [
-                "https://cdn.iconscout.com/icon/free/png-256/free-avatar-370-456322.png?f=webp",
+                DEFAULT_PROFILE_PICTURE,
             ],
             pricePerDay: 12,
             user: { username: "janetan324" },
@@ -146,7 +148,7 @@ export default function Map({ defaultLatitude, defaultLongitude }) {
             type: ListingStatus.ON_LOAN,
             description: "Listing 9",
             images: [
-                "https://cdn.iconscout.com/icon/free/png-256/free-avatar-370-456322.png?f=webp",
+                DEFAULT_PROFILE_PICTURE,
             ],
             pricePerDay: 12,
             user: { username: "janetan324" },

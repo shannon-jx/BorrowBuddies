@@ -1,5 +1,6 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
+import axios from "../api/axios.js";
 import Logo from "../assets/images/BBLogo.png";
 import Heart from "../assets/images/Heart.png";
 import MyOrders from "../assets/images/briefcase.png";
@@ -9,10 +10,11 @@ import Hamburger from "../assets/images/hamburger.png";
 import Logout from "../assets/images/log-out.png";
 import Chat from "../assets/images/message-circle.png";
 import MyProfile from "../assets/images/user.png";
+import { DEFAULT_PROFILE_PICTURE } from "../constants/constants.js";
 import { useAuth } from "../context/AuthContext";
+import { ProductCategory } from "../types/enums.ts";
 import Avatar from "./Avatar";
 import Button from "./Button";
-import { ProductCategory } from "../types/enums.ts";
 
 const Nav = () => {
 
@@ -24,9 +26,14 @@ const Nav = () => {
         { name: "Home", link: "/" },
         { name: "Categories", hasSidebar: true },
     ];
+
     let [open, setOpen] = useState(false);
+
     const [openSidebar, setOpenSidebar] = useState(false);
+
     const [openDropdown, setOpenDropdown] = useState(false);
+
+    const [profilePictureURL, setProfilePictureURL] = useState(DEFAULT_PROFILE_PICTURE);
 
     const toggleSidebar = () => {
         setOpenSidebar(!openSidebar);
@@ -39,6 +46,19 @@ const Nav = () => {
     const openDropDown = () => {
         setOpenDropdown(!openDropdown);
     };
+
+    useEffect(() => {
+        const fetchUserData = async () => {
+            if (!user) return;
+            try {
+                const imageResponse = await axios.get(`/images/users/${user.id}`);
+                console.log("imageResponse", imageResponse);
+                setProfilePictureURL(imageResponse.data.image);
+            } catch (error) {
+            }
+        };
+        fetchUserData();
+    }, [user]);
 
     if (!user) {
         return (
@@ -141,6 +161,7 @@ const Nav = () => {
             </div>
         );
     } else {
+
         return (
             <div className="shadow-md w-full fixed top-0 left-0 font-poppins font-semibold">
                 <div className="md:flex items-center bg-dark-blue py-4 md:px-10 px-7">
@@ -216,7 +237,7 @@ const Nav = () => {
                                             <div className="lg:mr-10">
                                                 <Avatar
                                                     className="bg-white w-12 h-12 rounded-full object-cover shadow"
-                                                    src={user.profilePicture}
+                                                    src={profilePictureURL}
                                                     alt="Profile"
                                                 />
                                             </div>

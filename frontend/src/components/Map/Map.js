@@ -5,7 +5,8 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import React, { useEffect, useRef, useState } from "react";
 import ReactDOMServer from "react-dom/server";
 import { useNavigate } from "react-router-dom";
-import { ListingStatus, ListingType } from "../../types/enums.ts";
+import { DEFAULT_PROFILE_PICTURE } from "../../constants/constants.js";
+import { ListingType } from "../../types/enums.ts";
 import Avatar from "../Avatar";
 import HeartButton from "../HeartButton";
 import StatusLabel from "../StatusLabel";
@@ -29,7 +30,7 @@ export default function Map({ latitude, longitude, newZoom, itemList }) {
 
     useEffect(() => {
         // if (map.current) return; // stops map from intializing more than once
-        
+
         console.log(itemList);
 
         map.current = new maplibregl.Map({
@@ -80,7 +81,7 @@ export default function Map({ latitude, longitude, newZoom, itemList }) {
                             <Avatar
                                 src={
                                     item.images[0] ??
-                                    "https://cdn.iconscout.com/icon/free/png-256/free-avatar-370-456322.png?f=webp"
+                                    DEFAULT_PROFILE_PICTURE
                                 }
                                 className="mr-2"
                             />

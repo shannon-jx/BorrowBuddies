@@ -3,6 +3,7 @@ import axios from "../../api/axios.js";
 import Nav from "../../components/Nav";
 import { useAuth } from "../../context/AuthContext";
 import { Gender } from "../../types/enums.ts";
+import { DEFAULT_PROFILE_PICTURE } from "../../constants/constants.js";
 
 const ProfilePage = () => {
 
@@ -11,7 +12,7 @@ const ProfilePage = () => {
     const [userData, setUserData] = useState({});
 
     const [isEditing, setIsEditing] = useState(false);
-    const [profilePictureURL, setProfilePictureURL] = useState("http://www.gravatar.com/avatar/?d=mp");
+    const [profilePictureURL, setProfilePictureURL] = useState(DEFAULT_PROFILE_PICTURE);
 
     useEffect(() => {
         const fetchUserData = async () => {
@@ -29,7 +30,6 @@ const ProfilePage = () => {
                 console.error("User has no profile picture:", error);
             }
         };
-
         fetchUserData();
     }, [user]);
 
@@ -64,7 +64,7 @@ const ProfilePage = () => {
     const handleDeleteProfilePicture = async () => {
         try {
             await axios.delete(`/images/users/${user.id}`);
-            setProfilePictureURL("http://www.gravatar.com/avatar/?d=mp");
+            setProfilePictureURL(DEFAULT_PROFILE_PICTURE);
         } catch (error) {
             console.error("Failed to delete profile picture:", error);
         }
@@ -101,7 +101,7 @@ const ProfilePage = () => {
                             {isEditing && (
                                 <>
                                     <div className="mt-8 md:ml-96">
-                                        {profilePictureURL !== "http://www.gravatar.com/avatar/?d=mp" ? (
+                                        {profilePictureURL !== DEFAULT_PROFILE_PICTURE ? (
                                             <button className="mt-2 bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded" onClick={handleDeleteProfilePicture}>
                                                 Delete Profile Picture
                                             </button>

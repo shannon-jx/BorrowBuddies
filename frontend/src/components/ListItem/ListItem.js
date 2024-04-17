@@ -1,8 +1,9 @@
+import { useNavigate } from 'react-router-dom';
+import { DEFAULT_PROFILE_PICTURE } from "../../constants/constants";
 import Avatar from "../Avatar";
 import HeartButton from "../HeartButton";
-import "./ListItem.css";
 import StatusLabel from "../StatusLabel";
-import { useNavigate } from 'react-router-dom';
+import "./ListItem.css";
 
 const ListItem = ({ item }) => {
   const navigate = useNavigate();
@@ -36,7 +37,7 @@ const ListItem = ({ item }) => {
           <div className="text-sm ml-1">{item.condition}</div>
         </div>
         <div className="flex flex-row items-center py-[3px] mt-2">
-          <Avatar src={item.images[0] ?? "https://cdn.iconscout.com/icon/free/png-256/free-avatar-370-456322.png?f=webp"} className="mr-2" />
+          <Avatar src={item.images[0] ?? DEFAULT_PROFILE_PICTURE} className="mr-2" />
           <div className="text-[10px] text-gray-500">{item.user.username}</div>
         </div>
         <div className="text-end font-bold text-[12px]">
