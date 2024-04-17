@@ -29,8 +29,12 @@ function BorrowingRequest({ existingData = null }) {
     existingData ? existingData.coordinates : null
   );
   const [error, setError] = useState("");
-  const componentTypeSubmit = existingData ? "Confirm Changes" : "Create Listing";
-  const listingType = existingData ? "Edit Your Borrow Listing" : "What are you lending?";
+  const componentTypeSubmit = existingData
+    ? "Confirm Changes"
+    : "Create Listing";
+  const listingType = existingData
+    ? "Edit Your Borrow Listing"
+    : "What are you borrowing?";
 
   // Other hooks
   const fileInputRef = useRef();
