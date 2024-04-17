@@ -1,0 +1,42 @@
+[
+    {
+      "ProductCategory": "ELECTRONICS_GADGETS",
+      "CategoryName": "Electronic and Gadgets"
+    },
+    {
+      "ProductCategory": "WOMEN_FASHION",
+      "CategoryName": "Women's Fashion"
+    },
+    {
+      "ProductCategory": "MEN_FASHION",
+      "CategoryName": "Men's Fashion"
+    },
+    {
+      "ProductCategory": "LUXURY",
+      "CategoryName": "Luxury"
+    },
+    {
+      "ProductCategory": "AUDIO",
+      "CategoryName": "Audio"
+    },
+    {
+      "ProductCategory": "VIDEO_GAMING",
+      "CategoryName": "Video Gaming"
+    },
+    {
+      "ProductCategory": "FURNITURE_HOME_LIVING",
+      "CategoryName": "Furniture and Home Living"
+    },
+    {
+      "ProductCategory": "SPORTS_EQUIPMENT",
+      "CategoryName": "Sports Equipment"
+    },
+    {
+      "ProductCategory": "PET_SUPPLIES",
+      "CategoryName": "Pet Supplies"
+    },
+    {
+      "ProductCategory": "OTHERS",
+      "CategoryName": "Others"
+    }
+  ]

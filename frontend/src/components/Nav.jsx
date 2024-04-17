@@ -15,6 +15,7 @@ import Close from "../assets/images/close.png";
 import Avatar from "./Avatar";
 import { AuthContext } from "../context/AuthContext";
 import { useAuth } from "../context/AuthContext";
+import RequestTypeDialog from "./RequestTypeDialog"
 
 const Nav = () => {
   let Links = [
@@ -25,6 +26,7 @@ const Nav = () => {
   const [openSidebar, setOpenSidebar] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [openDropdown, setOpenDropdown] = useState(false);
+  const [openDialog, setOpenDialog] = useState(false);
   const { user } = useAuth();
 
   const categories = [
@@ -42,6 +44,11 @@ const Nav = () => {
 
   const toggleSidebar = () => {
     setOpenSidebar(!openSidebar);
+  };
+
+  const toggleDialog = () => {
+    console.log("toggle dialog");
+    setOpenDialog(!openDialog);
   };
 
   const handleLogout = () => {
@@ -69,6 +76,9 @@ const Nav = () => {
   if (!user) {
     return (
       <div className="shadow-md w-full fixed top-0 left-0 font-poppins font-semibold">
+        {openDialog && (
+          <RequestTypeDialog onClose={toggleDialog} />
+        )}
         <div className="md:flex items-center bg-dark-blue py-4 md:px-10 px-7">
           {openSidebar && (
             <div
@@ -119,7 +129,7 @@ const Nav = () => {
                   Login
                 </a>
               </li>
-              <div className="md:ml-4">
+              <div onClick={toggleDialog} className="md:ml-4">
                 <Button>Create Listing</Button>
               </div>
             </div>
