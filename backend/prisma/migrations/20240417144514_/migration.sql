@@ -184,9 +184,6 @@ CREATE INDEX "Review_revieweeId_idx" ON "Review"("revieweeId");
 CREATE UNIQUE INDEX "Review_orderId_reviewerId_key" ON "Review"("orderId", "reviewerId");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "WishlistItem_userId_key" ON "WishlistItem"("userId");
-
--- CreateIndex
 CREATE INDEX "WishlistItem_listingId_userId_idx" ON "WishlistItem"("listingId", "userId");
 
 -- CreateIndex

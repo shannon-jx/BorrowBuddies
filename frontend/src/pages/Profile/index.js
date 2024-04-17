@@ -12,7 +12,7 @@ const ProfilePage = () => {
     const [userData, setUserData] = useState({});
 
     const [isEditing, setIsEditing] = useState(false);
-    
+
     const [profilePictureURL, setProfilePictureURL] = useState(DEFAULT_PROFILE_PICTURE);
 
     useEffect(() => {
@@ -120,7 +120,7 @@ const ProfilePage = () => {
                         {/* First Name */}
                         <div>
                             <p className="font-medium text-gray-500">First Name</p>
-                            <p className="font-semibold text-black text-3xl mb-[20px]">
+                            <div className="font-semibold text-black text-3xl mb-[20px]">
                                 {isEditing ? (
                                     <input
                                         className="border border-gray-300 rounded px-2 py-1"
@@ -132,13 +132,13 @@ const ProfilePage = () => {
                                 ) : (
                                     userData.firstName
                                 )}
-                            </p>
+                            </div>
                         </div>
 
                         {/* Last Name */}
                         <div>
                             <p className="font-medium text-gray-500">Last Name</p>
-                            <p className="font-medium text-black text-xl mb-[20px]">
+                            <div className="font-medium text-black text-xl mb-[20px]">
                                 {isEditing ? (
                                     <input
                                         className="border border-gray-300 rounded px-2 py-1"
@@ -150,13 +150,13 @@ const ProfilePage = () => {
                                 ) : (
                                     userData.lastName
                                 )}
-                            </p>
+                            </div>
                         </div>
 
                         {/* Birthday */}
                         <div>
                             <p className="font-medium text-gray-500">Birthday</p>
-                            <p className="font-medium text-black text-xl mb-[20px]">
+                            <div className="font-medium text-black text-xl mb-[20px]">
                                 {isEditing ? (
                                     <input
                                         type="date"
@@ -167,13 +167,13 @@ const ProfilePage = () => {
                                 ) : (
                                     new Date(userData.birthday).toLocaleDateString('en-UK', { year: 'numeric', month: 'long', day: 'numeric' })
                                 )}
-                            </p>
+                            </div>
                         </div>
 
                         {/* Gender */}
                         <div>
                             <p className="font-medium text-gray-500">Gender</p>
-                            <p className="font-medium text-black text-xl mb-[20px]">
+                            <div className="font-medium text-black text-xl mb-[20px]">
                                 {isEditing ? (
                                     <select
                                         value={userData.gender}
@@ -193,13 +193,13 @@ const ProfilePage = () => {
                                         {userData.gender ? userData.gender.split('_').map(word => word.charAt(0) + word.slice(1).toLowerCase()).join(' ') : 'N/A'}
                                     </p>
                                 )}
-                            </p>
+                            </div>
                         </div>
 
                         {/* Contact Number */}
                         <div>
                             <p className="font-medium text-gray-500">Contact Number</p>
-                            <p className="font-medium text-black text-xl mb-[20px]">
+                            <div className="font-medium text-black text-xl mb-[20px]">
                                 {isEditing ? (
                                     <input
                                         className="border border-gray-300 rounded px-2 py-1"
@@ -214,7 +214,7 @@ const ProfilePage = () => {
                                 ) : (
                                     userData.contactNumber
                                 )}
-                            </p>
+                            </div>
                         </div>
                     </div>
 

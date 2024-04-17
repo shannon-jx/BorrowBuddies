@@ -29,7 +29,6 @@ const Login = ({ setRegister }) => {
     const handleSubmit = async (values, { setSubmitting }) => {
         try {
             const response = await axios.post('/users/login', values);
-            console.log('Server Response:', response);
             setServerError('');
             setRegister(false);
             login(response.data);

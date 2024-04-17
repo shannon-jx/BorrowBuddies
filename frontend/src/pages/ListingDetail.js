@@ -1,24 +1,22 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from 'react-router-dom';
-import axios from "../api/axios.js";
-
 import { BsChat } from "react-icons/bs";
 import { CiDeliveryTruck, CiLocationOn } from "react-icons/ci";
 import { IoIosArrowBack } from "react-icons/io";
-import { IoBagHandleOutline, IoHeartOutline } from "react-icons/io5";
+import { IoBagHandleOutline, IoHeart, IoHeartOutline } from "react-icons/io5";
 import { VscWorkspaceTrusted } from "react-icons/vsc";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from 'react-router-dom';
+import axios from "../api/axios.js";
 
 import Nav from "../components/Nav.jsx";
+import StatusLabel from "../components/StatusLabel.js";
 
 import pic from "../assets/images/auth_background.png";
 import skater from "../assets/images/skater.png";
 import Carousel from "../components/Carousel";
-import { ListingStatus } from "../types/enums.ts";
 import { useAuth } from "../context/AuthContext.js";
+import { ListingStatus } from "../types/enums.ts";
 
 const slides1 = [skater, skater, pic, pic, pic];
-const defaultButtonColour = "#FFFFFF";
 
 function ListingDetail() {
 
@@ -36,20 +34,9 @@ function ListingDetail() {
 
     const [isOwner, setIsOwner] = useState(false);
 
-    const [currSlideIndex, setCurrSlideIndex] = useState(0);
+    const [wishlistItemId, setWishlistItemId] = useState(-1);
 
-    const getButtonColour = (status) => {
-        switch (status) {
-            case ListingStatus.LOOKING_FOR:
-                return "bg-dark-turquoise";
-            case ListingStatus.ON_LOAN:
-                return "bg-light-blue";
-            case ListingStatus.AVAILABLE:
-                return "bg-green";
-            default:
-                return defaultButtonColour;
-        }
-    };
+    const [currSlideIndex, setCurrSlideIndex] = useState(0);
 
     useEffect(() => {
         const fetchItem = async () => {
@@ -60,6 +47,13 @@ function ListingDetail() {
                 setItem(response.data.listing);
                 if (user) {
                     setIsOwner(response.data.listing.user.id === user.id);
+                    try {
+                        const wishlistResponse = await axios.get(`/wishlists/${user.id}/${response.data.listing.id}`);
+                        setWishlistItemId(wishlistResponse.data.wishlistItemId);
+                    } catch (error) {
+                        console.error('Error checking wishlist status:', error);
+                        setWishlistItemId(-1);
+                    }
                 }
             } catch (error) {
                 setError('Failed to fetch item details');
@@ -68,9 +62,26 @@ function ListingDetail() {
                 setIsLoading(false);
             }
         };
-
         fetchItem();
     }, [id, user]);
+
+    const handleWishlistToggle = async () => {
+        if (wishlistItemId === -1) {
+            try {
+                const response = await axios.post('/wishlists', { userId: user.id, listingId: item.id });
+                setWishlistItemId(response.data.wishlistItem.id);
+            } catch (error) {
+                console.error('Error adding to wishlist:', error);
+            }
+        } else {
+            try {
+                await axios.delete(`/wishlists/${wishlistItemId}`);
+                setWishlistItemId(-1);
+            } catch (error) {
+                console.error('Error removing from wishlist:', error);
+            }
+        }
+    };
 
     if (isLoading) {
         return <div>Loading...</div>;
@@ -84,7 +95,6 @@ function ListingDetail() {
         return <div>Item not found.</div>;
     }
 
-    const buttonColour = getButtonColour(item.listingStatus);
     const isBorrowingDetail = [ListingStatus.ON_LOAN, ListingStatus.AVAILABLE].includes(item.listingStatus);
 
     return (
@@ -129,17 +139,23 @@ function ListingDetail() {
 
                     <div className="flex justify-center items-center w-[80%] md:pr-10 lg:pr-0">
                         <div className="flex flex-col mt-5">
-                            <button
-                                className={`w-[110px] inline-flex justify-center pt-1 pb-1 cursor-default rounded-lg font-poppins text-[12px] text-white ${buttonColour}`}
-                            >
-                                {item.listingStatus}
-                            </button>
+                            <div className="w-[70px] h-10 inline-flex justify-center pt-1 pb-1">
+                                <StatusLabel item={item} />
+                            </div>
                             <div className="flex flex-row pt-5">
                                 <p className="text-[24px] font-semibold font-poppins">
                                     {item.itemName}
                                 </p>
-                                {isBorrowingDetail && (
-                                    <IoHeartOutline color="#F43F5E" className="bg-pink rounded-[10px] w-[30px] h-[30px] p-[5px] items-end sm:ml-2 md:ml-5 lg:ml-8" />
+                                {user && (
+                                    !isOwner && (
+                                        <div className="ml-3 mt-0.5 cursor-pointer" onClick={handleWishlistToggle}>
+                                            {wishlistItemId !== -1 ? (
+                                                <IoHeart color="#F43F5E" className="text-3xl" />
+                                            ) : (
+                                                <IoHeartOutline color="#A5A5A5" className="text-3xl" />
+                                            )}
+                                        </div>
+                                    )
                                 )}
                             </div>
                             <p className="text-dark-grey font-semibold font-poppins text-[16px]">

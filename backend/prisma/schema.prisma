@@ -135,7 +135,7 @@ model WishlistItem {
   addedAt   DateTime @default(now())
   listingId Int
   listing   Listing  @relation(fields: [listingId], references: [id])
-  userId    Int      @unique
+  userId    Int
   user      User     @relation(fields: [userId], references: [id])
 
   @@unique([listingId, userId])

@@ -29,9 +29,6 @@ export default function Map({ latitude, longitude, newZoom, itemList }) {
     const navigate = useNavigate();
 
     useEffect(() => {
-        // if (map.current) return; // stops map from intializing more than once
-
-        console.log(itemList);
 
         map.current = new maplibregl.Map({
             container: mapContainer.current,
