@@ -8,6 +8,7 @@ import chatIcon from '../../assets/images/chat.png';
 import arrowIcon from '../../assets/images/right-arrow.png';
 import { BorrowerOrderDetailsActions, LenderOrderDetailsActions } from "./OrderDetailsActions";
 
+
 const OrderDetails = () => {
     const user = {
         id: 1,
@@ -25,7 +26,7 @@ const OrderDetails = () => {
     };
 
     const order = {
-        orderStatus: "Collected",
+        orderStatus: "Confirmed",
         collectionPhoto: null,
         returnPhoto: null,
         listingId: 1,

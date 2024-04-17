@@ -1,0 +1,16 @@
+{
+    "steps": [
+        {
+            "header": "1. Inspect the Item Before Returning",
+            "text": "Examine the item thoroughly to ensure it is in the same condition as when you borrowed it. Check for any signs of damage, wear, or discrepancies compared to the initial condition."
+        },
+        {
+            "header": "2. Take Clear Photos of the Item",
+            "text": "Before returning the item, take clear, well-lit photos from multiple angles to document its current condition."
+        },
+        {
+            "header": "3. Upload the Return Condition Images",
+            "text": "Upload the photos you've just taken on the next screen. This step is crucial to verify the item's condition before returning it."
+        }
+    ]
+}

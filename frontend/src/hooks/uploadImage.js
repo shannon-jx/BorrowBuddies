@@ -1,5 +1,9 @@
-const uploadImage = () => {
+import React, { useRef, useState } from 'react';
+import { IoImagesOutline } from 'react-icons/io5';
+
+const UploadImage = () => {
     const fileInputRef = useRef();
+    const [images, setImages] = useState([]);
   
     // Uploading Files
     const handleFiles = (event) => {
@@ -67,4 +71,5 @@ const uploadImage = () => {
       </div>
     );
   };
-  
+
+  export default UploadImage;
