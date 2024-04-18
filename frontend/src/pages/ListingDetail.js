@@ -60,6 +60,10 @@ function ListingDetail() {
         setIsOfferDialogOpen(false);
     };
 
+    const handleChat = () => {
+        navigate(`/chat/${item.user.id}/${id}`)
+    };
+
     useEffect(() => {
         const fetchItem = async () => {
             setIsLoading(true);
@@ -187,7 +191,8 @@ function ListingDetail() {
                                             <>
                                                 <div className="flex flex-row w-full">
                                                     <button
-                                                        className="flex flex-row text-[14px] mt-7 rounded-[20px] text-dark-blue font-semibold bg-light-grey pb-2 pt-2 pl-7 pr-7 md:pl-10 md:pr-10">
+                                                        className="flex flex-row text-[14px] mt-7 rounded-[20px] text-dark-blue font-semibold bg-light-grey pb-2 pt-2 pl-7 pr-7 md:pl-10 md:pr-10"
+                                                        onClick={handleChat}>
                                                         <BsChat
                                                             color="#252B42"
                                                             size={"1rem"}

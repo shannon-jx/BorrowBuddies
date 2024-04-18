@@ -75,6 +75,13 @@ const OrderDetails = () => {
         setOpenReview(false);
     }
 
+    const handleChat = () => {
+        const userId = order.offer.lender.id !== user.id
+            ? order.offer.lender.id
+            : order.offer.borrower.id;
+        navigate(`/chat/${userId}/${id}`);
+    }
+
     if (isLoading) {
         return <LoadingSpinner />
     }
@@ -137,7 +144,10 @@ const OrderDetails = () => {
                                         </CustomButton>
                                     </div>
                                 }
-                                <CustomButton className="bg-[#F3F3F3] text-[#252B42] border border-[#252B42] h-[35px] flex flex-row justify-center items-center mx-[5px]" >
+                                <CustomButton 
+                                    className="bg-[#F3F3F3] text-[#252B42] border border-[#252B42] h-[35px] flex flex-row justify-center items-center mx-[5px]" 
+                                    onClick={handleChat}
+                                >
                                     <img src={chatIcon} alt="Chat Icon" width={14} height={8} />
                                     <span className="pl-[5px] pt-[2px]">Chat</span>
                                 </CustomButton>
