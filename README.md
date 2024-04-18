@@ -219,6 +219,21 @@ npm run build
 npx prisma db seed
 npm start
 ```
+For a full reset:
+```powershell
+psql -U postgres
+DROP DATABASE borrowbuddies;
+CREATE DATABASE borrowbuddies;
+```
+```bash
+# navigate to backend/prisma/migrations and delete all files in the folder
+cd backend
+npx prisma migrate dev
+# just press enter when asked for a migration name
+npm run build
+npx prisma db seed
+npm start
+```
 If there have been changes to the backend but not the database:
 ```bash
 cd backend
