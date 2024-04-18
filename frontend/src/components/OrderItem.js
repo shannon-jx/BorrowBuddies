@@ -14,6 +14,10 @@ function OrderItem({ order, onItemClick }) {
                 return "bg-red";
             case OrderStatus.COMPLETED:
                 return "bg-blue";
+            case OrderStatus.COLLECTED:
+                return "bg-blue-400";
+            case OrderStatus.RETURNED:
+                return "bg-gray-400";
             default:
                 return "";
         }
