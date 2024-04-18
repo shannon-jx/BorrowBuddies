@@ -23,10 +23,11 @@ const createReview = (data) => __awaiter(void 0, void 0, void 0, function* () {
         const orderId = parseInt(data.orderId);
         const reviewerId = parseInt(data.reviewerId);
         if (isNaN(orderId)) {
-            throw new error_utils_1.BadRequestError('Invalid order ID.');
+            throw new error_utils_1.BadRequestError('Failed to submit review. Invalid order ID.');
+            ;
         }
         else if (isNaN(reviewerId)) {
-            throw new error_utils_1.BadRequestError('Invalid reviewer ID.');
+            throw new error_utils_1.BadRequestError('Failed to submit review. Invalid reviewer ID.');
         }
         const order = yield prismaclient_utils_1.default.order.findUnique({
             where: {
@@ -34,10 +35,10 @@ const createReview = (data) => __awaiter(void 0, void 0, void 0, function* () {
             },
         });
         if (!order) {
-            throw new error_utils_1.NotFoundError(`Order with ID ${data.orderId} does not exist.`);
+            throw new error_utils_1.NotFoundError('Failed to submit review. Order does not exist.');
         }
         else if (order.orderStatus === client_1.OrderStatus.CONFIRMED) {
-            throw new error_utils_1.BadRequestError(`Order with ID ${data.orderId} has not been collected yet.`);
+            throw new error_utils_1.BadRequestError('Failed to submit review. Order is not yet completed.');
         }
         const reviewer = yield prismaclient_utils_1.default.user.findUnique({
             where: {
@@ -45,13 +46,13 @@ const createReview = (data) => __awaiter(void 0, void 0, void 0, function* () {
             },
         });
         if (!reviewer) {
-            throw new error_utils_1.NotFoundError(`Reviewer with ID ${data.reviewerId} does not exist.`);
+            throw new error_utils_1.NotFoundError('Failed to submit review. Reviewer\'s account does not exist.');
         }
         else if (reviewer.accountStatus !== 'ACTIVE') {
-            throw new error_utils_1.ConflictError(`Reviewer with ID ${data.reviewerId} is banned.`);
+            throw new error_utils_1.ConflictError('Failed to submit review. Reviewer\'s account is not active.');
         }
         else if (reviewer.id !== order.borrowerId && reviewer.id !== order.lenderId) {
-            throw new error_utils_1.BadRequestError(`Reviewer with ID ${data.reviewerId} is not involved in order with ID ${data.orderId}.`);
+            throw new error_utils_1.BadRequestError('Failed to submit review. You are not involved in this order.');
         }
         const revieweeId = order.borrowerId === reviewer.id ? order.lenderId : order.borrowerId;
         const reviewee = yield prismaclient_utils_1.default.user.findUnique({
@@ -60,10 +61,10 @@ const createReview = (data) => __awaiter(void 0, void 0, void 0, function* () {
             },
         });
         if (!reviewee) {
-            throw new error_utils_1.NotFoundError(`Reviewee with ID ${revieweeId} does not exist.`);
+            throw new error_utils_1.NotFoundError('Failed to submit review. Reviewee\'s account does not exist.');
         }
         if (reviewer.id === reviewee.id) {
-            throw new error_utils_1.BadRequestError(`Reviewer and reviewee cannot be the same user.`);
+            throw new error_utils_1.BadRequestError('Failed to submit review. You cannot review yourself.');
         }
         const newReview = new create_review_dto_1.default(Object.assign(Object.assign({}, data), { revieweeId }));
         yield newReview.validate();
@@ -75,7 +76,7 @@ const createReview = (data) => __awaiter(void 0, void 0, void 0, function* () {
     catch (error) {
         console.error('Error creating review:', error);
         if (error instanceof library_1.PrismaClientKnownRequestError && error.code === 'P2002') {
-            throw new error_utils_1.ConflictError(`Review already exists for order with ID ${data.orderId} and reviewer with ID ${data.reviewerId}.`);
+            throw new error_utils_1.ConflictError('Failed to submit review. You\'ve already submitted a review for this order.');
         }
         throw error;
     }

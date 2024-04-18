@@ -11,9 +11,9 @@ export const createReview = async (data: any) => {
         const orderId = parseInt(data.orderId);
         const reviewerId = parseInt(data.reviewerId);
         if (isNaN(orderId)) {
-            throw new BadRequestError('Invalid order ID.');
+            throw new BadRequestError('Failed to submit review. Invalid order ID.');
         } else if (isNaN(reviewerId)) {
-            throw new BadRequestError('Invalid reviewer ID.');
+            throw new BadRequestError('Failed to submit review. Invalid reviewer ID.');
         }
 
         const order = await prisma.order.findUnique({
@@ -22,9 +22,9 @@ export const createReview = async (data: any) => {
             },
         });
         if (!order) {
-            throw new NotFoundError(`Order with ID ${data.orderId} does not exist.`);
+            throw new NotFoundError('Failed to submit review. Order does not exist.');
         } else if (order.orderStatus === OrderStatus.CONFIRMED) {
-            throw new BadRequestError(`Order with ID ${data.orderId} has not been collected yet.`);
+            throw new BadRequestError('Failed to submit review. Order is not yet completed.');
         }
 
         const reviewer = await prisma.user.findUnique({
@@ -33,11 +33,11 @@ export const createReview = async (data: any) => {
             },
         });
         if (!reviewer) {
-            throw new NotFoundError(`Reviewer with ID ${data.reviewerId} does not exist.`);
+            throw new NotFoundError('Failed to submit review. Reviewer\'s account does not exist.');
         } else if (reviewer.accountStatus !== 'ACTIVE') {
-            throw new ConflictError(`Reviewer with ID ${data.reviewerId} is banned.`);
+            throw new ConflictError('Failed to submit review. Reviewer\'s account is not active.');
         } else if (reviewer.id !== order.borrowerId && reviewer.id !== order.lenderId) {
-            throw new BadRequestError(`Reviewer with ID ${data.reviewerId} is not involved in order with ID ${data.orderId}.`);
+            throw new BadRequestError('Failed to submit review. You are not involved in this order.');
         }
 
         const revieweeId = order.borrowerId === reviewer.id ? order.lenderId : order.borrowerId;
@@ -47,11 +47,11 @@ export const createReview = async (data: any) => {
             },
         });
         if (!reviewee) {
-            throw new NotFoundError(`Reviewee with ID ${revieweeId} does not exist.`);
+            throw new NotFoundError('Failed to submit review. Reviewee\'s account does not exist.');
         }
 
         if (reviewer.id === reviewee.id) {
-            throw new BadRequestError(`Reviewer and reviewee cannot be the same user.`);
+            throw new BadRequestError('Failed to submit review. You cannot review yourself.');
         }
 
         const newReview = new CreateReviewDTO({
@@ -66,7 +66,7 @@ export const createReview = async (data: any) => {
     } catch (error) {
         console.error('Error creating review:', error);
         if (error instanceof PrismaClientKnownRequestError && error.code === 'P2002') {
-            throw new ConflictError(`Review already exists for order with ID ${data.orderId} and reviewer with ID ${data.reviewerId}.`);
+            throw new ConflictError('Failed to submit review. You have already reviewed this order.');
         }
         throw error;
     };
