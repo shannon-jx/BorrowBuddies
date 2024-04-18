@@ -7,6 +7,7 @@ import Avatar from "../Avatar";
 import StatusLabel from "../StatusLabel";
 import WishlistButton from '../WishlistButton.js';
 import "./ListItem.css";
+import { DEFAULT_LISTING_PICTURE } from '../../constants/constants';
 
 
 const ListItem = ({ item }) => {
@@ -21,7 +22,6 @@ const ListItem = ({ item }) => {
         const fetchUserData = async () => {
             try {
                 const imageResponse = await axios.get(`/images/users/${item.user.id}`);
-                console.log("imageResponse", imageResponse);
                 setProfilePictureURL(imageResponse.data.image);
             } catch (error) {
             }
@@ -42,7 +42,7 @@ const ListItem = ({ item }) => {
 
             <div className="cursor-pointer" onClick={handleClick}>
                 <img
-                    src={"https://www.cartier.sg/content/dam/rcq/car/23/88/32/6/2388326.png.scale.600.high.chain-bag-small-panth%C3%A8re-de-cartier-calfskin.png"}
+                    src={DEFAULT_LISTING_PICTURE}
                     alt="Listing"
                     className="object-cover flex flex-grow" />
 

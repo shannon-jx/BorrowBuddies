@@ -33,7 +33,7 @@ const Nav = () => {
     const [openSidebar, setOpenSidebar] = useState(false);
 
     const [openDropdown, setOpenDropdown] = useState(false);
-  const [openDialog, setOpenDialog] = useState(false);
+    const [openDialog, setOpenDialog] = useState(false);
 
     const [profilePictureURL, setProfilePictureURL] = useState(DEFAULT_PROFILE_PICTURE);
 
@@ -41,10 +41,13 @@ const Nav = () => {
         setOpenSidebar(!openSidebar);
     };
 
-  const toggleDialog = () => {
-    console.log("toggle dialog");
-    setOpenDialog(!openDialog);
-  };
+    const toggleDialog = () => {
+        setOpenDialog(!openDialog);
+    };
+
+    const handleUnauthClick = () => {
+        navigate('/login');
+    };
 
     const handleLogout = () => {
         logout();
@@ -59,7 +62,6 @@ const Nav = () => {
             if (!user) return;
             try {
                 const imageResponse = await axios.get(`/images/users/${user.id}`);
-                console.log("imageResponse", imageResponse);
                 setProfilePictureURL(imageResponse.data.image);
             } catch (error) {
             }
@@ -70,10 +72,7 @@ const Nav = () => {
     if (!user) {
         return (
             <div className="shadow-md w-full fixed top-0 left-0 font-poppins font-semibold">
-                {openDialog && (
-          <RequestTypeDialog onClose={toggleDialog} />
-        )}
-        <div className="md:flex items-center bg-dark-blue py-4 md:px-10 px-7">
+                <div className="md:flex items-center bg-dark-blue py-4 md:px-10 px-7">
                     {openSidebar && (
                         <div
                             className="fixed top-0 left-0 md:w-3/4 h-full bg-black opacity-50 z-1"
@@ -123,9 +122,9 @@ const Nav = () => {
                                     Login
                                 </a>
                             </li>
-                            <div onClick={toggleDialog} className="md:ml-4">
+                            <a href="/login" className="md:ml-4">
                                 <Button>Create Listing</Button>
-                            </div>
+                            </a>
                         </div>
                     </ul>
                 </div>
@@ -174,12 +173,12 @@ const Nav = () => {
 
         return (
             <div className="shadow-md w-full fixed top-0 left-0 font-poppins font-semibold">
+                {openDialog && (
+                    <RequestTypeDialog onClose={toggleDialog} />
+                )}
                 <div className="md:flex items-center bg-dark-blue py-4 md:px-10 px-7">
                     {openSidebar && (
-                        <div
-                            className="fixed top-0 left-0 w-3/4 h-full bg-black opacity-50 z-0"
-                            onClick={toggleSidebar}
-                        ></div>
+                        <div className="fixed top-0 left-0 w-3/4 h-full bg-black opacity-0 z-0" onClick={toggleSidebar}></div>
                     )}
                     <img
                         src={Logo}
@@ -219,7 +218,7 @@ const Nav = () => {
                             ))}
                         </div>
                         <div className="md:flex items-center justify-between xl:ml-64">
-                            <div className="xl:ml-20 md:my-0 my-7">
+                            <div onClick={toggleDialog} className="xl:ml-20 md:my-0 my-7">
                                 <Button>Create Listing</Button>
                             </div>
                             <div className="flex justify-between">

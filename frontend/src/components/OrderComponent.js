@@ -6,7 +6,6 @@ function OrderComponent({ orderList, itemsPerPage, currentPage, handleItemClick 
   const startIndex = (currentPage - 1) * itemsPerPage;
   const endIndex = currentPage * itemsPerPage;
   const itemsToShow = orderList.slice(startIndex, endIndex);
-  console.log(itemsToShow);
 
   return (
     <>

@@ -9,7 +9,6 @@ function OfferComponent({
   const startIndex = (currentPage - 1) * itemsPerPage;
   const endIndex = currentPage * itemsPerPage;
   const itemsToShow = orderList.slice(startIndex, endIndex);
-  console.log(itemsToShow);
 
   const statusStyles = (currentStatus) => {
     switch (currentStatus) {

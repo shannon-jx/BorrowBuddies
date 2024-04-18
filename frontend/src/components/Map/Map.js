@@ -5,7 +5,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import React, { useEffect, useRef, useState } from "react";
 import ReactDOMServer from "react-dom/server";
 import { useNavigate } from "react-router-dom";
-import { DEFAULT_PROFILE_PICTURE } from "../../constants/constants.js";
+import { DEFAULT_PROFILE_PICTURE, DEFAULT_LISTING_PICTURE } from "../../constants/constants.js";
 import { ListingType } from "../../types/enums.ts";
 import Avatar from "../Avatar";
 import StatusLabel from "../StatusLabel";
@@ -65,7 +65,7 @@ export default function Map({ latitude, longitude, newZoom, itemList }) {
 
                     <img
                         src={
-                            "https://www.cartier.sg/content/dam/rcq/car/23/88/32/6/2388326.png.scale.600.high.chain-bag-small-panth%C3%A8re-de-cartier-calfskin.png"
+                            DEFAULT_LISTING_PICTURE
                         }
                         alt="Listing"
                         className="object-cover flex flex-grow"
