@@ -22,11 +22,9 @@ const Home = () => {
     const [currentPage, setCurrentPage] = useState(1);
 
     function revertCategoryFormat(formattedCategory) {
-        // Replace hyphens with spaces
         if (formattedCategory && formattedCategory !== "") {
             const stringWithSpaces = formattedCategory.replace(/-/g, " ");
 
-            // Capitalize words
             const originalCategory = stringWithSpaces
                 .toLowerCase()
                 .split(" ")

@@ -142,11 +142,17 @@ export const getUserOffers = async (userId: number, role: 'lender' | 'borrower')
                 where: {
                     lenderId: userId,
                 },
+                include: {
+                    listing: true,
+                },
             });
         } else {
             offers = await prisma.offer.findMany({
                 where: {
                     borrowerId: userId,
+                },
+                include: {
+                    listing: true,
                 },
             });
         }

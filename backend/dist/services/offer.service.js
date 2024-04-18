@@ -155,12 +155,18 @@ const getUserOffers = (userId, role) => __awaiter(void 0, void 0, void 0, functi
                 where: {
                     lenderId: userId,
                 },
+                include: {
+                    listing: true,
+                },
             });
         }
         else {
             offers = yield prismaclient_utils_1.default.offer.findMany({
                 where: {
                     borrowerId: userId,
+                },
+                include: {
+                    listing: true,
                 },
             });
         }
