@@ -60,9 +60,11 @@ export const BorrowerOrderDetailsActions = ({ order, fetchOrderData }) => {
                         Ready to Collect
                     </CustomButton>
                     <div className="h-[7px]" />
-                    <CustomButton className="bg-[#E74040] text-white" onClick={handleCancelOrder}>
-                        Cancel Order
-                    </CustomButton>
+                    <div onClick={handleCancelOrder}>
+                        <CustomButton className="bg-[#E74040] text-white">
+                            Cancel Order
+                        </CustomButton>
+                    </div>
                 </>
             ) : order.orderStatus === OrderStatus.COLLECTED ? (
                 <CustomButton className="bg-blue text-white" onClick={handleClickToOpen2}>
