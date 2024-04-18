@@ -110,7 +110,7 @@ const Listings = () => {
                 <div className="flex justify-between items-start">
                     <div className="mt-4 ml-32 flex flex-col items-center lg:block">
                         <img
-                            className="w-213 h-213 rounded-full object-cover shadow-lg"
+                            className="w-[150px] h-[150px] rounded-full object-cover shadow-lg"
                             src={profilePictureURL}
                             alt="Profile"
                         />
@@ -144,7 +144,7 @@ const Listings = () => {
                             )}
                         </div>
                     </div>
-                    <div className="md:mr-20 md:ml-20 p-8 md:p-20 w-full border border-gray-300 rounded-lg bg-white shadow-md">
+                    <div className="md:mr-20 md:ml-20 p-8 md:p-20 w-[70%] border border-gray-300 rounded-lg bg-white shadow-md">
                         {activeTab === Tab.Listings ? (
                             <div>
                                 <div className="text-xl md:text-3xl font-bold">Listings</div>

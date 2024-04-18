@@ -51,7 +51,7 @@ const SearchBar = ({ onSearch, onTabChange }) => {
     };
 
     return (
-        <div className="flex justify-center">
+        <div className="flex justify-center p-2">
             <div className="fixed z-[-1] flex items-center p-2 bg-white shadow-md rounded">
                 <div className="flex items-center">
                     <div className="flex items-center border rounded py-0">
