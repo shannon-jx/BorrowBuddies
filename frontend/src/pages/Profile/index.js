@@ -4,6 +4,7 @@ import Nav from "../../components/Nav";
 import { useAuth } from "../../context/AuthContext";
 import { Gender } from "../../types/enums.ts";
 import { DEFAULT_PROFILE_PICTURE } from "../../constants/constants.js";
+import LoadingSpinner from "../../components/Loading/Loading.js";
 
 const ProfilePage = () => {
 
@@ -103,10 +104,22 @@ const ProfilePage = () => {
             setError("Failed to convert date to ISO.");
         }
     }
-    
+
+    useEffect(() => {
+      if (isLoading) {
+        const timeout = setTimeout(() => {
+          window.location.reload();
+        }, 1000);
+  
+        return () => clearTimeout(timeout);
+      }
+    }, [isLoading]);
+
     if (isLoading) {
-        return <div>Loading...</div>;
+        return <LoadingSpinner/>;
     }
+
+    
 
     return (
         <div>

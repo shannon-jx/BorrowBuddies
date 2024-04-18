@@ -116,7 +116,7 @@ const Nav = () => {
                                 </li>
                             ))}
                         </div>
-                        <div className="md:flex items-center justify-between md:ml-20 xl:ml-128">
+                        <div className="md:flex items-center justify-between md:ml-20 lg:ml-[400px] xl:ml-[900px] ">
                             <li className="ml-auto ld:text-base md:my-0 my-7">
                                 <a href="/login" className="text-white hover:text-turquoise">
                                     Login
@@ -217,7 +217,7 @@ const Nav = () => {
                                 </li>
                             ))}
                         </div>
-                        <div className="md:flex items-center justify-between xl:ml-64">
+                        <div className="md:flex items-center justify-between lg:ml-[100px] xl:ml-[400px]">
                             <div onClick={toggleDialog} className="xl:ml-20 md:my-0 my-7">
                                 <Button>Create Listing</Button>
                             </div>
