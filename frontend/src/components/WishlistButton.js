@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { IoHeart, IoHeartOutline } from "react-icons/io5";
 import { useAuth } from '../context/AuthContext.js';
 import axios from "../api/axios.js";
+import { toast } from 'react-toastify';
 
 const WishlistButton = ({ item }) => {
 
@@ -36,6 +37,7 @@ const WishlistButton = ({ item }) => {
             try {
                 const response = await axios.post('/wishlists', { userId: user.id, listingId: item.id });
                 setWishlistItemId(response.data.wishlistItem.id);
+                toast.success('Item added to wishlist!');
             } catch (error) {
                 console.error('Error adding to wishlist:', error);
             }
@@ -43,6 +45,7 @@ const WishlistButton = ({ item }) => {
             try {
                 await axios.delete(`/wishlists/${wishlistItemId}`);
                 setWishlistItemId(-1);
+                toast.error('Item removed from wishlist!');
             } catch (error) {
                 console.error('Error removing from wishlist:', error);
             }

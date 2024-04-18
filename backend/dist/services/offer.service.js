@@ -19,7 +19,7 @@ const library_1 = require("@prisma/client/runtime/library");
 const error_utils_1 = require("../utils/error.utils");
 const order_service_1 = require("./order.service");
 const createOffer = (newOffer) => __awaiter(void 0, void 0, void 0, function* () {
-    var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k, _l, _m, _o, _p, _q, _r;
+    var _a, _b, _c, _d, _e, _f;
     try {
         const listing = yield prismaclient_utils_1.default.listing.findUnique({
             where: {
@@ -30,61 +30,58 @@ const createOffer = (newOffer) => __awaiter(void 0, void 0, void 0, function* ()
             },
         });
         if (!listing || listing.listingStatus === client_1.ListingStatus.DELETED) {
-            throw new error_utils_1.NotFoundError(`The listing with ID ${(_b = newOffer.data.listing.connect) === null || _b === void 0 ? void 0 : _b.id} does not exist or has been deleted.`);
+            throw new error_utils_1.NotFoundError('Unable to create offer. Listing no longer exists.');
         }
         else if (listing.listingStatus === client_1.ListingStatus.ITEM_FOUND) {
-            throw new error_utils_1.ConflictError(`The listing with ID ${(_c = newOffer.data.listing.connect) === null || _c === void 0 ? void 0 : _c.id} has already been found.`);
+            throw new error_utils_1.ConflictError('Unable to create offer. Item has already been found.');
         }
         const lender = yield prismaclient_utils_1.default.user.findUnique({
             where: {
-                id: (_d = newOffer.data.lender.connect) === null || _d === void 0 ? void 0 : _d.id,
+                id: (_b = newOffer.data.lender.connect) === null || _b === void 0 ? void 0 : _b.id,
             },
         });
         if (!lender) {
-            throw new error_utils_1.NotFoundError(`Lender with ID ${(_e = newOffer.data.lender.connect) === null || _e === void 0 ? void 0 : _e.id} does not exist.`);
+            throw new error_utils_1.NotFoundError('Unable to create offer. Lender\'s account does not exist.');
         }
         else if (lender.accountStatus !== client_1.AccountStatus.ACTIVE) {
-            throw new error_utils_1.ConflictError(`Lender with ID ${(_f = newOffer.data.lender.connect) === null || _f === void 0 ? void 0 : _f.id} is banned.`);
-        }
-        else if (listing.user.id !== ((_g = newOffer.data.lender.connect) === null || _g === void 0 ? void 0 : _g.id)) {
-            throw new error_utils_1.ConflictError(`Lender with ID ${(_h = newOffer.data.lender.connect) === null || _h === void 0 ? void 0 : _h.id} is not the owner of the listing with ID ${(_j = newOffer.data.listing.connect) === null || _j === void 0 ? void 0 : _j.id}.`);
+            throw new error_utils_1.ConflictError('Unable to create offer. Lender is banned.');
         }
         const borrower = yield prismaclient_utils_1.default.user.findUnique({
             where: {
-                id: (_k = newOffer.data.borrower.connect) === null || _k === void 0 ? void 0 : _k.id,
+                id: (_c = newOffer.data.borrower.connect) === null || _c === void 0 ? void 0 : _c.id,
             },
         });
         if (!borrower) {
-            throw new error_utils_1.NotFoundError(`Borrower with ID ${(_l = newOffer.data.borrower.connect) === null || _l === void 0 ? void 0 : _l.id} does not exist.`);
+            throw new error_utils_1.NotFoundError('Unable to create offer. Borrower\'s account does not exist.');
         }
         else if (borrower.accountStatus !== client_1.AccountStatus.ACTIVE) {
-            throw new error_utils_1.ConflictError(`Borrower with ID ${(_m = newOffer.data.borrower.connect) === null || _m === void 0 ? void 0 : _m.id} is banned.`);
+            throw new error_utils_1.ConflictError('');
         }
         else if (lender.id === borrower.id) {
-            throw new error_utils_1.ConflictError(`Lender and borrower cannot be the same user.`);
+            throw new error_utils_1.ConflictError('Unable to create offer. Lender and borrower cannot be the same user.');
         }
         if (newOffer.data.offererId !== lender.id && newOffer.data.offererId !== borrower.id) {
-            throw new error_utils_1.ConflictError(`Offerer with ID ${newOffer.data.offererId} is neither the lender nor borrower.`);
+            throw new error_utils_1.ConflictError('Unable to create offer. Offerer is neither the lender nor borrower.');
         }
         else if (newOffer.data.offereeId !== lender.id && newOffer.data.offereeId !== borrower.id) {
-            throw new error_utils_1.ConflictError(`Offeree with ID ${newOffer.data.offereeId} is neither the lender nor borrower.`);
+            throw new error_utils_1.ConflictError('Unable to create offer. Offeree is neither the lender nor borrower.');
         }
         else if (newOffer.data.offererId === newOffer.data.offereeId) {
-            throw new error_utils_1.ConflictError(`Offerer and offeree cannot be the same user.`);
+            throw new error_utils_1.ConflictError('Unable to create offer. Offerer and offeree cannot be the same user.');
         }
         const existingOffer = yield prismaclient_utils_1.default.offer.findFirst({
             where: {
-                listingId: (_o = newOffer.data.listing.connect) === null || _o === void 0 ? void 0 : _o.id,
-                borrowerId: (_p = newOffer.data.borrower.connect) === null || _p === void 0 ? void 0 : _p.id,
+                listingId: (_d = newOffer.data.listing.connect) === null || _d === void 0 ? void 0 : _d.id,
+                borrowerId: (_e = newOffer.data.borrower.connect) === null || _e === void 0 ? void 0 : _e.id,
                 offerStatus: client_1.OfferStatus.PENDING,
             },
         });
         if (existingOffer) {
-            throw new error_utils_1.ConflictError(`User already has a pending offer for the listing with ID ${(_q = newOffer.data.listing.connect) === null || _q === void 0 ? void 0 : _q.id}.`);
+            throw new error_utils_1.ConflictError('Unable to create offer. You still have a pending offer for this listing.');
         }
         const overlappingOrders = yield prismaclient_utils_1.default.order.findMany({
             where: {
-                listingId: (_r = newOffer.data.listing.connect) === null || _r === void 0 ? void 0 : _r.id,
+                listingId: (_f = newOffer.data.listing.connect) === null || _f === void 0 ? void 0 : _f.id,
                 orderStatus: {
                     in: [client_1.OrderStatus.CONFIRMED, client_1.OrderStatus.COLLECTED],
                 },
@@ -99,7 +96,7 @@ const createOffer = (newOffer) => __awaiter(void 0, void 0, void 0, function* ()
             },
         });
         if (overlappingOrders.length > 0) {
-            throw new error_utils_1.ConflictError(`There are overlapping orders for the listing within the requested date range.`);
+            throw new error_utils_1.ConflictError('Unable to create offer. Listing is already booked during the selected dates.');
         }
         yield newOffer.validate();
         const offer = yield prismaclient_utils_1.default.offer.create({

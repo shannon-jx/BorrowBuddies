@@ -7,6 +7,7 @@ import Nav from "../../components/Nav";
 import Pagination from "../../components/Pagination";
 import SearchBar from "../../components/SearchBar/SearchBar";
 import axios from "../../api/axios";
+import { ToastContainer } from "react-toastify";
 
 const Home = () => {
 
@@ -226,6 +227,7 @@ const Home = () => {
 
     return (
         <div>
+            <ToastContainer position="top-right" autoClose={1000} />
             <div className="flex flex-col min-h-screen overflow-y-auto">
                 <div className="sticky top-0 z-10">
                     <Nav />

@@ -7,11 +7,14 @@ import { IoIosArrowBack } from "react-icons/io";
 import { IoBagHandleOutline } from "react-icons/io5";
 import { VscWorkspaceTrusted } from "react-icons/vsc";
 import { useNavigate, useParams } from 'react-router-dom';
+import { ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 import pic from "../assets/images/auth_background.png";
 import skater from "../assets/images/skater.png";
 import Carousel from "../components/Carousel";
 import Nav from "../components/Nav.jsx";
+import OfferDialog from "../components/OfferDialog/OfferDialog.js";
 import StatusLabel from "../components/StatusLabel.js";
 import WishlistButton from "../components/WishlistButton.js";
 import { useAuth } from "../context/AuthContext.js";
@@ -38,12 +41,22 @@ function ListingDetail() {
 
     const [open, setOpen] = useState(false);
 
+    const [isOfferDialogOpen, setIsOfferDialogOpen] = useState(false);
+
     const handleClickToOpen = () => {
         setOpen(true);
     };
 
     const handleToClose = () => {
         setOpen(false);
+    };
+
+    const handleOpenOfferDialog = () => {
+        setIsOfferDialogOpen(true);
+    };
+
+    const handleCloseOfferDialog = () => {
+        setIsOfferDialogOpen(false);
     };
 
     useEffect(() => {
@@ -81,6 +94,16 @@ function ListingDetail() {
 
     return (
         <>
+            <ToastContainer position="top-right" />
+            {isOfferDialogOpen && (
+                <OfferDialog
+                    listingId={id}
+                    ownerId={item.user.id}
+                    listingType={item.listingType}
+                    isOpen={isOfferDialogOpen}
+                    onClose={handleCloseOfferDialog}
+                />
+            )}
             <div className="fixed z-20">
                 <Nav />
             </div>
@@ -167,7 +190,8 @@ function ListingDetail() {
                                     ) : (
                                         <>
                                             <div className="flex flex-row w-full">
-                                                <button className="flex flex-row text-[14px] mt-7 rounded-[20px] text-dark-blue font-semibold bg-light-grey pb-2 pt-2 pl-7 pr-7 md:pl-10 md:pr-10">
+                                                <button
+                                                    className="flex flex-row text-[14px] mt-7 rounded-[20px] text-dark-blue font-semibold bg-light-grey pb-2 pt-2 pl-7 pr-7 md:pl-10 md:pr-10">
                                                     <BsChat
                                                         color="#252B42"
                                                         size={"1rem"}
@@ -175,7 +199,9 @@ function ListingDetail() {
                                                     />
                                                     Chat
                                                 </button>
-                                                <button className="ml-5 flex flex-row text-[14px] mt-7 rounded-[20px] text-white font-semibold bg-dark-blue pb-2 pt-2 pl-10 pr-10 md:pl-20 md:pr-20">
+                                                <button
+                                                    onClick={handleOpenOfferDialog}
+                                                    className="ml-5 flex flex-row text-[14px] mt-7 rounded-[20px] text-white font-semibold bg-dark-blue pb-2 pt-2 pl-10 pr-10 md:pl-20 md:pr-20">
                                                     <IoBagHandleOutline
                                                         color="#FFFFFF"
                                                         size={"1rem"}

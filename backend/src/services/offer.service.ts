@@ -19,9 +19,9 @@ export const createOffer = async (newOffer: CreateOfferDTO) => {
             },
         });
         if (!listing || listing.listingStatus === ListingStatus.DELETED) {
-            throw new NotFoundError(`The listing with ID ${newOffer.data.listing.connect?.id} does not exist or has been deleted.`);
+            throw new NotFoundError('Unable to create offer. Listing no longer exists.');
         } else if (listing.listingStatus === ListingStatus.ITEM_FOUND) {
-            throw new ConflictError(`The listing with ID ${newOffer.data.listing.connect?.id} has already been found.`);
+            throw new ConflictError('Unable to create offer. Item has already been found.');
         }
 
         const lender = await prisma.user.findUnique({
@@ -30,11 +30,9 @@ export const createOffer = async (newOffer: CreateOfferDTO) => {
             },
         });
         if (!lender) {
-            throw new NotFoundError(`Lender with ID ${newOffer.data.lender.connect?.id} does not exist.`);
+            throw new NotFoundError('Unable to create offer. Lender\'s account does not exist.');
         } else if (lender.accountStatus !== AccountStatus.ACTIVE) {
-            throw new ConflictError(`Lender with ID ${newOffer.data.lender.connect?.id} is banned.`);
-        } else if (listing.user.id !== newOffer.data.lender.connect?.id) {
-            throw new ConflictError(`Lender with ID ${newOffer.data.lender.connect?.id} is not the owner of the listing with ID ${newOffer.data.listing.connect?.id}.`);
+            throw new ConflictError('Unable to create offer. Lender is banned.');
         }
 
         const borrower = await prisma.user.findUnique({
@@ -43,19 +41,19 @@ export const createOffer = async (newOffer: CreateOfferDTO) => {
             },
         });
         if (!borrower) {
-            throw new NotFoundError(`Borrower with ID ${newOffer.data.borrower.connect?.id} does not exist.`);
+            throw new NotFoundError('Unable to create offer. Borrower\'s account does not exist.');
         } else if (borrower.accountStatus !== AccountStatus.ACTIVE) {
-            throw new ConflictError(`Borrower with ID ${newOffer.data.borrower.connect?.id} is banned.`);
+            throw new ConflictError('');
         } else if (lender.id === borrower.id) {
-            throw new ConflictError(`Lender and borrower cannot be the same user.`);
+            throw new ConflictError('Unable to create offer. Lender and borrower cannot be the same user.');
         }
 
         if (newOffer.data.offererId !== lender.id && newOffer.data.offererId !== borrower.id) {
-            throw new ConflictError(`Offerer with ID ${newOffer.data.offererId} is neither the lender nor borrower.`);
+            throw new ConflictError('Unable to create offer. Offerer is neither the lender nor borrower.');
         } else if (newOffer.data.offereeId !== lender.id && newOffer.data.offereeId !== borrower.id) {
-            throw new ConflictError(`Offeree with ID ${newOffer.data.offereeId} is neither the lender nor borrower.`);
+            throw new ConflictError('Unable to create offer. Offeree is neither the lender nor borrower.');
         } else if (newOffer.data.offererId === newOffer.data.offereeId) {
-            throw new ConflictError(`Offerer and offeree cannot be the same user.`);
+            throw new ConflictError('Unable to create offer. Offerer and offeree cannot be the same user.');
         }
 
         const existingOffer = await prisma.offer.findFirst({
@@ -66,7 +64,7 @@ export const createOffer = async (newOffer: CreateOfferDTO) => {
             },
         });
         if (existingOffer) {
-            throw new ConflictError(`User already has a pending offer for the listing with ID ${newOffer.data.listing.connect?.id}.`);
+            throw new ConflictError('Unable to create offer. You still have a pending offer for this listing.');
         }
 
         const overlappingOrders = await prisma.order.findMany({
@@ -86,7 +84,7 @@ export const createOffer = async (newOffer: CreateOfferDTO) => {
             },
         });
         if (overlappingOrders.length > 0) {
-            throw new ConflictError(`There are overlapping orders for the listing within the requested date range.`);
+            throw new ConflictError('Unable to create offer. Listing is already booked during the selected dates.');
         }
 
         await newOffer.validate();
