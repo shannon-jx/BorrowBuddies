@@ -237,7 +237,7 @@ const Nav = () => {
                     </NavLink>
                   </li>
                   <li>
-                    <NavLink to="/chat">
+                    <NavLink to="/chat/0/0">
                       <img src={Chat} alt="Chat" />
                     </NavLink>
                   </li>
