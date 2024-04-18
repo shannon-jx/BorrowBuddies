@@ -26,8 +26,10 @@ function Orders() {
 
   const fetchOrders = useCallback(async () => {
     try {
-      const pathSegment = borrowing ? 'borrower' : 'lender';
-      const response = await axios.get(`/users/${user.id}/orders/${pathSegment}`);
+      const pathSegment = borrowing ? "borrower" : "lender";
+      const response = await axios.get(
+        `/users/${user.id}/orders/${pathSegment}`
+      );
       setOrderList(response.data.orders);
       console.log("Orders", response.data.orders);
     } catch (error) {
@@ -37,8 +39,10 @@ function Orders() {
 
   const fetchOffers = useCallback(async () => {
     try {
-      const pathSegment = borrowing ? 'borrower' : 'lender';
-      const response = await axios.get(`/users/${user.id}/offers/${pathSegment}`);
+      const pathSegment = borrowing ? "borrower" : "lender";
+      const response = await axios.get(
+        `/users/${user.id}/offers/${pathSegment}`
+      );
       setOfferList(response.data.offers);
       console.log("Offers", response.data.offers);
     } catch (error) {
@@ -125,13 +129,17 @@ function Orders() {
             <div className="flex mt-4 mr-auto border rounded-lg">
               <button
                 onClick={() => setActiveTab("Orders")}
-                className={`mr-4 px-4 py-2 rounded-lg ${activeTab === "Orders" ? "bg-gray-200" : ""}`}
+                className={`mr-4 px-4 py-2 rounded-lg ${
+                  activeTab === "Orders" ? "bg-gray-200" : ""
+                }`}
               >
                 Orders
               </button>
               <button
                 onClick={() => setActiveTab("Offers")}
-                className={`px-4 py-2 rounded-lg ${activeTab === "Offers" ? "bg-gray-200" : ""}`}
+                className={`px-4 py-2 rounded-lg ${
+                  activeTab === "Offers" ? "bg-gray-200" : ""
+                }`}
               >
                 Offers
               </button>
@@ -139,19 +147,34 @@ function Orders() {
           </div>
         </div>
         {activeTab === "Orders" && (
-          <OrderComponent
-            orderList={orderList}
-            itemsPerPage={itemsPerPage}
-            currentPage={currentPage}
-            handleItemClick={handleItemClick} />
+          <>
+            {orderList.length > 0 ? (
+              <OrderComponent
+                orderList={orderList}
+                itemsPerPage={itemsPerPage}
+                currentPage={currentPage}
+                handleItemClick={handleItemClick}
+              />
+            ) : (
+              <div className="text-center text-gray-500">No orders yet.</div>
+            )}
+          </>
         )}
+
         {activeTab === "Offers" && (
-          <OfferComponent
-            offerList={offerList}
-            itemsPerPage={itemsPerPage}
-            currentPage={currentPage}
-            handleItemClick={handleItemClick}
-            fetchOffers={fetchOffers} />
+          <>
+            {offerList.length > 0 ? (
+              <OfferComponent
+                offerList={offerList}
+                itemsPerPage={itemsPerPage}
+                currentPage={currentPage}
+                handleItemClick={handleItemClick}
+                fetchOffers={fetchOffers}
+              />
+            ) : (
+              <div className="text-center text-gray-500">No offers yet.</div>
+            )}
+          </>
         )}
         <div className="mt-4">
           <Pagination
