@@ -4,6 +4,7 @@ import Nav from "../../components/Nav";
 import Pagination from "../../components/Pagination";
 import { useAuth } from "../../context/AuthContext";
 import axios from "../../api/axios.js"
+import { ToastContainer } from "react-toastify";
 
 const Wishlist = () => {
 
@@ -33,6 +34,7 @@ const Wishlist = () => {
 
     return (
         <div>
+            <ToastContainer position="top-right" />
             <div className="flex flex-col overflow-y-auto">
                 <div className="sticky top-0 z-50">
                     <Nav />

@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
-import { IoHeart, IoHeartOutline } from "react-icons/io5";
 import { useNavigate } from 'react-router-dom';
 import axios from "../../api/axios.js";
 import { DEFAULT_PROFILE_PICTURE } from "../../constants/constants";
 import { useAuth } from '../../context/AuthContext.js';
 import Avatar from "../Avatar";
 import StatusLabel from "../StatusLabel";
+import WishlistButton from '../WishlistButton.js';
 import "./ListItem.css";
+import { DEFAULT_LISTING_PICTURE } from '../../constants/constants';
+
 
 const ListItem = ({ item }) => {
 
@@ -16,52 +18,16 @@ const ListItem = ({ item }) => {
 
     const [profilePictureURL, setProfilePictureURL] = useState(DEFAULT_PROFILE_PICTURE);
 
-    const [isOwner, setIsOwner] = useState(false);
-
-    const [wishlistItemId, setWishlistItemId] = useState(-1);
-
     useEffect(() => {
         const fetchUserData = async () => {
             try {
-                const response = await axios.get(`/listings/${item.id}`);
-                setIsOwner(response.data.listing.user.id === user.id);
-            } catch (error) {
-                console.error('Error checking if user is owner:', error);
-            }
-            try {
-                const wishlistResponse = await axios.get(`/wishlists/${user.id}/${item.id}`);
-                setWishlistItemId(wishlistResponse.data.wishlistItemId);
-            } catch (error) {
-                console.error('Error checking wishlist status:', error);
-                setWishlistItemId(-1);
-            }
-            try {
                 const imageResponse = await axios.get(`/images/users/${item.user.id}`);
-                console.log("imageResponse", imageResponse);
                 setProfilePictureURL(imageResponse.data.image);
             } catch (error) {
             }
         };
         fetchUserData();
     }, [user, item]);
-
-    const handleWishlistToggle = async () => {
-        if (wishlistItemId === -1) {
-            try {
-                const response = await axios.post('/wishlists', { userId: user.id, listingId: item.id });
-                setWishlistItemId(response.data.wishlistItem.id);
-            } catch (error) {
-                console.error('Error adding to wishlist:', error);
-            }
-        } else {
-            try {
-                await axios.delete(`/wishlists/${wishlistItemId}`);
-                setWishlistItemId(-1);
-            } catch (error) {
-                console.error('Error removing from wishlist:', error);
-            }
-        }
-    };
 
     const handleClick = () => {
         navigate(`/listing-detail/${item.id}`);
@@ -71,22 +37,12 @@ const ListItem = ({ item }) => {
         <div className="relative flex flex-col border border-gray-200 rounded">
             <div className="absolute flex flex-row p-2 items-start justify-between w-full">
                 <StatusLabel item={item} />
-                {user && (
-                    !isOwner && (
-                        <div className="ml-3 mt-0.5 cursor-pointer" onClick={handleWishlistToggle}>
-                            {wishlistItemId !== -1 ? (
-                                <IoHeart color="#F43F5E" className="text-3xl" />
-                            ) : (
-                                <IoHeartOutline color="#A5A5A5" className="text-3xl" />
-                            )}
-                        </div>
-                    )
-                )}
+                <WishlistButton item={item} />
             </div>
 
             <div className="cursor-pointer" onClick={handleClick}>
                 <img
-                    src={"https://www.cartier.sg/content/dam/rcq/car/23/88/32/6/2388326.png.scale.600.high.chain-bag-small-panth%C3%A8re-de-cartier-calfskin.png"}
+                    src={DEFAULT_LISTING_PICTURE}
                     alt="Listing"
                     className="object-cover flex flex-grow" />
 

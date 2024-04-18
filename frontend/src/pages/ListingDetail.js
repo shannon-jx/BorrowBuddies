@@ -1,20 +1,23 @@
-import { useEffect, useState } from "react";
-import { BsChat } from "react-icons/bs";
-import { CiDeliveryTruck, CiLocationOn } from "react-icons/ci";
-import { IoIosArrowBack } from "react-icons/io";
-import { IoBagHandleOutline, IoHeart, IoHeartOutline } from "react-icons/io5";
-import { VscWorkspaceTrusted } from "react-icons/vsc";
-import { useNavigate, useParams } from 'react-router-dom';
 import axios from "../api/axios.js";
 
-import Nav from "../components/Nav.jsx";
-import StatusLabel from "../components/StatusLabel.js";
+import { useEffect, useState } from "react";
+import { BsChat } from "react-icons/bs";
+import { CiLocationOn } from "react-icons/ci";
+import { IoIosArrowBack } from "react-icons/io";
+import { IoBagHandleOutline } from "react-icons/io5";
+import { VscWorkspaceTrusted } from "react-icons/vsc";
+import { useNavigate, useParams } from 'react-router-dom';
+import { ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 import pic from "../assets/images/auth_background.png";
 import skater from "../assets/images/skater.png";
 import Carousel from "../components/Carousel";
+import Nav from "../components/Nav.jsx";
+import OfferDialog from "../components/OfferDialog/OfferDialog.js";
+import StatusLabel from "../components/StatusLabel.js";
+import WishlistButton from "../components/WishlistButton.js";
 import { useAuth } from "../context/AuthContext.js";
-import { ListingStatus } from "../types/enums.ts";
 
 const slides1 = [skater, skater, pic, pic, pic];
 
@@ -34,9 +37,27 @@ function ListingDetail() {
 
     const [isOwner, setIsOwner] = useState(false);
 
-    const [wishlistItemId, setWishlistItemId] = useState(-1);
-
     const [currSlideIndex, setCurrSlideIndex] = useState(0);
+
+    const [open, setOpen] = useState(false);
+
+    const [isOfferDialogOpen, setIsOfferDialogOpen] = useState(false);
+
+    const handleClickToOpen = () => {
+        setOpen(true);
+    };
+
+    const handleToClose = () => {
+        setOpen(false);
+    };
+
+    const handleOpenOfferDialog = () => {
+        setIsOfferDialogOpen(true);
+    };
+
+    const handleCloseOfferDialog = () => {
+        setIsOfferDialogOpen(false);
+    };
 
     useEffect(() => {
         const fetchItem = async () => {
@@ -45,15 +66,9 @@ function ListingDetail() {
             try {
                 const response = await axios.get(`/listings/${id}`);
                 setItem(response.data.listing);
+                console.log(response.data.listing);
                 if (user) {
                     setIsOwner(response.data.listing.user.id === user.id);
-                    try {
-                        const wishlistResponse = await axios.get(`/wishlists/${user.id}/${response.data.listing.id}`);
-                        setWishlistItemId(wishlistResponse.data.wishlistItemId);
-                    } catch (error) {
-                        console.error('Error checking wishlist status:', error);
-                        setWishlistItemId(-1);
-                    }
                 }
             } catch (error) {
                 setError('Failed to fetch item details');
@@ -64,24 +79,6 @@ function ListingDetail() {
         };
         fetchItem();
     }, [id, user]);
-
-    const handleWishlistToggle = async () => {
-        if (wishlistItemId === -1) {
-            try {
-                const response = await axios.post('/wishlists', { userId: user.id, listingId: item.id });
-                setWishlistItemId(response.data.wishlistItem.id);
-            } catch (error) {
-                console.error('Error adding to wishlist:', error);
-            }
-        } else {
-            try {
-                await axios.delete(`/wishlists/${wishlistItemId}`);
-                setWishlistItemId(-1);
-            } catch (error) {
-                console.error('Error removing from wishlist:', error);
-            }
-        }
-    };
 
     if (isLoading) {
         return <div>Loading...</div>;
@@ -95,18 +92,26 @@ function ListingDetail() {
         return <div>Item not found.</div>;
     }
 
-    const isBorrowingDetail = [ListingStatus.ON_LOAN, ListingStatus.AVAILABLE].includes(item.listingStatus);
-
     return (
-        <div className="flex flex-col min-h-screen">
-            <div className="sticky top-0 z-10">
+        <>
+            <ToastContainer position="top-right" />
+            {isOfferDialogOpen && (
+                <OfferDialog
+                    listingId={id}
+                    ownerId={item.user.id}
+                    listingType={item.listingType}
+                    isOpen={isOfferDialogOpen}
+                    onClose={handleCloseOfferDialog}
+                />
+            )}
+            <div className="fixed z-20">
                 <Nav />
             </div>
-            <div className="flex flex-col mt-20 mb-12">
-                <span className="flex flex-row pl-5 pt-3 md:pl-10 md:pt-5" onClick={() => navigate(-1)}>
+            <div className="flex flex-col min-h-screen mb-12 mt-20">
+                <div className="flex flex-row pl-5 pt-3 md:pl-10 md:pt-5" onClick={() => navigate(-1)}>
                     <IoIosArrowBack color="#A5A5A5" size={"1rem"} className="cursor-pointer" />
                     <p className="font-poppins text-[12px] md:ml-1 cursor-pointer">Listing</p>
-                </span>
+                </div>
                 <div className="flex flex-grow justify-center items-center md:justify-end flex-col md:flex-row">
                     <div className="pt-5 flex flex-col w-1/2 items-center justify-end lg:translate-x-[10%]">
                         <div className="flex justify-end">
@@ -146,17 +151,7 @@ function ListingDetail() {
                                 <p className="text-[24px] font-semibold font-poppins">
                                     {item.itemName}
                                 </p>
-                                {user && (
-                                    !isOwner && (
-                                        <div className="ml-3 mt-0.5 cursor-pointer" onClick={handleWishlistToggle}>
-                                            {wishlistItemId !== -1 ? (
-                                                <IoHeart color="#F43F5E" className="text-3xl" />
-                                            ) : (
-                                                <IoHeartOutline color="#A5A5A5" className="text-3xl" />
-                                            )}
-                                        </div>
-                                    )
-                                )}
+                                <WishlistButton item={item} />
                             </div>
                             <p className="text-dark-grey font-semibold font-poppins text-[16px]">
                                 ${item.pricePerDay.toFixed(2)}/day
@@ -164,19 +159,25 @@ function ListingDetail() {
                             <p className="text-black font-poppins text-[14px] font-semibold pt-5">
                                 Description
                             </p>
-                            <p className="text-black font-poppins font-regular text-[13px] pt-2 mb-5 md:w-[80%]">
+                            <p className="text-black font-poppins font-regular text-[13px] pt-2 md:w-[80%]">
                                 {item.description}
+                            </p>
+                            <p className="text-black font-poppins text-[14px] font-semibold pt-4">
+                                Category
+                            </p>
+                            <p className="text-black font-poppins font-regular text-[13px] pt-2 mb-5 md:w-[80%]">
+                                {item.productCategory.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()).join(' ')}
                             </p>
                             <hr className="md:w-[80%]"></hr>
                             <div className="flex flex-row pt-2">
                                 <div className="flex flex-row">
                                     <VscWorkspaceTrusted color="#B6B6B6" size={"1rem"} className="mt-[2px]" />
-                                    <p className="pl-2 text-[12px]">Brand New</p>
+                                    <p className="pl-2 text-[12px]">{item.condition}</p>
                                 </div>
                                 <div className="flex flex-row ml-5">
                                     <CiLocationOn color="#B6B6B6" size={"1.2rem"} className="" />
 
-                                    <p className="pl-1 text-[12px]">Tampines</p>
+                                    <p className="pl-1 text-[12px]">Singapore {item.postalCode}</p>
                                 </div>
                             </div>
 
@@ -188,32 +189,27 @@ function ListingDetail() {
                                         </p>
                                     ) : (
                                         <>
-                                            <button className="flex flex-row text-[14px] mt-7 rounded-[20px] text-dark-blue font-semibold bg-light-grey pb-2 pt-2 pl-7 pr-7 md:pl-10 md:pr-10">
-                                                <BsChat color="#252B42" size="1rem" className="mr-2 mt-[2px]" />
-                                                Chat
-                                            </button>
-                                            {!isBorrowingDetail ? (
-                                                <div className="flex flex-row mt-7 border-2 border-dark-blue rounded-[20px] ml-5">
-                                                    <input
-                                                        type="text"
-                                                        className="w-full sm:w-auto outline-none font-poppins text-[14px] ml-3"
-                                                        placeholder="Enter your offer"
+                                            <div className="flex flex-row w-full">
+                                                <button
+                                                    className="flex flex-row text-[14px] mt-7 rounded-[20px] text-dark-blue font-semibold bg-light-grey pb-2 pt-2 pl-7 pr-7 md:pl-10 md:pr-10">
+                                                    <BsChat
+                                                        color="#252B42"
+                                                        size={"1rem"}
+                                                        className="mr-2 mt-[2px]"
                                                     />
-                                                    <button className="pb-1.5 pt-1.5 pr-4 pl-4 bg-dark-blue rounded-r-[20px]">
-                                                        <span className="flex flex-row">
-                                                            <IoBagHandleOutline color="#FFFFFF" size="1rem" className="mt-[2px] hidden md:block" />
-                                                            <p className="text-[14px] md:ml-2 text-white font-semibold font-poppins">
-                                                                Offer
-                                                            </p>
-                                                        </span>
-                                                    </button>
-                                                </div>
-                                            ) : (
-                                                <button className="ml-5 flex flex-row text-[14px] mt-7 rounded-[20px] text-white font-semibold bg-dark-blue pb-2 pt-2 pl-10 pr-10 md:pl-20 md:pr-20">
-                                                    <IoBagHandleOutline color="#FFFFFF" size="1rem" className="mr-2 mt-[2px]" />
-                                                    Borrow
+                                                    Chat
                                                 </button>
-                                            )}
+                                                <button
+                                                    onClick={handleOpenOfferDialog}
+                                                    className="ml-5 flex flex-row text-[14px] mt-7 rounded-[20px] text-white font-semibold bg-dark-blue pb-2 pt-2 pl-10 pr-10 md:pl-20 md:pr-20">
+                                                    <IoBagHandleOutline
+                                                        color="#FFFFFF"
+                                                        size={"1rem"}
+                                                        className="mr-2 mt-[2px]"
+                                                    />
+                                                    Offer
+                                                </button>
+                                            </div>
                                         </>
                                     )
                                 ) : (
@@ -222,44 +218,11 @@ function ListingDetail() {
                                     </p>
                                 )}
                             </div>
-
-                            {isBorrowingDetail && (
-                                <div className="flex flex-col border border-light-grey border-1 rounded-lg w-full md:w-[90%] lg:w-[80%] justify-center pl-3 pb-3 translate-y-[55%]">
-                                    <div className="flex flex-row mb-3 mt-3">
-                                        <CiDeliveryTruck color="#23A6F0" size={"1.5rem"} className="mr-3"
-                                        />
-                                        <div className="flex flex-col font-poppins">
-                                            <span className="flex flex-row font-semibold text-dark-blue text-[12px]">
-                                                <p>Delivery</p>
-                                                <p className="ml-2">+$3</p>
-                                            </span>
-                                            <p className="text-dark-grey text-[10px] underline underline-offset-2">
-                                                Normal mail
-                                            </p>
-                                        </div>
-                                    </div>
-                                    <hr></hr>
-                                    <div className="flex flex-row mt-3">
-                                        <IoBagHandleOutline color="#23A6F0" size={"1.3rem"} className="mr-3.5 mt-[2px]"
-                                        />
-                                        <div className="flex flex-col font-poppins">
-                                            <span className="flex flex-row font-semibold text-dark-blue text-[12px]">
-                                                <p>Pickups at Tampines</p>
-                                                <p className="ml-2">+$3</p>
-                                            </span>
-                                            <p className="text-dark-grey text-[10px] underline underline-offset-2">
-                                                Timings to be discussed via chat
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
-                            )}
-
                         </div>
                     </div>
                 </div>
             </div>
-        </div >
+        </>
     );
 }
 

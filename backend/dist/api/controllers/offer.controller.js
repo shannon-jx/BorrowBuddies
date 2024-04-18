@@ -20,6 +20,24 @@ const offer_service_1 = require("../../services/offer.service");
 const error_utils_1 = require("../../utils/error.utils");
 const router = express_1.default.Router();
 router.post('/offers', (0, asyncwrapper_utils_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const listingId = parseInt(req.body.listingId);
+    const lenderId = parseInt(req.body.lenderId);
+    const borrowerId = parseInt(req.body.borrowerId);
+    try {
+        if (isNaN(listingId)) {
+            throw new error_utils_1.BadRequestError('Invalid listing ID.');
+        }
+        else if (isNaN(lenderId)) {
+            throw new error_utils_1.BadRequestError('Invalid lender ID.');
+        }
+        else if (isNaN(borrowerId)) {
+            throw new error_utils_1.BadRequestError('Invalid borrower ID.');
+        }
+    }
+    catch (error) {
+        console.error('Error parsing listing ID, lender ID, or borrower ID:', error);
+        throw error;
+    }
     const createOfferDTO = new create_offer_dto_1.default(req.body);
     const offer = yield (0, offer_service_1.createOffer)(createOfferDTO);
     res.status(201).json({ offer });

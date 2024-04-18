@@ -1,231 +1,238 @@
+import { Field, Form, Formik } from 'formik';
+import { useRef, useState } from "react";
 import { IoImagesOutline } from "react-icons/io5";
-import { useState, useEffect, useCallback, useRef } from "react";
-import meetupOptions from "../data/sgLocations.json";
-import Slider from "../components/MultiRangeSlider";
+import * as Yup from 'yup';
+import axios from "../api/axios.js";
+import Nav from "../components/Nav";
+import { useAuth } from '../context/AuthContext.js';
+import { geolocatorService } from "../hooks/geolocatorService";
+import { ListingType, ProductCategory } from '../types/enums.ts';
+import { toast, ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
-function BorrowerRequest() {
-  // State changes
-  const [pickupInfo, setPickupInfo] = useState(false);
-  const [selectedConditions, setSelectedConditions] = useState([]);
-  const [productTitle, setProductTitle] = useState("");
-  const [productDescription, setProductDescription] = useState("");
-  const [pickupLocation, setPickupLocation] = useState("");
-  const [images, setImages] = useState([]);
-  const [priceRange, setPriceRange] = useState({ min: 0, max: 100 });
-  // Other hooks
-  const fileInputRef = useRef();
+const BorrowerRequestSchema = Yup.object().shape({
+    itemName: Yup.string().required('Product title is required'),
+    description: Yup.string().required('Product description is required'),
+    pricePerDay: Yup.number().positive().required('Loan price is required'),
+    productCategory: Yup.string().required('productCategory is required'),
+    condition: Yup.string().required('A condition must be selected'),
+    postalCode: Yup.string().required('Postal code is required'),
+});
 
-  const handleRangeChange = useCallback((range) => {
-    setPriceRange(range);
-  }, []); 
+function BorrowerRequest({ existingData = null }) {
 
-  const handleButtonClick = (condition) => {
-    setSelectedConditions((prev) => {
-      if (prev.includes(condition)) {
-        return prev.filter((c) => c !== condition);
-      } else {
-        return [...prev, condition];
-      }
-    });
-  };
+    const { user } = useAuth();
 
-  // Uploading Files
-  const handleFiles = (event) => {
-    const files = event.target.files;
-    if (files) {
-      let newImages = Array.from(files).map((file) =>
-        URL.createObjectURL(file)
-      );
-      const spaceAvailable = 5 - images.length;
-      if (spaceAvailable <= 0) {
-        alert("You can upload a maximum of 5 photos.");
-        return;
-      }
+    const fileInputRef = useRef();
 
-      if (newImages.length > spaceAvailable) {
-        newImages = newImages.slice(0, spaceAvailable);
-        alert(`Only ${spaceAvailable} more photo(s) can be uploaded.`);
-      }
-      setImages([...images, ...newImages]);
-    }
-  };
+    const initialValues = {
+        itemName: existingData?.itemName || "",
+        description: existingData?.description || "",
+        pricePerDay: existingData?.pricePerDay || "",
+        productCategory: existingData?.productCategory || "",
+        condition: existingData?.condition || "",
+        postalCode: existingData?.postalCode || "",
+        images: existingData?.images || [],
+    };
 
-  // Submit information
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    console.log({
-      productTitle,
-      productDescription,
-      pickupInfo,
-      pickupLocation,
-      images,
-      selectedConditions
-    });
-  };
+    const productCategoryOptions = Object.values(ProductCategory).map(category => (
+        <option key={category} value={category}>{category}</option>
+    ));
 
-  return (
-    <div className="w-full relative flex flex-col items-center pb-14">
-      <form onSubmit={handleSubmit}>
-        <div className="self-start pt-10">
-          <p className="font-poppins font-semibold lg:text-[30px] md:text-[26px] sm:text-[24px] text-dark-blue">
-            What are you borrowing?
-          </p>
-        </div>
-        <div className="flex md:flex-row flex-col justify-center">
-          <div className="pt-7 md:mr-10 sm:mr-5 flex flex-col relative items-center">
-            <div className="relative bg-white border border-gray-200 rounded-lg shadow-custom items-center justify-center w-full sm:w-[527px] w-[360px] h-[367px]">
-              <p className="sm:p-7 p-5 z-10 font-poppins font-semibold text-[16px]">
-                Upload photos
-              </p>
-              <div
-                className="sm:ml-7 ml-4 flex justify-center items-center absolute border-dashed border border-gray-300 rounded-md w-[90%] h-[70%]"
-                onClick={() => fileInputRef.current.click()}
-              >
-                <input
-                  type="file"
-                  multiple
-                  accept="image/*"
-                  ref={fileInputRef}
-                  onChange={handleFiles}
-                  className="hidden"
-                />
-                <div className="relative flex flex-col items-center">
-                  <IoImagesOutline
-                    className="z-10"
-                    color="#23A6F0"
-                    size={"3rem"}
-                  />
-                  <span className="relative z-12 pt-2 flex flex-row text-[12px] font-poppins">
-                    Drop your images here, or
-                    <p className="font-semibold text-light-blue">
-                      &nbsp;Browse
-                    </p>
-                  </span>
-                  <div className="relative pt-1 text-[10px] text-gray-400 font-poppins">
-                    Up to 5 photos
-                  </div>
-                </div>
-              </div>
+    const [coordinates, setCoordinates] = useState("");
+
+    const handleSubmit = async (values, { setSubmitting, setErrors }) => {
+        console.log("Form values on submit:", values);
+        setSubmitting(true);
+        try {
+            const response = await axios.post('/listings', {
+                userId: user.id,
+                listingType: ListingType.BORROWER,
+                ...values,
+            });
+            console.log("Form submitted successfully:", response.data);
+            setSubmitting(false);
+            toast.success("Listing created successfully!");
+        } catch (error) {
+            console.error("Failed to process form:", error.response.data.message);
+            setErrors({ submit: 'An error occurred while submitting your form.' });
+            toast.error(error.response.data.message || 'An error occurred while submitting your form.');
+            setSubmitting(false);
+        }
+    };
+
+    const handleFileChange = (setFieldValue) => (event) => {
+        const files = Array.from(event.target.files).map(file => URL.createObjectURL(file));
+        setFieldValue("images", files);
+    };
+
+    return (
+        <>
+            <div className="fixed z-20">
+                <Nav />
             </div>
-            <div className="flex flex-row flex-wrap mt-5 justify-center items-center sm:w-[527px] w-[360px]">
-              {images.map((image, index) => (
-                <img
-                  key={index}
-                  src={image}
-                  alt={`Uploaded ${index + 1}`}
-                  className="w-24 h-24 mr-2 mb-2"
-                />
-              ))}
+            <div className="w-full relative flex flex-col items-center pt-20 pb-14">
+                <ToastContainer position="top-right" />
+                <Formik
+                    initialValues={initialValues}
+                    validationSchema={BorrowerRequestSchema}
+                    onSubmit={handleSubmit}
+                >
+                    {({ setFieldValue, values, errors, touched, isValid, isSubmitting }) => (
+                        <Form className="w-full">
+                            <div className="self-start pt-10">
+                                <p className="ml-20 font-poppins font-semibold lg:text-[30px] md:text-[26px] sm:text-[24px] text-dark-blue">
+                                    {existingData ? "Edit Your Borrower Listing" : "What are you borrowing?"}
+                                </p>
+                            </div>
+                            <div className="flex md:flex-row flex-col justify-center">
+                                <div className="pt-7 md:mr-10 sm:mr-5 flex flex-col relative items-center">
+                                    <div className="relative bg-white border border-gray-200 rounded-lg shadow-custom items-center justify-center w-full sm:w-[527px] h-[367px]">
+                                        <p className="sm:p-7 p-5 z-10 font-poppins font-semibold text-[16px]">
+                                            Upload photos
+                                        </p>
+                                        <div
+                                            className="sm:ml-7 ml-4 flex justify-center items-center absolute border-dashed border border-gray-300 rounded-md w-[90%] h-[70%]"
+                                            onClick={() => fileInputRef.current.click()}
+                                        >
+                                            <input
+                                                type="file"
+                                                multiple
+                                                accept="image/*"
+                                                ref={fileInputRef}
+                                                onChange={handleFileChange(setFieldValue)}
+                                                className="hidden"
+                                            />
+                                            <IoImagesOutline className="z-10" color="#23A6F0" size="3rem" />
+                                            <span className="relative z-12 pt-2 flex flex-row text-[12px] font-poppins">
+                                                Drop your images here, or <p className="font-semibold text-light-blue"> &nbsp;Browse</p>
+                                            </span>
+                                            <div className="relative pt-1 text-[10px] text-gray-400 font-poppins">
+                                                Up to 5 photos
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div className="flex flex-row flex-wrap mt-5 justify-center items-center sm:w-[527px] w-[360px]">
+                                        {values.images.map((image, index) => (
+                                            <img key={index} src={image} alt={`Uploaded ${index + 1}`} className="w-24 h-24 mr-2 mb-2" />
+                                        ))}
+                                    </div>
+                                </div>
+                                <div className="pt-7 flex flex-col relative items-center">
+
+                                    <div className="relative bg-white border border-gray-200 rounded-lg shadow-custom items-center justify-center w-full sm:w-[527px] w-[360px] mb-10">
+
+                                        <p className="p-7 pb-2 z-10 font-poppins font-semibold text-[14px]">
+                                            Product Title
+                                        </p>
+                                        <Field
+                                            name="itemName"
+                                            type="text"
+                                            placeholder="Enter product title"
+                                            className="sm:ml-7 sm:mr-7 sm:h-7 ml-4 mr-4 h-7 w-[90%] rounded-md bg-white placeholder:: text-[10px] pl-[8px] bg-white border border-gray-200"
+                                        />
+                                        {errors.itemName && touched.itemName && (
+                                            <div className="text-red-500 text-xs">{errors.itemName}</div>
+                                        )}
+
+                                        <p className="p-7 pb-2 z-10 font-poppins font-semibold text-[14px]">
+                                            Product Description
+                                        </p>
+                                        <Field
+                                            name="description"
+                                            as="textarea"
+                                            placeholder="Write a product description here..."
+                                            className="sm:ml-7 sm:mr-7 ml-4 mr-4 h-24 w-[90%] rounded-md bg-white text-[10px] p-2 border border-gray-200 resize-none"
+                                        />
+                                        {errors.description && touched.description && (
+                                            <div className="text-red-500 text-xs">{errors.description}</div>
+                                        )}
+
+                                        <p className="p-7 pb-2 z-10 font-poppins font-semibold text-[14px]">
+                                            Loan Price
+                                        </p>
+                                        <Field
+                                            name="pricePerDay"
+                                            type="number"
+                                            placeholder="Enter loan price for daily rates"
+                                            className="sm:ml-7 sm:mr-7 sm:h-7 ml-4 mr-4 h-7 w-[90%] rounded-md bg-white placeholder:: text-[10px] pl-[8px] bg-white border border-gray-200"
+                                            step="0.01"
+                                        />
+                                        {errors.pricePerDay && touched.pricePerDay && (
+                                            <div className="text-red-500 text-xs">{errors.pricePerDay}</div>
+                                        )}
+
+                                        <p className="p-7 pb-2 z-10 font-poppins font-semibold text-[14px]">
+                                            Product Category
+                                        </p>
+                                        <Field
+                                            as="select"
+                                            name="productCategory"
+                                            className="pl-2 ml-7 mr-7 h-7 w-[90%] rounded-md bg-white text-[10px] bg-white border border-gray-200"
+                                        >
+                                            {productCategoryOptions}
+                                        </Field>
+
+                                        <p className="p-7 pb-2 z-10 font-poppins font-semibold text-[14px]">
+                                            Condition
+                                        </p>
+                                        <div className="flex flex-wrap ml-7 mr-7 justify-center">
+                                            {['Brand new', 'Like new', 'Lightly used', 'Well used'].map(condition => (
+                                                <label key={condition} className="flex items-center mr-2">
+                                                    <Field type="radio" name="condition" value={condition} />
+                                                    <span className="ml-2 text-[10px]">{condition}</span>
+                                                </label>
+                                            ))}
+                                        </div>
+
+                                        <p className="p-7 pb-2 z-10 font-poppins font-semibold text-[14px]">
+                                            Collection Location
+                                        </p>
+                                        <Field
+                                            name="postalCode"
+                                            type="text"
+                                            placeholder="Enter Postal Code"
+                                            className="w-[90%] ml-7 h-7 rounded-md border border-gray-200 p-2 text-[10px] mb-3"
+                                        />
+                                        {errors.postalCode && touched.postalCode && (
+                                            <div className="text-red-500 text-xs">{errors.postalCode}</div>
+                                        )}
+                                        <button
+                                            type="button"
+                                            className="w-[90%] h-7 bg-blue-500 text-black rounded-md text-[10px] p-2 mb-3"
+                                            onClick={async () => {
+                                                try {
+                                                    const coords = await geolocatorService.getCoordinatesByPostalCode(values.postalCode);
+                                                    console.log(coords)
+                                                    setCoordinates(coords.latitude + ", " + coords.longitude);
+                                                } catch (error) {
+                                                    setCoordinates("Unable to fetch coordinates for the postal code provided");
+                                                }
+                                            }}
+                                        >
+                                            Search
+                                        </button>
+                                        {coordinates !== "" && (
+                                            <p className="text-green-500 text-[10px]">Coordinates: {coordinates}</p>
+                                        )}
+
+                                    </div>
+
+
+                                    <div className="w-full flex justify-end pt-7">
+                                        <button type="submit" disabled={!isValid || isSubmitting} className="font-medium font-poppins bg-blue rounded-md text-white text-[12px] p-1 pl-2 pr-2 sm:w-[25%] w-[50%]">
+                                            {existingData ? "Confirm Changes" : "Create Listing"}
+                                        </button>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </Form>
+                    )}
+                </Formik>
             </div>
-          </div>
-          <div className="pt-7 flex flex-col relative items-center">
-            <div className="w-full sm:w-[527px] w-[360px] mb-10 relative bg-white border border-gray-200 rounded-lg shadow-custom items-center justify-center">
-              <p className="p-7 pb-2 z-10 font-poppins font-semibold text-[14px]">
-                Product Title
-              </p>
-              <input
-                type="text"
-                placeholder="Enter product title"
-                className="sm:ml-7 sm:mr-7 sm:h-7 ml-4 mr-4 h-7 w-[90%] rounded-md bg-white placeholder:: text-[10px] pl-[8px] bg-white border border-gray-200"
-                onChange={(e) => setProductTitle(e.target.value)}
-              />
-              <p className="p-7 pb-2 z-10 font-poppins font-semibold text-[14px]">
-                Product Description
-              </p>
-              <textarea
-                id="product-description"
-                placeholder="Write a product description here..."
-                className="sm:ml-7 sm:mr-7 ml-4 mr-4 h-24 w-[90%] rounded-md bg-white text-[10px] p-2 border border-gray-200 resize-none"
-                onChange={(e) => setProductDescription(e.target.value)}
-              />
-              <div className="flex flex-col">
-                <div className="flex flex-row">
-                  <p className="p-7 pb-2 z-10 font-poppins font-semibold text-[14px]">
-                    Loan Price
-                  </p>
-                  <p className="p-7 pb-2 z-10 font-poppins text-mid-grey font-semibold text-[14px]">
-                    ${priceRange.min} - ${priceRange.max}
-                  </p>
-                </div>
-                <Slider min={0} max={100} onChange={handleRangeChange} />
-              </div>
-              <p className="p-7 pb-2 z-10 font-poppins font-semibold text-[14px]">
-                Condition
-              </p>
-              <div className="sm:ml-7 sm:mr-7 sm:h-7 ml-4 mr-4 h-7 w-[90%] mb-7">
-                <button
-                  className={`text-[10px] sm:p-2 sm:mr-3 p-1.5 mr-1 bg-white rounded-md border ${
-                    selectedConditions.includes("Brand new")
-                      ? "border-blue-500"
-                      : "border-gray-200"
-                  }`}
-                  onClick={() => handleButtonClick("Brand new")}
-                >
-                  Brand new
-                </button>
-                <button
-                  className={`text-[10px] sm:p-2 sm:mr-3 p-1.5 mr-1 bg-white rounded-md border ${
-                    selectedConditions.includes("Like new")
-                      ? "border-blue-500"
-                      : "border-gray-200"
-                  }`}
-                  onClick={() => handleButtonClick("Like new")}
-                >
-                  Like new
-                </button>
-                <button
-                  className={`text-[10px] sm:p-2 sm:mr-3 p-1.5 mr-1 bg-white rounded-md border ${
-                    selectedConditions.includes("Lightly used")
-                      ? "border-blue-500"
-                      : "border-gray-200"
-                  }`}
-                  onClick={() => handleButtonClick("Lightly used")}
-                >
-                  Lightly used
-                </button>
-                <button
-                  className={`text-[10px] sm:p-2 sm:mr-3 p-1.5 mr-1 bg-white rounded-md border ${
-                    selectedConditions.includes("Well used")
-                      ? "border-blue-500"
-                      : "border-gray-200"
-                  }`}
-                  onClick={() => handleButtonClick("Well used")}
-                >
-                  Well used
-                </button>
-              </div>
-            </div>
-            <div className="w-full sm:w-[527px] w-[360px] relative bg-white border border-gray-200 rounded-lg shadow-custom">
-              <p className="p-7 pb-2 z-10 font-poppins font-semibold text-[14px]">
-                Collection Options
-              </p>
-              <div className="flex flex-col sm:pl-7 pl-6 font-poppins mb-7">
-                <select
-                  name="Select pickup location"
-                  className="mr-7 h-7 w-[90%] rounded-md bg-white placeholder:: text-[10px] pl-[8px] bg-white border border-gray-200"
-                  onChange={(e) => setPickupLocation(e.target.value)}
-                >
-                  {meetupOptions.map((station, index) => (
-                    <option key={index} value={station["Station"]}>
-                      {station["Station Name"]}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-            <div className="w-full flex justify-end pt-7">
-              <button
-                type="submit"
-                className="font-medium font-poppins bg-light-blue rounded-md text-white text-[12px] p-1 pl-2 pr-2 sm:w-[25%] w-[50%]"
-              >
-                Confirm Listing
-              </button>
-            </div>
-          </div>
-        </div>
-      </form>
-    </div>
-  );
+        </>
+    );
 }
 
 export default BorrowerRequest;

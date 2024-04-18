@@ -5,10 +5,9 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import React, { useEffect, useRef, useState } from "react";
 import ReactDOMServer from "react-dom/server";
 import { useNavigate } from "react-router-dom";
-import { DEFAULT_PROFILE_PICTURE } from "../../constants/constants.js";
+import { DEFAULT_PROFILE_PICTURE, DEFAULT_LISTING_PICTURE } from "../../constants/constants.js";
 import { ListingType } from "../../types/enums.ts";
 import Avatar from "../Avatar";
-import HeartButton from "../HeartButton";
 import StatusLabel from "../StatusLabel";
 import "./Map.css";
 
@@ -52,7 +51,8 @@ export default function Map({ latitude, longitude, newZoom, itemList }) {
         });
 
         itemList.forEach((item) => {
-            const color = item.ListingType === ListingType.BORROWER ? "#252B42" : "#E77C40";
+
+            const color = item.listingType === ListingType.BORROWER ? "#252B42" : "#E77C40";
 
             // Create popup content using JSX
             const popupContent = (
@@ -60,13 +60,12 @@ export default function Map({ latitude, longitude, newZoom, itemList }) {
                     className="relative flex flex-col border border-gray-200 rounded cursor-pointer"
                 >
                     <div className="absolute flex flex-row p-2 items-start justify-between w-full">
-                        <HeartButton />
                         <StatusLabel item={item} />
                     </div>
 
                     <img
                         src={
-                            "https://www.cartier.sg/content/dam/rcq/car/23/88/32/6/2388326.png.scale.600.high.chain-bag-small-panth%C3%A8re-de-cartier-calfskin.png"
+                            DEFAULT_LISTING_PICTURE
                         }
                         alt="Listing"
                         className="object-cover flex flex-grow"

@@ -12,25 +12,25 @@ class CreateOfferDTO {
         this.data = {
             startDate: data.startDate,
             endDate: data.endDate,
-            pricePerDay: data.pricePerDay,
-            depositAmount: data.depositAmount,
+            pricePerDay: parseInt(data.pricePerDay),
+            depositAmount: parseInt(data.depositAmount),
             listing: {
                 connect: {
-                    id: data.listingId,
+                    id: parseInt(data.listingId),
                 },
             },
             lender: {
                 connect: {
-                    id: data.lenderId,
+                    id: parseInt(data.lenderId),
                 },
             },
             borrower: {
                 connect: {
-                    id: data.borrowerId,
+                    id: parseInt(data.borrowerId),
                 },
             },
-            offererId: data.offererId,
-            offereeId: data.offereeId,
+            offererId: parseInt(data.offererId),
+            offereeId: parseInt(data.offereeId),
         }
     }
 
