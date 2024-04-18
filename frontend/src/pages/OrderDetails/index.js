@@ -2,10 +2,10 @@ import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import axios from "../../api/axios.js";
 import chatIcon from '../../assets/images/chat.png';
-import personImage from '../../assets/images/person.jpg';
 import arrowIcon from '../../assets/images/right-arrow.png';
 import Card from "../../components/Card";
 import CustomButton from "../../components/CustomButton";
+import LoadingSpinner from "../../components/Loading/Loading.js";
 import Nav from "../../components/Nav";
 import OrderStatusPill from "../../components/OrderStatusPill";
 import { DEFAULT_LISTING_PICTURE, DEFAULT_PROFILE_PICTURE } from "../../constants/constants";
@@ -56,7 +56,7 @@ const OrderDetails = () => {
     }, [order]);
 
     if (isLoading) {
-        return <div>Loading...</div>;
+        return <LoadingSpinner />
     }
 
     return (
@@ -126,11 +126,15 @@ const OrderDetails = () => {
                                 </div>
                                 <div>
                                     <span>Start Date: </span>
-                                    <span className="font-bold">{new Date(order.offer.startDate).toLocaleDateString('en-UK', { year: 'numeric', month: 'long', day: 'numeric'})}</span>
+                                    <span className="font-bold">{new Date(order.offer.startDate).toLocaleDateString('en-UK', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
                                 </div>
                                 <div>
                                     <span>End Date: </span>
-                                    <span className="font-bold">{new Date(order.offer.endDate).toLocaleDateString('en-UK', { year: 'numeric', month: 'long', day: 'numeric'})}</span>
+                                    <span className="font-bold">{new Date(order.offer.endDate).toLocaleDateString('en-UK', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
+                                </div>
+                                <div>
+                                    <span>Rental Duration: </span>
+                                    <span className="font-bold">{order.offer.rentalDuration} days</span>
                                 </div>
                                 <div>
                                     <span>Deposit Amount: </span>
@@ -139,7 +143,7 @@ const OrderDetails = () => {
                             </div>
                             <div className="flex flex-col items-end">
                                 <span className="text-[#737373]">Pay upon collection:</span>
-                                <span className="text-[#23856D] font-bold text-[20px]">$600{ }</span>
+                                <span className="text-[#23856D] font-bold text-[20px]">${order.offer.rentalPrice.toFixed(2)}</span>
                                 <span className="text-[#737373]">Amount on Hold:</span>
                                 <span className="text-[#E77C40] font-bold">${order.offer.depositAmount.toFixed(2)}</span>
                             </div>

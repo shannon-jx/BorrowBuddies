@@ -19,21 +19,8 @@ function OrderItem({ order, onItemClick }) {
         }
     };
 
-    const getStatusTask = (currentStatus) => {
-        switch (currentStatus) {
-            case OrderStatus.CONFIRMED:
-                return "View Details";
-            case OrderStatus.CANCELLED:
-                return "View Details";
-            case OrderStatus.COMPLETED:
-                return "Leave a Review";
-            default:
-                return "";
-        }
-    };
-
     const handleClick = () => {
-        navigate(`/order-details/${order.listing.id}`);
+        navigate(`/order-details/${order.id}`);
     };
 
     return (
@@ -75,7 +62,7 @@ function OrderItem({ order, onItemClick }) {
                      onClick={handleClick}
                     >
                         <span className="text-[#FFFFFF] font-medium mx-2 md:mx-4">
-                            {getStatusTask(order.orderStatus)}
+                            View Details
                         </span>
                     </button>
                 </div>
