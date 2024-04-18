@@ -53,6 +53,7 @@ function ListingDetail() {
             try {
                 const response = await axios.get(`/listings/${id}`);
                 setItem(response.data.listing);
+                console.log(response.data.listing);
                 if (user) {
                     setIsOwner(response.data.listing.user.id === user.id);
                 }
@@ -135,19 +136,25 @@ function ListingDetail() {
                             <p className="text-black font-poppins text-[14px] font-semibold pt-5">
                                 Description
                             </p>
-                            <p className="text-black font-poppins font-regular text-[13px] pt-2 mb-5 md:w-[80%]">
+                            <p className="text-black font-poppins font-regular text-[13px] pt-2 md:w-[80%]">
                                 {item.description}
+                            </p>
+                            <p className="text-black font-poppins text-[14px] font-semibold pt-4">
+                                Category
+                            </p>
+                            <p className="text-black font-poppins font-regular text-[13px] pt-2 mb-5 md:w-[80%]">
+                                {item.productCategory.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()).join(' ')}
                             </p>
                             <hr className="md:w-[80%]"></hr>
                             <div className="flex flex-row pt-2">
                                 <div className="flex flex-row">
                                     <VscWorkspaceTrusted color="#B6B6B6" size={"1rem"} className="mt-[2px]" />
-                                    <p className="pl-2 text-[12px]">Brand New</p>
+                                    <p className="pl-2 text-[12px]">{item.condition}</p>
                                 </div>
                                 <div className="flex flex-row ml-5">
                                     <CiLocationOn color="#B6B6B6" size={"1.2rem"} className="" />
 
-                                    <p className="pl-1 text-[12px]">Tampines</p>
+                                    <p className="pl-1 text-[12px]">Singapore {item.postalCode}</p>
                                 </div>
                             </div>
 
