@@ -12,6 +12,14 @@ const Home = () => {
 
     const { category } = useParams();
 
+    const [itemList, setItemList] = useState([]);
+
+    const [filteredItems, setFilteredItems] = useState([]);
+
+    const [activeTab, setActiveTab] = useState("VIEW_ALL");
+
+    const [currentPage, setCurrentPage] = useState(1);
+
     function revertCategoryFormat(formattedCategory) {
         // Replace hyphens with spaces
         if (formattedCategory && formattedCategory !== "") {
@@ -31,46 +39,37 @@ const Home = () => {
 
     let categoryName = revertCategoryFormat(category) || "All Categories";
 
-    const [itemList, setItemList] = useState([]);
-
     useEffect(() => {
         const fetchListings = async () => {
+            const endpoint = category ? `/listings/categories/${category}` : '/listings';
             try {
-                const endpoint = category ? `/listings/categories/${category}` : '/listings';
                 const response = await axios.get(endpoint);
                 setItemList(response.data.listings);
-                setFilteredItems(response.data.listings);
             } catch (error) {
                 console.error("Error fetching listings:", error);
             }
         };
-
         fetchListings();
     }, [category]);
 
+    useEffect(() => {
+        const filtered = itemList.filter(item => {
+            return activeTab === "VIEW_ALL" || item.listingType === activeTab;
+        });
+        setFilteredItems(filtered);
+        setCurrentPage(1);
+    }, [itemList, activeTab]);
+
+    const handleTabChange = (tab) => {
+        setActiveTab(tab);
+    };
+
     const itemsPerPage = 12;
-    const [currentPage, setCurrentPage] = useState(1);
+
     const handlePageChange = (page) => {
         setCurrentPage(page);
         scrollToSection();
     };
-    const [filteredItems, setFilteredItems] = useState(itemList);
-
-    const handleTabChange = (tab) => {
-        // Filter items based on the selected tab
-        const filteredItems = itemList.filter((item) => {
-            if (tab === "VIEW_ALL") {
-                return true; // Show all items if 'View All' tab is selected
-            } else {
-                return tab === item.listingType; // Filter items based on the selected tab
-            }
-        });
-
-        setFilteredItems(filteredItems);
-        setCurrentPage(1);
-    };
-
-    const [searchQuery, setSearchQuery] = useState("");
 
     async function getCoordinates(postalCode) {
         const url = `https://www.onemap.gov.sg/api/common/elastic/search?searchVal=${postalCode}&returnGeom=Y&getAddrDetails=N`;
@@ -90,9 +89,13 @@ const Home = () => {
         }
     }
 
+    const [searchQuery, setSearchQuery] = useState("");
+
     const [longitude, setLongitude] = useState(103.8198);
+
     const [latitude, setLatitude] = useState(1.3521);
-    const [zoom, setZoom] = useState(18);
+
+    const [zoom] = useState(18);
 
     const handleSearch = ({ searchQuery, minPrice, maxPrice, postalCode }) => {
         setSearchQuery(searchQuery.trim()); // Update the search query state
@@ -197,7 +200,7 @@ const Home = () => {
         });
         setFilteredItems(filtered);
         setCurrentPage(1);
-    }, [searchQuery]);
+    }, [searchQuery, itemList]);
 
     const scrollToSection = () => {
         const section = document.getElementById("trendingSection");

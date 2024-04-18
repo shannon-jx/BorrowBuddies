@@ -8,7 +8,6 @@ import { useNavigate } from "react-router-dom";
 import { DEFAULT_PROFILE_PICTURE } from "../../constants/constants.js";
 import { ListingType } from "../../types/enums.ts";
 import Avatar from "../Avatar";
-import HeartButton from "../HeartButton";
 import StatusLabel from "../StatusLabel";
 import "./Map.css";
 
@@ -52,7 +51,8 @@ export default function Map({ latitude, longitude, newZoom, itemList }) {
         });
 
         itemList.forEach((item) => {
-            const color = item.ListingType === ListingType.BORROWER ? "#252B42" : "#E77C40";
+
+            const color = item.listingType === ListingType.BORROWER ? "#252B42" : "#E77C40";
 
             // Create popup content using JSX
             const popupContent = (
@@ -60,7 +60,6 @@ export default function Map({ latitude, longitude, newZoom, itemList }) {
                     className="relative flex flex-col border border-gray-200 rounded cursor-pointer"
                 >
                     <div className="absolute flex flex-row p-2 items-start justify-between w-full">
-                        <HeartButton />
                         <StatusLabel item={item} />
                     </div>
 

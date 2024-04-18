@@ -2,9 +2,9 @@ import axios from "../api/axios.js";
 
 import { useEffect, useState } from "react";
 import { BsChat } from "react-icons/bs";
-import { CiDeliveryTruck, CiLocationOn } from "react-icons/ci";
+import { CiLocationOn } from "react-icons/ci";
 import { IoIosArrowBack } from "react-icons/io";
-import { IoBagHandleOutline, IoHeart, IoHeartOutline } from "react-icons/io5";
+import { IoBagHandleOutline } from "react-icons/io5";
 import { VscWorkspaceTrusted } from "react-icons/vsc";
 import { useNavigate, useParams } from 'react-router-dom';
 
@@ -13,7 +13,7 @@ import skater from "../assets/images/skater.png";
 import Carousel from "../components/Carousel";
 import Nav from "../components/Nav.jsx";
 import StatusLabel from "../components/StatusLabel.js";
-import { ListingStatus } from "../constants/enums";
+import WishlistButton from "../components/WishlistButton.js";
 import { useAuth } from "../context/AuthContext.js";
 
 const slides1 = [skater, skater, pic, pic, pic];
@@ -33,8 +33,6 @@ function ListingDetail() {
     const [error, setError] = useState(null);
 
     const [isOwner, setIsOwner] = useState(false);
-
-    const [wishlistItemId, setWishlistItemId] = useState(-1);
 
     const [currSlideIndex, setCurrSlideIndex] = useState(0);
 
@@ -57,13 +55,6 @@ function ListingDetail() {
                 setItem(response.data.listing);
                 if (user) {
                     setIsOwner(response.data.listing.user.id === user.id);
-                    try {
-                        const wishlistResponse = await axios.get(`/wishlists/${user.id}/${response.data.listing.id}`);
-                        setWishlistItemId(wishlistResponse.data.wishlistItemId);
-                    } catch (error) {
-                        console.error('Error checking wishlist status:', error);
-                        setWishlistItemId(-1);
-                    }
                 }
             } catch (error) {
                 setError('Failed to fetch item details');
@@ -74,24 +65,6 @@ function ListingDetail() {
         };
         fetchItem();
     }, [id, user]);
-
-    const handleWishlistToggle = async () => {
-        if (wishlistItemId === -1) {
-            try {
-                const response = await axios.post('/wishlists', { userId: user.id, listingId: item.id });
-                setWishlistItemId(response.data.wishlistItem.id);
-            } catch (error) {
-                console.error('Error adding to wishlist:', error);
-            }
-        } else {
-            try {
-                await axios.delete(`/wishlists/${wishlistItemId}`);
-                setWishlistItemId(-1);
-            } catch (error) {
-                console.error('Error removing from wishlist:', error);
-            }
-        }
-    };
 
     if (isLoading) {
         return <div>Loading...</div>;
@@ -154,17 +127,7 @@ function ListingDetail() {
                                 <p className="text-[24px] font-semibold font-poppins">
                                     {item.itemName}
                                 </p>
-                                {user && (
-                                    !isOwner && (
-                                        <div className="ml-3 mt-0.5 cursor-pointer" onClick={handleWishlistToggle}>
-                                            {wishlistItemId !== -1 ? (
-                                                <IoHeart color="#F43F5E" className="text-3xl" />
-                                            ) : (
-                                                <IoHeartOutline color="#A5A5A5" className="text-3xl" />
-                                            )}
-                                        </div>
-                                    )
-                                )}
+                                <WishlistButton item={item} />
                             </div>
                             <p className="text-dark-grey font-semibold font-poppins text-[16px]">
                                 ${item.pricePerDay.toFixed(2)}/day
