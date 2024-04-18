@@ -217,7 +217,7 @@ const Nav = () => {
                                 </li>
                             ))}
                         </div>
-                        <div className="md:flex items-center justify-between lg:ml-[300px] xl:ml-[700px]">
+                        <div className="md:flex items-center justify-between lg:ml-[100px] xl:ml-[400px]">
                             <div onClick={toggleDialog} className="xl:ml-20 md:my-0 my-7">
                                 <Button>Create Listing</Button>
                             </div>
