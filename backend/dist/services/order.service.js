@@ -433,7 +433,7 @@ const deleteOrder = (orderId) => __awaiter(void 0, void 0, void 0, function* () 
             throw new error_utils_1.NotFoundError('Unable to cancel order. Order does not exist.');
         }
         else if (existingOrder.orderStatus !== client_1.OrderStatus.CONFIRMED) {
-            throw new error_utils_1.BadRequestError(`Unable to cancel order. Order status is ${existingOrder.orderStatus}.`);
+            throw new error_utils_1.BadRequestError(`Unable to cancel order. Current order status: ${existingOrder.orderStatus}.`);
         }
         const order = yield prismaclient_utils_1.default.order.update({
             where: {

@@ -109,7 +109,7 @@ export const LenderOrderDetailsActions = ({ order, fetchOrderData }) => {
                     <CustomButton className="bg-red text-white">Dispute</CustomButton>
                 </>
             ) : (
-                <CustomButton className="bg-blue text-white">Write Review</CustomButton>
+                <div></div>
             )}
         </>
     );

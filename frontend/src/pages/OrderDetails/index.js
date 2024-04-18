@@ -51,8 +51,13 @@ const OrderDetails = () => {
     useEffect(() => {
         const fetchProfilePicture = async () => {
             try {
-                const profilePictureResponse = await axios.get(`/images/users/${order.offer.lender.profilePicture}`);
-                setProfilePictureURL(profilePictureResponse.data.image);
+                if (order.offer.borrower.id === user.id) {
+                    const profilePictureResponse = await axios.get(`/images/users/${order.offer.lender.id}`);
+                    setProfilePictureURL(profilePictureResponse.data.image);
+                } else {
+                    const profilePictureResponse = await axios.get(`/images/users/${order.offer.borrower.id}`);
+                    setProfilePictureURL(profilePictureResponse.data.image);
+                }
             } catch (error) {
                 console.error(error);
             }
@@ -109,13 +114,21 @@ const OrderDetails = () => {
                             </div>
                         </Card>
                         <div className="h-[10px]" />
-                        <p className="text-[20px] font-bold">Lender Details</p>
+                        <p className="text-[20px] font-bold">{order.offer.lender.id !== user.id ? "Lender" : "Borrower"} Details</p>
                         <Card>
                             <div className="flex flex-row items-center">
                                 <img src={profilePictureURL} alt="Person" width={50} height={50} className="rounded-full mx-[10px]" />
                                 <div className="flex flex-col grow">
-                                    <span>{order.offer.lender.firstName} {order.offer.lender.lastName}</span>
-                                    <span>@{order.offer.lender.username}</span>
+                                    <span>
+                                        {order.offer.lender.id !== user.id
+                                            ? order.offer.lender.firstName + " " + order.offer.lender.lastName
+                                            : order.offer.borrower.firstName + " " + order.offer.borrower.lastName}
+                                    </span>
+                                    <span>@
+                                        {order.offer.lender.id !== user.id
+                                            ? order.offer.lender.username
+                                            : order.offer.borrower.username}
+                                    </span>
                                 </div>
                                 {(order.orderStatus === OrderStatus.COMPLETED || order.orderStatus === OrderStatus.CANCELLED) &&
                                     <div onClick={handleOpenReview}>
