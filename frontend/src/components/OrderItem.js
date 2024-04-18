@@ -1,7 +1,10 @@
 import { OrderStatus } from '../types/enums.ts';
 import { DEFAULT_LISTING_PICTURE } from '../constants/constants.js';
+import { useNavigate } from 'react-router-dom';
 
 function OrderItem({ order, onItemClick }) {
+
+    const navigate = useNavigate();
 
     const getStatusStyle = (currentStatus) => {
         switch (currentStatus) {
@@ -27,6 +30,10 @@ function OrderItem({ order, onItemClick }) {
             default:
                 return "";
         }
+    };
+
+    const handleClick = () => {
+        navigate(`/order-details/${order.listing.id}`);
     };
 
     return (
@@ -65,7 +72,7 @@ function OrderItem({ order, onItemClick }) {
                     </button>
                     <button
                         className="absolute bottom-3 md:bottom-10 right-3 md:right-10 h-5 md:h-10 bg-turquoise rounded-md flex justify-center items-center md:px-3 text-[8px] md:text-[14px] whitespace-nowrap"
-                    // onClick={handleClick}
+                     onClick={handleClick}
                     >
                         <span className="text-[#FFFFFF] font-medium mx-2 md:mx-4">
                             {getStatusTask(order.orderStatus)}
