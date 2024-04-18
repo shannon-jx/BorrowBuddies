@@ -6,6 +6,7 @@ import OfferComponent from "../../components/OfferComponent";
 import OrderComponent from "../../components/OrderComponent";
 import Pagination from "../../components/Pagination";
 import { useAuth } from "../../context/AuthContext";
+import LoadingSpinner from "../../components/Loading/Loading.js";
 
 function Orders() {
     const { user } = useAuth();
@@ -23,6 +24,8 @@ function Orders() {
     const [orderList, setOrderList] = useState([]);
 
     const [offerList, setOfferList] = useState([]);
+
+    const [isLoading, setIsLoading] = useState(true);
 
     const toggleState = (state) => {
         if (state === "borrowing") {
@@ -46,6 +49,8 @@ function Orders() {
             }
         } catch (error) {
             console.error(error);
+        } finally {
+            setIsLoading(false);
         }
     }, [activeTab, user.id, borrowing]);
 
@@ -81,6 +86,12 @@ function Orders() {
 
     const toggleLending = () => {
         toggleState("lending");
+    }
+
+    if (isLoading) {
+        return (
+            <LoadingSpinner />
+        );
     }
 
     return (

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
 import axios from "../../api/axios.js";
 import ListComponent from "../../components/ListComponent";
 import Nav from "../../components/Nav";
@@ -6,11 +7,13 @@ import Pagination from "../../components/Pagination";
 import ReviewComponent from "../../components/ReviewComponent";
 import ReviewPagination from "../../components/ReviewPagination";
 import { DEFAULT_PROFILE_PICTURE } from "../../constants/constants.js";
-import { useAuth } from "../../context/AuthContext.js";
+import LoadingSpinner from "../../components/Loading/Loading.js";
 
 const Listings = () => {
 
-    const { user } = useAuth();
+    const { id } = useParams();
+
+    const [user, setUser] = useState(null);
 
     const [profilePictureURL, setProfilePictureURL] = useState(DEFAULT_PROFILE_PICTURE);
 
@@ -22,10 +25,22 @@ const Listings = () => {
 
     const [totalRatings, setTotalRatings] = useState(0);
 
+    const [isLoading, setIsLoading] = useState(true);
+
     useEffect(() => {
+        const fetchUserData = async () => {
+            try {
+                const userResponse = await axios.get(`/users/${id}`);
+                setUser(userResponse.data.user);
+            } catch (error) {
+                console.error("Error fetching user data:", error);
+            } finally {
+                setIsLoading(false);
+            }
+        };
         const fetchProfilePictureData = async () => {
             try {
-                const imageResponse = await axios.get(`/images/users/${user.id}`);
+                const imageResponse = await axios.get(`/images/users/${id}`);
                 console.log("imageResponse", imageResponse);
                 setProfilePictureURL(imageResponse.data.image);
             } catch (error) {
@@ -34,7 +49,7 @@ const Listings = () => {
         };
         const fetchListings = async () => {
             try {
-                const listingResponse = await axios.get(`/users/${user.id}/listings`);
+                const listingResponse = await axios.get(`/users/${id}/listings`);
                 setItemList(listingResponse.data.listings);
             } catch (error) {
                 console.error("Error fetching listings:", error);
@@ -42,16 +57,17 @@ const Listings = () => {
         };
         const fetchReviews = async () => {
             try {
-                const reviewResponse = await axios.get(`/users/${user.id}/reviews/reviewee`);
+                const reviewResponse = await axios.get(`/users/${id}/reviews/reviewee`);
                 setReviewList(reviewResponse.data.reviews);
             } catch (error) {
                 console.error("Error fetching reviews:", error);
             }
         }
+        fetchUserData();
         fetchProfilePictureData();
         fetchListings();
         fetchReviews();
-    }, [user.id]);
+    }, [id]);
 
     useEffect(() => {
         if (reviewList.length > 0) {
@@ -81,6 +97,10 @@ const Listings = () => {
     const handlePageChange = (pageNumber) => {
         // Handle page change logic here
     };
+
+    if (isLoading) {
+        return <LoadingSpinner />;
+    }
 
     return (
         <div>

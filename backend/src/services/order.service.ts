@@ -422,9 +422,9 @@ export const deleteOrder = async (orderId: number) => {
             },
         });
         if (!existingOrder) {
-            throw new NotFoundError(`Order with ID ${orderId} does not exist.`);
+            throw new NotFoundError('Unable to cancel order. Order does not exist.');
         } else if (existingOrder.orderStatus !== OrderStatus.CONFIRMED) {
-            throw new BadRequestError(`Order with ID ${orderId} cannot be deleted. Current status is ${existingOrder.orderStatus}.`);
+            throw new BadRequestError(`Unable to cancel order. Current order status: ${existingOrder.orderStatus}.`);
         }
 
         const order = await prisma.order.update({

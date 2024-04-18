@@ -1,14 +1,29 @@
-import CustomButton from "../../components/CustomButton";
-import DialogBox2 from "../../components/DialogBox2";
-import DialogBox from "../../components/DialogBox";
 import React, { useState } from "react";
+import { toast } from "react-toastify";
+import axios from "../../api/axios.js";
+import CustomButton from "../../components/CustomButton";
+import DialogBox from "../../components/DialogBox";
+import DialogBox2 from "../../components/DialogBox2";
 import ReviewDialog from "../../components/ReviewDialog";
 import { OrderStatus } from "../../types/enums.ts";
+import { useNavigate } from "react-router-dom";
 
-export const BorrowerOrderDetailsActions = ({ order }) => {
+export const BorrowerOrderDetailsActions = ({ order, fetchOrderData }) => {
+
     const [open, setOpen] = useState(false);
     const [open2, setOpen2] = useState(false);
     const [openReview, setOpenReview] = useState(false);
+
+    const handleCancelOrder = async () => {
+        try {
+            await axios.delete(`/orders/${order.id}`);
+            toast.success("Order cancelled!");
+            fetchOrderData();
+        } catch (error) {
+            console.log("Failed to cancel order:", error);
+            toast.error(error.response.data.message || "Failed to cancel order");
+        }
+    };
 
     const handleClickToOpen = () => {
         setOpen(true);
@@ -45,7 +60,7 @@ export const BorrowerOrderDetailsActions = ({ order }) => {
                         Ready to Collect
                     </CustomButton>
                     <div className="h-[7px]" />
-                    <CustomButton className="bg-[#E74040] text-white">
+                    <CustomButton className="bg-[#E74040] text-white" onClick={handleCancelOrder}>
                         Cancel Order
                     </CustomButton>
                 </>
@@ -61,11 +76,28 @@ export const BorrowerOrderDetailsActions = ({ order }) => {
     );
 };
 
-export const LenderOrderDetailsActions = ({ order }) => {
+export const LenderOrderDetailsActions = ({ order, fetchOrderData }) => {
+
+    const handleCancelOrder = async () => {
+        try {
+            await axios.delete(`/orders/${order.id}`);
+            toast.success("Order cancelled!");
+            fetchOrderData();
+        } catch (error) {
+            console.log("Failed to cancel order:", error);
+            toast.error(error.response.data.message || "Failed to cancel order");
+        }
+    };
+
+
     return (
         <>
             {order.orderStatus === OrderStatus.CONFIRMED ? (
-                <CustomButton className="bg-red text-white">Cancel Order</CustomButton>
+                <div onClick={handleCancelOrder}>
+                    <CustomButton className="bg-red text-white">
+                        Cancel Order
+                    </CustomButton>
+                </div>
             ) : order.orderStatus === OrderStatus.COLLECTED ? (
                 <div></div>
             ) : order.orderStatus === OrderStatus.RETURNED ? (

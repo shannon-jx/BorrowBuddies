@@ -18,6 +18,7 @@ import Button from "./Button";
 import RequestTypeDialog from "./RequestTypeDialog";
 
 const Nav = () => {
+  
   const { user, logout } = useAuth();
 
   const navigate = useNavigate();
@@ -259,14 +260,14 @@ const Nav = () => {
                         <div className="fixed w-48 top-20 right-16 mr-2 mt-2 bg-white shadow-md p-5 rounded-lg">
                           <ul>
                             <NavLink
-                              to="/my-profile"
+                              to='/my-profile'
                               className="flex items-center ml-3 py-2 font-normal"
                             >
                               <img src={MyProfile} alt="My Profile" />
                               <span className="ml-4">My Profile</span>
                             </NavLink>
                             <NavLink
-                              to="/my-listings"
+                              to={`/user/${user.id}`}
                               className="flex items-center ml-3 py-2 font-normal"
                             >
                               <img src={MyListings} alt="My Listings" />

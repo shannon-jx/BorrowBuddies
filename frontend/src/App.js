@@ -27,7 +27,7 @@ function App() {
             <Route path="/categories/:category" element={<Home />} />
             <Route path="/my-wishlist" element={<Wishlist />} />
             <Route path="/order-details/:id" element={<OrderDetails />} />
-            <Route path="/my-listings" element={<Listings />} />
+            <Route path="/user/:id" element={<Listings />} />
             <Route path="/my-profile" element={<ProfilePage />} />
             <Route path="/my-orders" element={<Orders />} />
         </Routes>
