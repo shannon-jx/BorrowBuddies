@@ -140,7 +140,7 @@ function ListingDetail() {
 
                         <div className="flex justify-center items-center w-[80%] md:pr-10 lg:pr-0">
                             <div className="flex flex-col mt-5">
-                                <div className="w-[70px] h-10 inline-flex justify-center pt-1 pb-1">
+                                <div className="w-[100px] h-10 inline-flex pt-1 pb-1">
                                     <StatusLabel item={item} />
                                 </div>
                                 <div className="flex flex-row pt-5">

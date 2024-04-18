@@ -256,7 +256,7 @@ const Nav = () => {
                       </div>
 
                       {openDropdown && (
-                        <div className="fixed w-48 top-15 right-16 mr-2 mt-2 bg-white shadow-md p-5 rounded-lg">
+                        <div className="fixed w-48 top-20 right-16 mr-2 mt-2 bg-white shadow-md p-5 rounded-lg">
                           <ul>
                             <NavLink
                               to="/my-profile"

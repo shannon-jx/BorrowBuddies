@@ -136,19 +136,34 @@ function Orders() {
                     </div>
                 </div>
                 {activeTab === "Orders" && (
-                    <OrderComponent
-                        orderList={orderList}
-                        itemsPerPage={itemsPerPage}
-                        currentPage={currentPage}
-                        handleItemClick={handleItemClick} />
+                    <>
+                        {orderList.length > 0 ? (
+                            <OrderComponent
+                                orderList={orderList}
+                                itemsPerPage={itemsPerPage}
+                                currentPage={currentPage}
+                                handleItemClick={handleItemClick}
+                            />
+                        ) : (
+                            <div className="text-center text-gray-500">No orders yet.</div>
+                        )}
+                    </>
                 )}
+
                 {activeTab === "Offers" && (
-                    <OfferComponent
-                        offerList={offerList}
-                        itemsPerPage={itemsPerPage}
-                        currentPage={currentPage}
-                        handleItemClick={handleItemClick}
-                        fetchOffers={fetchData} />
+                    <>
+                        {offerList.length > 0 ? (
+                            <OfferComponent
+                                offerList={offerList}
+                                itemsPerPage={itemsPerPage}
+                                currentPage={currentPage}
+                                handleItemClick={handleItemClick}
+                                fetchOffers={fetchData}
+                            />
+                        ) : (
+                            <div className="text-center text-gray-500">No offers yet.</div>
+                        )}
+                    </>
                 )}
                 <div className="mt-4">
                     <Pagination
