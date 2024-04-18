@@ -24,35 +24,34 @@ function Orders() {
 
   const [offerList, setOfferList] = useState([]);
 
-  const fetchOrders = useCallback(async () => {
-    try {
-      const pathSegment = borrowing ? 'borrower' : 'lender';
-      const response = await axios.get(`/users/${user.id}/orders/${pathSegment}`);
-      setOrderList(response.data.orders);
-      console.log("Orders", response.data.orders);
-    } catch (error) {
-      console.error(error);
+  const toggleState = (state) => {
+    if (state === "borrowing") {
+      setBorrowing(true);
+      setLending(false);
+    } else {
+      setBorrowing(false);
+      setLending(true);
     }
-  }, [user.id, borrowing]);
+  };
 
-  const fetchOffers = useCallback(async () => {
+  const fetchData = useCallback(async () => {
+    const pathSegment = borrowing ? 'borrower' : 'lender';
+    const baseEndpoint = `/users/${user.id}/${activeTab.toLowerCase()}/${pathSegment}`;
     try {
-      const pathSegment = borrowing ? 'borrower' : 'lender';
-      const response = await axios.get(`/users/${user.id}/offers/${pathSegment}`);
-      setOfferList(response.data.offers);
-      console.log("Offers", response.data.offers);
+      const response = await axios.get(baseEndpoint);
+      if (activeTab === "Orders") {
+        setOrderList(response.data.orders);
+      } else {
+        setOfferList(response.data.offers);
+      }
     } catch (error) {
       console.error(error);
     }
-  }, [user.id, borrowing]);
+  }, [activeTab, user.id, borrowing]);
 
   useEffect(() => {
-    if (activeTab === "Orders") {
-      fetchOrders();
-    } else if (activeTab === "Offers") {
-      fetchOffers();
-    }
-  }, [user.id, borrowing, lending, activeTab, fetchOffers, fetchOrders]);
+    fetchData();
+  }, [fetchData]);
 
   const itemsPerPage = 12;
 
@@ -71,20 +70,18 @@ function Orders() {
     setViewDialog(false);
   };
 
-  const toggleBorrowing = () => {
-    setBorrowing(true);
-    setLending(false);
-  };
-
-  const toggleLending = () => {
-    setBorrowing(false);
-    setLending(true);
-  };
-
   useEffect(() => {
     console.log("final borrowing: " + borrowing);
     console.log("final lending: " + lending);
   }, [borrowing, lending]);
+
+  const toggleBorrowing = () => {
+    toggleState("borrowing");
+  }
+
+  const toggleLending = () => {
+    toggleState("lending");
+  }
 
   return (
     <>
@@ -151,7 +148,7 @@ function Orders() {
             itemsPerPage={itemsPerPage}
             currentPage={currentPage}
             handleItemClick={handleItemClick}
-            fetchOffers={fetchOffers} />
+            fetchOffers={fetchData} />
         )}
         <div className="mt-4">
           <Pagination
