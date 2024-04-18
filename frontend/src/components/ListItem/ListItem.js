@@ -18,6 +18,25 @@ const ListItem = ({ item }) => {
 
     const [profilePictureURL, setProfilePictureURL] = useState(DEFAULT_PROFILE_PICTURE);
 
+    function revertCategoryFormat(formattedCategory) {
+      // Replace hyphens with spaces
+      if (formattedCategory && formattedCategory !== "") {
+        const stringWithSpaces = formattedCategory.replace(/_/g, " ");
+  
+        // Capitalize words
+        const originalCategory = stringWithSpaces
+          .toLowerCase()
+          .split(" ")
+          .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+          .join(" ");
+  
+        return originalCategory;
+      }
+      return "";
+    }
+
+    const formattedCategory = revertCategoryFormat(item.productCategory);
+
     useEffect(() => {
         const fetchUserData = async () => {
             try {
@@ -50,7 +69,7 @@ const ListItem = ({ item }) => {
                     <div className="text-sm font-bold">{item.itemName}</div>
                     <div className="flex flex-row">
                         <div className="text-sm ml-2 italic">Category:</div>
-                        <div className="text-sm ml-1">{item.productCategory}</div>
+                        <div className="text-sm ml-1">{formattedCategory}</div>
                     </div>
                     <div className="flex flex-row">
                         <div className="text-sm ml-2 italic">Condition:</div>
