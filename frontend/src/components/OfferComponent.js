@@ -1,6 +1,6 @@
 import OfferItem from "./OfferItem.js";
 
-function OfferComponent({ offerList, itemsPerPage, currentPage, handleItemClick }) {
+function OfferComponent({ offerList, itemsPerPage, currentPage, handleItemClick, fetchOffers }) {
 
     const startIndex = (currentPage - 1) * itemsPerPage;
 
@@ -11,7 +11,7 @@ function OfferComponent({ offerList, itemsPerPage, currentPage, handleItemClick 
     return (
         <>
             {itemsToShow.map((offer, index) => (
-                <OfferItem key={index} offer={offer} />
+                <OfferItem key={index} offer={offer} fetchOffers={fetchOffers} />
             ))}
         </>
     );

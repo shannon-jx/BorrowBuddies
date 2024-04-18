@@ -1,16 +1,18 @@
 import React from "react";
+import { OrderStatus } from "../types/enums.ts";
 
-const OrderStatusPill = ({ order }) => { // to continue after integration
+const OrderStatusPill = ({ orderStatus }) => {
+
     const getColour = () => {
-        if (order.orderStatus === "Confirmed") {
+        if (orderStatus === OrderStatus.CONFIRMED) {
             return "bg-green";
-        } else if (order.orderStatus === "Collected") {
+        } else if (orderStatus === OrderStatus.COLLECTED) {
             return "bg-light-turquoise";
-        } else if (order.orderStatus === "Returned") {
+        } else if (orderStatus === OrderStatus.RETURNED) {
             return "bg-turquoise";
-        } else if (order.orderStatus === "Completed") {
+        } else if (orderStatus === OrderStatus.COMPLETED) {
             return "bg-blue";
-        } else if (order.orderStatus === "Cancelled") {
+        } else if (orderStatus === OrderStatus.CANCELLED) {
             return "bg-red";
         } else {
             return "bg-black";
@@ -19,7 +21,7 @@ const OrderStatusPill = ({ order }) => { // to continue after integration
 
     return(
         <div className={`flex items-center justify-center border w-[150px] h-[45px] text-white ${getColour()}`}>
-            {order.orderStatus}
+            {orderStatus}
         </div>
     );
 }

@@ -162,6 +162,7 @@ export const getOrderById = async (orderId: number) => {
                             select: {
                                 id: true,
                                 email: true,
+                                username: true,
                                 firstName: true,
                                 lastName: true,
                                 gender: true,
@@ -173,6 +174,7 @@ export const getOrderById = async (orderId: number) => {
                             select: {
                                 id: true,
                                 email: true,
+                                username: true,
                                 firstName: true,
                                 lastName: true,
                                 gender: true,
@@ -182,6 +184,7 @@ export const getOrderById = async (orderId: number) => {
                         },
                     },
                 },
+                listing: true,
             },
         });
         if (!order) {

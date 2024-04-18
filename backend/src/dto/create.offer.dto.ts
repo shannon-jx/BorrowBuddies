@@ -9,11 +9,24 @@ class CreateOfferDTO {
     data: Prisma.OfferCreateInput;
 
     constructor(data: any) {
+
+        const startDate = new Date(data.startDate);
+        
+        const endDate = new Date(data.endDate);
+        
+        const rentalDuration = Math.ceil((endDate.getTime() - startDate.getTime()) / (1000 * 3600 * 24));
+        
+        const pricePerDay = parseInt(data.pricePerDay);
+
+        const rentalPrice = rentalDuration * pricePerDay;
+
         this.data = {
-            startDate: data.startDate,
-            endDate: data.endDate,
-            pricePerDay: parseInt(data.pricePerDay),
+            startDate: startDate.toISOString(),
+            endDate: endDate.toISOString(),
+            pricePerDay: pricePerDay,
             depositAmount: parseInt(data.depositAmount),
+            rentalDuration: rentalDuration,
+            rentalPrice: rentalPrice,
             listing: {
                 connect: {
                     id: parseInt(data.listingId),
@@ -40,6 +53,8 @@ class CreateOfferDTO {
             endDate: Joi.date().iso().min(Joi.ref('startDate')).required(),
             pricePerDay: Joi.number().positive().required(),
             depositAmount: Joi.number().positive().required(),
+            rentalDuration: Joi.number().positive().required(),
+            rentalPrice: Joi.number().positive().required(),
             listing: Joi.object({
                 connect: Joi.object({
                     id: Joi.number().positive().required()

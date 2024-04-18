@@ -16,11 +16,18 @@ const joi_1 = __importDefault(require("joi"));
 const error_utils_1 = require("../utils/error.utils");
 class CreateOfferDTO {
     constructor(data) {
+        const startDate = new Date(data.startDate);
+        const endDate = new Date(data.endDate);
+        const rentalDuration = Math.ceil((endDate.getTime() - startDate.getTime()) / (1000 * 3600 * 24));
+        const pricePerDay = parseInt(data.pricePerDay);
+        const rentalPrice = rentalDuration * pricePerDay;
         this.data = {
-            startDate: data.startDate,
-            endDate: data.endDate,
-            pricePerDay: parseInt(data.pricePerDay),
+            startDate: startDate.toISOString(),
+            endDate: endDate.toISOString(),
+            pricePerDay: pricePerDay,
             depositAmount: parseInt(data.depositAmount),
+            rentalDuration: rentalDuration,
+            rentalPrice: rentalPrice,
             listing: {
                 connect: {
                     id: parseInt(data.listingId),
@@ -47,6 +54,8 @@ class CreateOfferDTO {
                 endDate: joi_1.default.date().iso().min(joi_1.default.ref('startDate')).required(),
                 pricePerDay: joi_1.default.number().positive().required(),
                 depositAmount: joi_1.default.number().positive().required(),
+                rentalDuration: joi_1.default.number().positive().required(),
+                rentalPrice: joi_1.default.number().positive().required(),
                 listing: joi_1.default.object({
                     connect: joi_1.default.object({
                         id: joi_1.default.number().positive().required()

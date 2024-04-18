@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { ToastContainer } from "react-toastify";
+import axios from "../../api/axios.js";
 import Nav from "../../components/Nav";
 import OfferComponent from "../../components/OfferComponent";
 import OrderComponent from "../../components/OrderComponent";
 import Pagination from "../../components/Pagination";
 import { useAuth } from "../../context/AuthContext";
-import axios from "../../api/axios.js";
 
 function Orders() {
 
@@ -24,35 +25,35 @@ function Orders() {
 
     const [offerList, setOfferList] = useState([]);
 
+    const fetchOrders = useCallback(async () => {
+        try {
+            const pathSegment = borrowing ? 'borrower' : 'lender';
+            const response = await axios.get(`/users/${user.id}/orders/${pathSegment}`);
+            setOrderList(response.data.orders);
+            console.log("Orders", response.data.orders);
+        } catch (error) {
+            console.error(error);
+        }
+    }, [user.id, borrowing]);
+
+    const fetchOffers = useCallback(async () => {
+        try {
+            const pathSegment = borrowing ? 'borrower' : 'lender';
+            const response = await axios.get(`/users/${user.id}/offers/${pathSegment}`);
+            setOfferList(response.data.offers);
+            console.log("Offers", response.data.offers);
+        } catch (error) {
+            console.error(error);
+        }
+    }, [user.id, borrowing]);
+
     useEffect(() => {
-        const fetchOrders = async () => {
-            try {
-                const pathSegment = borrowing ? 'borrower' : 'lender';
-                const response = await axios.get(`/users/${user.id}/orders/${pathSegment}`);
-                setOrderList(response.data.orders);
-                console.log("Orders", response.data.orders);
-            } catch (error) {
-                console.error(error);
-            }
-        };
-
-        const fetchOffers = async () => {
-            try {
-                const pathSegment = borrowing ? 'borrower' : 'lender';
-                const response = await axios.get(`/users/${user.id}/offers/${pathSegment}`);
-                setOfferList(response.data.offers);
-                console.log("Offers", response.data.offers);
-            } catch (error) {
-                console.error(error);
-            }
-        };
-
         if (activeTab === "Orders") {
             fetchOrders();
         } else if (activeTab === "Offers") {
             fetchOffers();
         }
-    }, [user.id, borrowing, lending, activeTab]);
+    }, [user.id, borrowing, lending, activeTab, fetchOffers, fetchOrders]);
 
     const itemsPerPage = 12;
 
@@ -87,75 +88,79 @@ function Orders() {
     }, [borrowing, lending]);
 
     return (
-        <div className="z-0 font-poppins w-full flex flex-col items-center">
-            <div className="fixed top-0 left-0 w-full z-20">
-                <Nav />
-            </div>
-            <div className="w-[85%] md:w-[70%] flex flex-col pt-14 mt-14">
-                <p className="font-semibold lg:text-[40px] md:text-[36px] sm:text-[32px] text-dark-blue">
-                    My Orders
-                </p>
-                <div className="flex flex-col items-end pb-8">
-                    <div className="">
-                        <span className="flex flex-row items-start-2 text-[12px] md:text-[16px]">
-                            <input
-                                onChange={toggleBorrowing}
-                                type="checkbox"
-                                id="borrowing"
-                                checked={borrowing}
-                                className="font-normal mr-5 text-[10px] md:text-[16px]"
-                            />
-                            <label className="text-dark-grey">Items I'm borrowing</label>
-                        </span>
-                        <span className="flex flex-row justify-start text-[12px] md:text-[16px]">
-                            <input
-                                onChange={toggleLending}
-                                type="checkbox"
-                                id="lending"
-                                checked={lending}
-                                className="font-normal mr-5 text-[10px] md:text-[16px]"
-                            />
-                            <label className="text-dark-grey justify-start">
-                                Items I'm lending
-                            </label>
-                        </span>
-                    </div>
-                    <div className="flex mt-4 mr-auto border rounded-lg">
-                        <button
-                            onClick={() => setActiveTab("Orders")}
-                            className={`mr-4 px-4 py-2 rounded-lg ${activeTab === "Orders" ? "bg-gray-200" : ""}`}
-                        >
-                            Orders
-                        </button>
-                        <button
-                            onClick={() => setActiveTab("Offers")}
-                            className={`px-4 py-2 rounded-lg ${activeTab === "Offers" ? "bg-gray-200" : ""}`}
-                        >
-                            Offers
-                        </button>
+        <>
+            <ToastContainer position="top-right" />
+            <div className="z-0 font-poppins w-full flex flex-col items-center">
+                <div className="fixed top-0 left-0 w-full z-20">
+                    <Nav />
+                </div>
+                <div className="w-[85%] md:w-[70%] flex flex-col pt-14 mt-14">
+                    <p className="font-semibold lg:text-[40px] md:text-[36px] sm:text-[32px] text-dark-blue">
+                        {activeTab === "Orders" ? "My Orders" : "My Offers"}
+                    </p>
+                    <div className="flex flex-col items-end pb-8">
+                        <div className="">
+                            <span className="flex flex-row items-start-2 text-[12px] md:text-[16px]">
+                                <input
+                                    onChange={toggleBorrowing}
+                                    type="checkbox"
+                                    id="borrowing"
+                                    checked={borrowing}
+                                    className="font-normal mr-5 text-[10px] md:text-[16px]"
+                                />
+                                <label className="text-dark-grey">Items I'm borrowing</label>
+                            </span>
+                            <span className="flex flex-row justify-start text-[12px] md:text-[16px]">
+                                <input
+                                    onChange={toggleLending}
+                                    type="checkbox"
+                                    id="lending"
+                                    checked={lending}
+                                    className="font-normal mr-5 text-[10px] md:text-[16px]"
+                                />
+                                <label className="text-dark-grey justify-start">
+                                    Items I'm lending
+                                </label>
+                            </span>
+                        </div>
+                        <div className="flex mt-4 mr-auto border rounded-lg">
+                            <button
+                                onClick={() => setActiveTab("Orders")}
+                                className={`mr-4 px-4 py-2 rounded-lg ${activeTab === "Orders" ? "bg-gray-200" : ""}`}
+                            >
+                                Orders
+                            </button>
+                            <button
+                                onClick={() => setActiveTab("Offers")}
+                                className={`px-4 py-2 rounded-lg ${activeTab === "Offers" ? "bg-gray-200" : ""}`}
+                            >
+                                Offers
+                            </button>
+                        </div>
                     </div>
                 </div>
+                {activeTab === "Orders" && (
+                    <OrderComponent
+                        orderList={orderList}
+                        itemsPerPage={itemsPerPage}
+                        currentPage={currentPage}
+                        handleItemClick={handleItemClick} />
+                )}
+                {activeTab === "Offers" && (
+                    <OfferComponent
+                        offerList={offerList}
+                        itemsPerPage={itemsPerPage}
+                        currentPage={currentPage}
+                        handleItemClick={handleItemClick}
+                        fetchOffers={fetchOffers} />
+                )}
+                <Pagination
+                    currentPage={currentPage}
+                    handlePageChange={handlePageChange}
+                    itemList={orderList}
+                />
             </div>
-            {activeTab === "Orders" && (
-                <OrderComponent
-                    orderList={orderList}
-                    itemsPerPage={itemsPerPage}
-                    currentPage={currentPage}
-                    handleItemClick={handleItemClick} />
-            )}
-            {activeTab === "Offers" && (
-                <OfferComponent
-                    offerList={offerList}
-                    itemsPerPage={itemsPerPage}
-                    currentPage={currentPage}
-                    handleItemClick={handleItemClick} />
-            )}
-            <Pagination
-                currentPage={currentPage}
-                handlePageChange={handlePageChange}
-                itemList={orderList}
-            />
-        </div>
+        </>
     );
 }
 

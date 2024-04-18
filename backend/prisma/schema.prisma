@@ -68,24 +68,26 @@ model Listing {
 }
 
 model Offer {
-  id            Int         @id @default(autoincrement())
-  startDate     DateTime
-  endDate       DateTime
-  pricePerDay   Float
-  depositAmount Float
-  offerStatus   OfferStatus @default(PENDING)
-  createdAt     DateTime    @default(now())
-  updatedAt     DateTime    @updatedAt
-  listingId     Int
-  listing       Listing     @relation(fields: [listingId], references: [id])
-  lenderId      Int
-  lender        User        @relation(name: "offersAsLender", fields: [lenderId], references: [id])
-  borrowerId    Int
-  borrower      User        @relation(name: "offersAsBorrower", fields: [borrowerId], references: [id])
-  offererId     Int
-  offereeId     Int
-  orderId       Int?
-  order         Order?
+  id             Int         @id @default(autoincrement())
+  startDate      DateTime
+  endDate        DateTime
+  pricePerDay    Float
+  depositAmount  Float
+  rentalDuration Int
+  rentalPrice    Float
+  offerStatus    OfferStatus @default(PENDING)
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  listingId      Int
+  listing        Listing     @relation(fields: [listingId], references: [id])
+  lenderId       Int
+  lender         User        @relation(name: "offersAsLender", fields: [lenderId], references: [id])
+  borrowerId     Int
+  borrower       User        @relation(name: "offersAsBorrower", fields: [borrowerId], references: [id])
+  offererId      Int
+  offereeId      Int
+  orderId        Int?
+  order          Order?
 
   @@index([listingId])
   @@index([lenderId])

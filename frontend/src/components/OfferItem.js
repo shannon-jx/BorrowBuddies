@@ -2,7 +2,7 @@ import { DEFAULT_LISTING_PICTURE } from "../constants/constants";
 import { OfferStatus } from "../types/enums.ts";
 import OfferActions from "./OfferActions";
 
-function OfferItem({ offer }) {
+function OfferItem({ offer, fetchOffers }) {
 
     const statusStyles = (currentStatus) => {
         switch (currentStatus) {
@@ -55,7 +55,7 @@ function OfferItem({ offer }) {
                             {offer.offerStatus}
                         </span>
                     </button>
-                    <OfferActions offer={offer} />
+                    <OfferActions offer={offer} fetchOffers={fetchOffers} />
                 </div>
             </div>
         </div>

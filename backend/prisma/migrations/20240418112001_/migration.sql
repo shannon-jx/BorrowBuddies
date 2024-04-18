@@ -68,6 +68,8 @@ CREATE TABLE "Offer" (
     "endDate" TIMESTAMP(3) NOT NULL,
     "pricePerDay" DOUBLE PRECISION NOT NULL,
     "depositAmount" DOUBLE PRECISION NOT NULL,
+    "rentalDuration" INTEGER NOT NULL,
+    "rentalPrice" DOUBLE PRECISION NOT NULL,
     "offerStatus" "OfferStatus" NOT NULL DEFAULT 'PENDING',
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,

@@ -172,6 +172,7 @@ const getOrderById = (orderId) => __awaiter(void 0, void 0, void 0, function* ()
                             select: {
                                 id: true,
                                 email: true,
+                                username: true,
                                 firstName: true,
                                 lastName: true,
                                 gender: true,
@@ -183,6 +184,7 @@ const getOrderById = (orderId) => __awaiter(void 0, void 0, void 0, function* ()
                             select: {
                                 id: true,
                                 email: true,
+                                username: true,
                                 firstName: true,
                                 lastName: true,
                                 gender: true,
@@ -192,6 +194,7 @@ const getOrderById = (orderId) => __awaiter(void 0, void 0, void 0, function* ()
                         },
                     },
                 },
+                listing: true,
             },
         });
         if (!order) {
