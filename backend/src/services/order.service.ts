@@ -226,6 +226,7 @@ export const getUserOrders = async (userId: number, role?: | 'lender' | 'borrowe
                             },
                         },
                     },
+                    listing: true,
                 },
             });
         } else if (role === 'borrower') {
@@ -248,6 +249,7 @@ export const getUserOrders = async (userId: number, role?: | 'lender' | 'borrowe
                             },
                         },
                     },
+                    listing: true,
                 },
             });
         } else {

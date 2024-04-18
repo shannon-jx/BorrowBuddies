@@ -233,6 +233,7 @@ const getUserOrders = (userId, role, orderStatus) => __awaiter(void 0, void 0, v
                             },
                         },
                     },
+                    listing: true,
                 },
             });
         }
@@ -253,6 +254,7 @@ const getUserOrders = (userId, role, orderStatus) => __awaiter(void 0, void 0, v
                             },
                         },
                     },
+                    listing: true,
                 },
             });
         }

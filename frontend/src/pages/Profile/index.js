@@ -13,12 +13,15 @@ const ProfilePage = () => {
 
     const [isEditing, setIsEditing] = useState(false);
 
+    const [isLoading, setIsLoading] = useState(false);
+
     const [profilePictureURL, setProfilePictureURL] = useState(DEFAULT_PROFILE_PICTURE);
 
     const [error, setError] = useState("");
 
     useEffect(() => {
         const fetchUserData = async () => {
+            setIsLoading(true);
             try {
                 const userResponse = await axios.get(`/users/${user.id}`);
                 setUserData(userResponse.data.user);
@@ -26,6 +29,8 @@ const ProfilePage = () => {
             } catch (error) {
                 console.error("Failed to fetch user data:", error);
                 setError("Failed to fetch user data.");
+            } finally {
+                setIsLoading(false);
             }
             try {
                 const imageResponse = await axios.get(`/images/users/${user.id}`);
@@ -97,6 +102,10 @@ const ProfilePage = () => {
         } catch (error) {
             setError("Failed to convert date to ISO.");
         }
+    }
+    
+    if (isLoading) {
+        return <div>Loading...</div>;
     }
 
     return (

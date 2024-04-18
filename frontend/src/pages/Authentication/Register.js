@@ -8,7 +8,7 @@ import Background from '../../assets/images/auth_background.png';
 import { Gender } from '../../types/enums.ts';
 
 const RegistrationSchema = Yup.object().shape({
-    username: Yup.string().required('Username is required'),
+    username: Yup.string().min(3).max(30).required('Username is required'),
     firstName: Yup.string().required('First name is required'),
     lastName: Yup.string().required('Last name is required'),
     email: Yup.string().email('Invalid email').required('Email is required'),
