@@ -1,11 +1,12 @@
 import { Field, Form, Formik } from "formik";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { IoImagesOutline } from "react-icons/io5";
 import { useNavigate } from "react-router-dom";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import * as Yup from "yup";
 import axios from "../api/axios.js";
+import LoadingSpinner from "../components/Loading/Loading.js";
 import Nav from "../components/Nav";
 import { useAuth } from "../context/AuthContext.js";
 import { geolocatorService } from "../hooks/geolocatorService";
@@ -27,6 +28,10 @@ function BorrowerRequest({ existingData = null }) {
     const navigate = useNavigate();
 
     const fileInputRef = useRef();
+
+    const [isSubmitting, setIsSubmitting] = useState(false);
+
+    const [isLoading, setIsLoading] = useState(false);
 
     const initialValues = {
         itemName: existingData?.itemName || "",
@@ -61,14 +66,17 @@ function BorrowerRequest({ existingData = null }) {
 
     const [coordinates, setCoordinates] = useState("");
 
-    const handleSubmit = async (values, { setSubmitting, setErrors }) => {
+    const handleSubmit = async (values, actions) => {
         console.log("Form values on submit:", values);
-        setSubmitting(true);
+        actions.setSubmitting(true);
+        setIsLoading(true);
         try {
             const response = await axios.post("/listings", {
                 userId: user.id,
                 listingType: ListingType.BORROWER,
                 ...values,
+            }, {
+                timeout: 5000,
             });
             console.log("Form submitted successfully:", response.data);
             const listingId = response.data.listing.id;
@@ -76,13 +84,19 @@ function BorrowerRequest({ existingData = null }) {
                 await uploadImages(listingId, values.images);
             }
             toast.success("Listing created successfully!");
-            setSubmitting(false);
-            navigate(`/user/${user.id}`)
+            navigate(`/user/${user.id}`);
         } catch (error) {
-            console.error("Failed to process form:", error.response.data.message);
-            setErrors({ submit: "An error occurred while submitting your form." });
-            toast.error(error.response.data.message || "An error occurred while submitting your form.");
-            setSubmitting(false);
+            console.error("Failed to process form:", error);
+            if (error.code === 'ECONNABORTED') {
+                toast.error("Submission timed out. Please try again.");
+            } else {
+                const errorMessage = error.response?.data.message || "An error occurred while submitting your form.";
+                toast.error(errorMessage);
+                actions.setErrors({ submit: errorMessage });
+            }
+        } finally {
+            setIsLoading(false);
+            actions.setSubmitting(false);
         }
     };
 
@@ -95,14 +109,22 @@ function BorrowerRequest({ existingData = null }) {
                     headers: {
                         'Content-Type': 'multipart/form-data',
                     },
+                }, {
+                    timeout: 3000,
                 });
                 console.log("Image uploaded successfully");
             } catch (error) {
                 console.error("Failed to upload image:", error);
-                toast.error(error.response?.data?.message || "Failed to upload one or more images.");
             }
         }
     };
+
+    useEffect(() => {
+        return () => {
+            setIsLoading(false);
+            setIsSubmitting(false);
+        };
+    }, []);
 
     const handleFileChange = (setFieldValue, values) => (event) => {
         const files = Array.from(event.target.files);
@@ -118,6 +140,10 @@ function BorrowerRequest({ existingData = null }) {
         setFieldValue("images", newFiles);
         setFieldValue("imagePreviews", newImagePreviews);
     };
+
+    if (isLoading) {
+        return <LoadingSpinner />;
+    }
 
     return (
         <>
