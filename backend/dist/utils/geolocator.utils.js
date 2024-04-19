@@ -13,27 +13,36 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.geolocator = void 0;
-const axios_1 = __importDefault(require("axios"));
+const https_1 = __importDefault(require("https"));
 const error_utils_1 = require("./error.utils");
 class Geolocator {
     getCoordinatesByPostalCode(postalCode) {
         return __awaiter(this, void 0, void 0, function* () {
             const url = `https://www.onemap.gov.sg/api/common/elastic/search?searchVal=${postalCode}&returnGeom=Y&getAddrDetails=N`;
-            try {
-                const response = yield axios_1.default.get(url);
-                if (response.data.found > 0) {
-                    const result = response.data.results[0];
-                    return {
-                        latitude: parseFloat(result.LATITUDE),
-                        longitude: parseFloat(result.LONGITUDE)
-                    };
-                }
-                throw new error_utils_1.NotFoundError('No coordinates found for the given postal code.');
-            }
-            catch (error) {
-                console.error('Error fetching coordinates:', error);
-                throw error;
-            }
+            return new Promise((resolve, reject) => {
+                https_1.default.get(url, (res) => {
+                    let data = '';
+                    res.on('data', (chunk) => {
+                        data += chunk;
+                    });
+                    res.on('end', () => {
+                        const response = JSON.parse(data);
+                        if (response.found > 0) {
+                            const result = response.results[0];
+                            resolve({
+                                latitude: parseFloat(result.LATITUDE),
+                                longitude: parseFloat(result.LONGITUDE)
+                            });
+                        }
+                        else {
+                            reject(new error_utils_1.NotFoundError('No coordinates found for the given postal code.'));
+                        }
+                    });
+                }).on('error', (error) => {
+                    console.error('Error fetching coordinates:', error);
+                    reject(error);
+                });
+            });
         });
     }
 }
