@@ -9,6 +9,7 @@ import SearchBar from "../../components/SearchBar/SearchBar";
 import axios from "../../api/axios";
 import { ToastContainer } from "react-toastify";
 import LoadingSpinner from "../../components/Loading/Loading";
+import { DEFAULT_PROFILE_PICTURE, DEFAULT_LISTING_PICTURE } from "../../constants/constants";
 
 const Home = () => {
 
@@ -43,18 +44,50 @@ const Home = () => {
 
     useEffect(() => {
         const fetchListings = async () => {
-            const endpoint = category ? `/listings/categories/${category}` : '/listings';
             try {
+                const endpoint = category ? `/listings/categories/${category}` : '/listings';
                 const response = await axios.get(endpoint);
-                setItemList(response.data.listings);
+                const listings = response.data.listings.map(async item => {
+                    const listingImageURL = await fetchListingImage(item.id);
+                    const profileImageURL = await fetchProfileImage(item.user.id);
+                    console.log({ ...item, listingImageURL, profileImageURL });
+                    return { ...item, listingImageURL, profileImageURL };
+                });
+                Promise.all(listings).then(completeListings => {
+                    setItemList(completeListings);
+                    setIsLoading(false);
+                });
             } catch (error) {
                 console.error("Error fetching listings:", error);
-            } finally {
                 setIsLoading(false);
             }
         };
         fetchListings();
     }, [category]);
+
+    const fetchListingImage = async (listingId) => {
+        try {
+            const response = await axios.get(`/images/listings/${listingId}`);
+            if (response.data.images.length > 0) {
+                return response.data.images[0];
+            }
+            return DEFAULT_LISTING_PICTURE;
+        } catch (error) {
+            return DEFAULT_LISTING_PICTURE;
+        }
+    };
+
+    const fetchProfileImage = async (userId) => {
+        try {
+            const response = await axios.get(`/images/listings/${userId}`);
+            if (response.data.images.length > 0) {
+                return response.data.image;
+            }
+            return DEFAULT_PROFILE_PICTURE;
+        } catch (error) {
+            return DEFAULT_PROFILE_PICTURE;
+        }
+    };
 
     useEffect(() => {
         const filtered = itemList.filter(item => {
@@ -230,13 +263,13 @@ const Home = () => {
 
     useEffect(() => {
         if (isLoading) {
-          const timeout = setTimeout(() => {
-            window.location.reload();
-          }, 1000);
-    
-          return () => clearTimeout(timeout);
+            const timeout = setTimeout(() => {
+                window.location.reload();
+            }, 1000);
+
+            return () => clearTimeout(timeout);
         }
-      }, [isLoading]);
+    }, [isLoading]);
 
     if (isLoading) {
         return <LoadingSpinner />;

@@ -56,40 +56,37 @@ export default function Map({ latitude, longitude, newZoom, itemList }) {
 
             // Create popup content using JSX
             const popupContent = (
-                <a href={`http://localhost:3000/listing-detail/${item.id}`}
-                    className="relative flex flex-col border border-gray-200 rounded cursor-pointer"
-                >
-                    <div className="absolute flex flex-row p-2 items-start justify-between w-full">
-                        <StatusLabel item={item} />
-                    </div>
+                <div className="w-52">
+                    <a href={`http://localhost:3000/listing-detail/${item.id}`}
+                        className="relative flex flex-col border border-gray-200 bg-dark-blue rounded cursor-pointer"
+                    >
+                        <div className="absolute flex flex-row p-2 items-start justify-between w-full">
+                            <StatusLabel item={item} />
+                        </div>
 
-                    <img
-                        src={
-                            DEFAULT_LISTING_PICTURE
-                        }
-                        alt="Listing"
-                        className="object-cover flex flex-grow"
-                    />
+                        <img
+                            src={item.listingImageURL}
+                            alt="Listing"
+                            className="object-cover flex flex-grow w-full h-60"
+                        />
 
-                    <div className="bg-[#E6E8EC] p-4">
-                        <div className="text-sm font-bold">{item.itemName}</div>
-                        <div className="flex flex-row items-center py-[3px]">
-                            <Avatar
-                                src={
-                                    item.images[0] ??
-                                    DEFAULT_PROFILE_PICTURE
-                                }
-                                className="mr-2"
-                            />
-                            <div className="text-[10px] text-gray-500">
-                                {item.user.username}
+                        <div className="bg-[#E6E8EC] p-4">
+                            <div className="text-sm font-bold">{item.itemName}</div>
+                            <div className="flex flex-row items-center py-[3px]">
+                                <Avatar
+                                    src={item.profileImageURL}
+                                    className="mr-2"
+                                />
+                                <div className="text-[10px] text-gray-500">
+                                    {item.user.username}
+                                </div>
+                            </div>
+                            <div className="text-end font-bold text-[12px]">
+                                ${item.pricePerDay}/day
                             </div>
                         </div>
-                        <div className="text-end font-bold text-[12px]">
-                            ${item.pricePerDay}/day
-                        </div>
-                    </div>
-                </a>
+                    </a>
+                </div>
             );
 
             // Convert JSX to HTML string
