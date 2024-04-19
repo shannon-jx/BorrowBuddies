@@ -9,11 +9,11 @@ import CustomButton from "../../components/CustomButton";
 import LoadingSpinner from "../../components/Loading/Loading.js";
 import Nav from "../../components/Nav";
 import OrderStatusPill from "../../components/OrderStatusPill";
+import ReviewDialog from "../../components/ReviewDialog.js";
 import { DEFAULT_LISTING_PICTURE, DEFAULT_PROFILE_PICTURE } from "../../constants/constants";
 import { useAuth } from "../../context/AuthContext.js";
 import { OrderStatus } from "../../types/enums.ts";
 import { BorrowerOrderDetailsActions, LenderOrderDetailsActions } from "./OrderDetailsActions";
-import ReviewDialog from "../../components/ReviewDialog.js";
 
 
 const OrderDetails = () => {
@@ -166,14 +166,18 @@ const OrderDetails = () => {
                                         </CustomButton>
                                     </div>
                                 }
-                                <CustomButton
-                                    className="bg-[#F3F3F3] text-[#252B42] border border-[#252B42] h-[35px] flex flex-row justify-center items-center mx-[5px]"
-                                    onClick={handleChat}
-                                >
-                                    <img src={chatIcon} alt="Chat Icon" width={14} height={8} />
-                                    <span className="pl-[5px] pt-[2px]">Chat</span>
-                                </CustomButton>
-                                <div onClick={() => navigate(`/user/${order.offer.lender.id}`)}>
+                                <div onClick={handleChat}>
+                                    <CustomButton
+                                        className="bg-[#F3F3F3] text-[#252B42] border border-[#252B42] h-[35px] flex flex-row justify-center items-center mx-[5px]"
+                                        onClick={handleChat}
+                                    >
+                                        <img src={chatIcon} alt="Chat Icon" width={14} height={8} />
+                                        <span className="pl-[5px] pt-[2px]">Chat</span>
+                                    </CustomButton>
+                                </div>
+                                <div onClick={() => navigate(`/user/${order.offer.lender.id !== user.id
+                                    ? order.offer.lender.id
+                                    : order.offer.borrower.id}}`)}>
                                     <CustomButton className="bg-[#252B42] text-white h-[35px] flex flex-row justify-center items-center mx-[5px]">
                                         <span className="pl-[5px] pt-[2px]">View Profile</span>
                                         <img src={arrowIcon} alt="Arrow Icon" width={14} height={8} className="pl-[5px]" />
@@ -213,9 +217,11 @@ const OrderDetails = () => {
                                     <span className="text-[#737373]">Amount on Hold:</span>
                                     <span className="text-[#E77C40] font-bold">${order.offer.depositAmount.toFixed(2)}</span>
                                 </div>
-                                <CustomButton className="bg-white text-[#1B4B66] border-[2px] border-[#1B4B66] rounded-[10px] h-[35px]">
-                                    Print Receipt
-                                </CustomButton>
+                                <div onClick={() => window.print()}>
+                                    <CustomButton className="bg-white text-[#1B4B66] border-[2px] border-[#1B4B66] rounded-[10px] h-[35px]">
+                                        Print Receipt
+                                    </CustomButton>
+                                </div>
                             </div>
                         </Card>
                     </div>

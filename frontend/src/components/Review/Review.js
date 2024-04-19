@@ -1,10 +1,26 @@
+import { useEffect, useState } from "react";
 import { DEFAULT_PROFILE_PICTURE } from "../../constants/constants";
 import Avatar from "../Avatar";
+import axios from "../../api/axios";
 
 const Review = ({ review }) => {
+
+    const [profilePictureURL, setProfilePictureURL] = useState(DEFAULT_PROFILE_PICTURE);
+
+    useEffect(() => {
+        const fetchReviewerProfilePicture = async () => {
+            try {
+                const response = await axios.get(`/images/users/${review.reviewer.id}`);
+                setProfilePictureURL(response.data.image);
+            } catch (error) {
+            }
+        }
+        fetchReviewerProfilePicture();
+    }, [review]);
+
     return (
         <div className="mt-6 flex items-start border-b border-#E4E4E4 h-full ml-4">
-            <Avatar src={DEFAULT_PROFILE_PICTURE} alt={review.reviewer.username} />
+            <Avatar src={profilePictureURL} alt={review.reviewer.username} />
             <div className="ml-4 flex flex-col flex-grow">
                 {/* Render stars based on review.rating */}
                 <div className="flex items-center mb-2">

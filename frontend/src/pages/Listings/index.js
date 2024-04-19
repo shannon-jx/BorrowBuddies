@@ -96,7 +96,7 @@ const Listings = () => {
     const reviewsPerPage = 6;
 
     // Sample filteredItems, itemsPerPage, currentPage, and handlePageChange
-    const itemsPerPage = 10; // Number of items per page
+    const itemsPerPage = 12; // Number of items per page
 
     const handlePageChange = (pageNumber) => {
         setCurrentPage(pageNumber);
