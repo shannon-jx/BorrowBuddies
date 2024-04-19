@@ -10,17 +10,14 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
-import pic from "../assets/images/auth_background.png";
-import skater from "../assets/images/skater.png";
 import Carousel from "../components/Carousel";
+import LoadingSpinner from "../components/Loading/Loading.js";
 import Nav from "../components/Nav.jsx";
 import OfferDialog from "../components/OfferDialog/OfferDialog.js";
 import StatusLabel from "../components/StatusLabel.js";
 import WishlistButton from "../components/WishlistButton.js";
 import { useAuth } from "../context/AuthContext.js";
-import LoadingSpinner from "../components/Loading/Loading.js";
-
-const slides1 = [skater, skater, pic, pic, pic];
+import { DEFAULT_LISTING_PICTURE } from "../constants/constants.js";
 
 function ListingDetail() {
 
@@ -37,6 +34,8 @@ function ListingDetail() {
     const [error, setError] = useState(null);
 
     const [isOwner, setIsOwner] = useState(false);
+
+    const [listingImages, setListingImages] = useState([]);
 
     const [currSlideIndex, setCurrSlideIndex] = useState(0);
 
@@ -81,7 +80,22 @@ function ListingDetail() {
                 setIsLoading(false);
             }
         };
+        const fetchListingImages = async () => {
+            try {
+                const response = await axios.get(`/images/listings/${id}`);
+                const images = response.data.images;
+                if (images.length > 0) {
+                    setListingImages(images);
+                } else {
+                    setListingImages([DEFAULT_LISTING_PICTURE]);
+                }
+            } catch (error) {
+                console.error('Error fetching item images:', error);
+                setListingImages([DEFAULT_LISTING_PICTURE]);
+            }
+        };
         fetchItem();
+        fetchListingImages();
     }, [id, user]);
 
     useEffect(() => {
@@ -124,11 +138,11 @@ function ListingDetail() {
                             {/* <img className="w-1/2" src={skater} /> */}
                             <div className="md:w-[70%] w-full md:mr-10">
                                 <Carousel className="" autoSlide={false} setCurrSlideIndex={setCurrSlideIndex}>
-                                    {slides1.map((slide, index) => (
+                                    {listingImages.map((slide, index) => (
                                         <img
                                             key={index}
                                             src={slide}
-                                            className="w-full flex object-contain"
+                                            className={`w-full flex object-contain ${slide === DEFAULT_LISTING_PICTURE ? 'bg-dark-blue' : ''}`}
                                             alt="Carousel slide"
                                         />
                                     ))}
@@ -136,12 +150,11 @@ function ListingDetail() {
                             </div>
                         </div>
                         <div className="flex flex-row items-start md:pl-5 pl-0 justify-between pt-2 md:pt-3">
-                            {slides1.map((slide, index) => (
+                            {listingImages.map((slide, index) => (
                                 <img
                                     key={index}
                                     src={slide}
-                                    className={`pl-1 pr-1 md:mr-1 md:max-h-[45px] max-h-[35px] ${currSlideIndex === index ? 'border-2 border-light-blue' : ''
-                                        }`}
+                                    className={`pl-1 pr-1 md:mr-1 md:max-h-[45px] max-h-[35px] ${currSlideIndex === index ? 'border-2 border-light-blue' : ''} ${slide === DEFAULT_LISTING_PICTURE ? 'bg-dark-blue' : ''}`}
                                     alt={`Slide ${index}`}
                                 />
                             ))}
@@ -228,7 +241,7 @@ function ListingDetail() {
                         </div>
                     </div>
                 </div>
-            </div>
+            </div >
         </>
     );
 }

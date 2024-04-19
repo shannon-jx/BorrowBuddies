@@ -1,10 +1,27 @@
-import { OrderStatus } from '../types/enums.ts';
-import { DEFAULT_LISTING_PICTURE } from '../constants/constants.js';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import axios from '../api/axios.js';
+import { DEFAULT_LISTING_PICTURE } from '../constants/constants.js';
+import { OrderStatus } from '../types/enums.ts';
 
 function OrderItem({ order, onItemClick }) {
 
     const navigate = useNavigate();
+
+    const [listingImageURL, setListingImageURL] = useState(DEFAULT_LISTING_PICTURE);
+
+    useEffect(() => {
+        const fetchListingImage = async () => {
+            try {
+                const imageResponse = await axios.get(`/images/listings/${order.listing.id}`);
+                if (imageResponse.data.images.length > 0) {
+                    setListingImageURL(imageResponse.data.images[0]);
+                }
+            } catch (error) {
+            }
+        };
+        fetchListingImage();
+    }, [order]);
 
     const getStatusStyle = (currentStatus) => {
         switch (currentStatus) {
@@ -31,10 +48,10 @@ function OrderItem({ order, onItemClick }) {
         <div className="bg-offwhite w-[85%] md:w-[70%] flex relative border">
             <div className="flex flex-row sm:flex-col my-3 md:my-5 items-center justify-center">
                 <div className="flex">
-                    <div className="flex mr-2 ml-4 md:mr-8 md:ml-8">
+                    <div className="flex mr-2 ml-4 md:mr-8 md:ml-8 w-[140px]">
                         <img
-                            className="h-[50px] md:h-[150px]"
-                            src={DEFAULT_LISTING_PICTURE}
+                            className="object-cover flex flex-grow h-[50px] md:h-[150px] bg-dark-blue"
+                            src={listingImageURL}
                             alt="Gucci Bag"
                         />
                     </div>
@@ -63,7 +80,7 @@ function OrderItem({ order, onItemClick }) {
                     </button>
                     <button
                         className="absolute bottom-3 md:bottom-10 right-3 md:right-10 h-5 md:h-10 bg-turquoise rounded-md flex justify-center items-center md:px-3 text-[8px] md:text-[14px] whitespace-nowrap"
-                     onClick={handleClick}
+                        onClick={handleClick}
                     >
                         <span className="text-[#FFFFFF] font-medium mx-2 md:mx-4">
                             View Details
