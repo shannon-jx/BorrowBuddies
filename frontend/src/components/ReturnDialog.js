@@ -2,8 +2,12 @@ import React from "react";
 import returningItem from "../assets/json/returningItem.json";
 import { useState } from "react";
 import UploadImage from "../hooks/uploadImage.js";
+import { OrderStatus } from "../types/enums.ts";
+import axios from "../api/axios.js";
+import { toast } from "react-toastify";
 
-const DialogBox2 = ({ onClose }) => {
+const ReturnDialog = ({ orderId, onClose, fetchOrderData }) => {
+
     const [currentStep, setCurrentStep] = useState(1);
 
     const handleNext = () => {
@@ -14,16 +18,23 @@ const DialogBox2 = ({ onClose }) => {
         setCurrentStep((prevStep) => prevStep - 1);
     };
 
-    const handleDone = () => {
-        onClose();
+    const handleDone = async () => {
+        try {
+            await axios.put(`/orders/${orderId}`, {
+                orderStatus: OrderStatus.RETURNED,
+            });
+            fetchOrderData();
+            onClose();
+        } catch (error) {
+            console.error("Failed to update order status:", error);
+            toast.error(error.response.data.message || "Failed to update order status");
+        }
     }
 
     const renderStep = () => {
         switch (currentStep) {
             case 1:
-                return (
-                    <Step1 returningItem={returningItem} onContinue={handleNext} />
-                );
+                return <Step1 returningItem={returningItem} onClose={onClose} onContinue={handleNext} />;
 
             case 2:
                 return <Step2 onContinue={handleNext} onBack={handlePrev} />;
@@ -46,9 +57,9 @@ const DialogBox2 = ({ onClose }) => {
     );
 };
 
-export default DialogBox2;
+export default ReturnDialog;
 
-function Step1({ returningItem, onContinue, onCancel }) {
+function Step1({ returningItem, onContinue, onClose }) {
     return (
 
         <div>
@@ -66,14 +77,14 @@ function Step1({ returningItem, onContinue, onCancel }) {
             ))}
             <div className="flex flex-row justify-center pt-10 text-[12px]">
                 <button
-                    onClick={onCancel}
+                    onClick={onClose}
                     className="bg-white shadow px-3 py-2 rounded-md ml-2 mr-2"
                 >
                     Cancel
                 </button>
                 <button
                     onClick={onContinue}
-                    className="bg-blue shadow px-5 py-2 rounded-md ml-2 mr-2"
+                    className="bg-blue text-white shadow px-5 py-2 rounded-md ml-2 mr-2"
                 >
                     Next
                 </button>
@@ -95,7 +106,7 @@ function Step2({ onContinue, onBack }) {
                 </button>
                 <button
                     onClick={onContinue}
-                    className="bg-blue shadow px-5 py-2 rounded-md ml-2 mr-2"
+                    className="bg-blue text-white shadow px-5 py-2 rounded-md ml-2 mr-2"
                 >
                     Next
                 </button>

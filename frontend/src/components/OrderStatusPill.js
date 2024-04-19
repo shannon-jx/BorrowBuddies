@@ -7,9 +7,9 @@ const OrderStatusPill = ({ orderStatus }) => {
         if (orderStatus === OrderStatus.CONFIRMED) {
             return "bg-green";
         } else if (orderStatus === OrderStatus.COLLECTED) {
-            return "bg-light-turquoise";
+            return "bg-blue-400";
         } else if (orderStatus === OrderStatus.RETURNED) {
-            return "bg-turquoise";
+            return "bg-gray-400";
         } else if (orderStatus === OrderStatus.COMPLETED) {
             return "bg-blue";
         } else if (orderStatus === OrderStatus.CANCELLED) {

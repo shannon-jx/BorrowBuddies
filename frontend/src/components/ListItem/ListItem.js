@@ -16,36 +16,44 @@ const ListItem = ({ item }) => {
 
     const { user } = useAuth();
 
+    const [listingImageURL, setListingImageURL] = useState(DEFAULT_LISTING_PICTURE);
+
     const [profilePictureURL, setProfilePictureURL] = useState(DEFAULT_PROFILE_PICTURE);
 
     function revertCategoryFormat(formattedCategory) {
-      // Replace hyphens with spaces
-      if (formattedCategory && formattedCategory !== "") {
-        const stringWithSpaces = formattedCategory.replace(/_/g, " ");
-  
-        // Capitalize words
-        const originalCategory = stringWithSpaces
-          .toLowerCase()
-          .split(" ")
-          .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-          .join(" ");
-  
-        return originalCategory;
-      }
-      return "";
+        if (formattedCategory && formattedCategory !== "") {
+            const stringWithSpaces = formattedCategory.replace(/_/g, " ");
+            const originalCategory = stringWithSpaces
+                .toLowerCase()
+                .split(" ")
+                .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+                .join(" ");
+            return originalCategory;
+        }
+        return "";
     }
 
     const formattedCategory = revertCategoryFormat(item.productCategory);
 
     useEffect(() => {
-        const fetchUserData = async () => {
+        const fetchListingImage = async () => {
+            try {
+                const imageResponse = await axios.get(`/images/listings/${item.id}`);
+                if (imageResponse.data.images.length > 0) {
+                    setListingImageURL(imageResponse.data.images[0]);
+                }
+            } catch (error) {
+            }
+        };
+        const fetchUserImage = async () => {
             try {
                 const imageResponse = await axios.get(`/images/users/${item.user.id}`);
                 setProfilePictureURL(imageResponse.data.image);
             } catch (error) {
             }
         };
-        fetchUserData();
+        fetchListingImage();
+        fetchUserImage();
     }, [user, item]);
 
     const handleClick = () => {
@@ -59,11 +67,11 @@ const ListItem = ({ item }) => {
                 <WishlistButton item={item} />
             </div>
 
-            <div className="cursor-pointer" onClick={handleClick}>
+            <div className="cursor-pointer bg-dark-blue" onClick={handleClick}>
                 <img
-                    src={DEFAULT_LISTING_PICTURE}
+                    src={listingImageURL}
                     alt="Listing"
-                    className="object-cover flex flex-grow" />
+                    className="object-cover flex flex-grow w-full h-60" />
 
                 <div className="bg-[#E6E8EC] p-4">
                     <div className="text-sm font-bold">{item.itemName}</div>

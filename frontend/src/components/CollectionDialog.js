@@ -1,9 +1,12 @@
-import React from "react";
+import React, { useState } from "react";
+import { toast } from "react-toastify";
+import axios from "../api/axios.js";
 import collectingItem from "../assets/json/collectingItem.json";
-import { useState } from "react";
 import UploadImage from "../hooks/uploadImage";
+import { OrderStatus } from "../types/enums.ts";
 
-const DialogBox = ({ onClose }) => {
+const CollectionDialog = ({ orderId, onClose, fetchOrderData }) => {
+
     const [currentStep, setCurrentStep] = useState(1);
 
     const handleNext = () => {
@@ -14,17 +17,23 @@ const DialogBox = ({ onClose }) => {
         setCurrentStep((prevStep) => prevStep - 1);
     };
 
-    const handleDone = () => {
-        onClose();
+    const handleDone = async () => {
+        try {
+            await axios.put(`/orders/${orderId}`, {
+                orderStatus: OrderStatus.COLLECTED,
+            });
+            fetchOrderData();
+            onClose();
+        } catch (error) {
+            console.error("Failed to update order status:", error);
+            toast.error(error.response.data.message || "Failed to update order status");
+        }
     }
 
     const renderStep = () => {
         switch (currentStep) {
             case 1:
-                return (
-                    <Step1 collectingItem={collectingItem} onContinue={handleNext} />
-                );
-            //take photo
+                return <Step1 collectingItem={collectingItem} onClose={onClose} onContinue={handleNext} />
             case 2:
                 return <Step2 onContinue={handleNext} onBack={handlePrev} />;
 
@@ -46,9 +55,9 @@ const DialogBox = ({ onClose }) => {
     );
 };
 
-export default DialogBox;
+export default CollectionDialog;
 
-function Step1({ collectingItem, onContinue, onCancel }) {
+function Step1({ collectingItem, onClose, onContinue }) {
     return (
 
         <div>
@@ -66,14 +75,14 @@ function Step1({ collectingItem, onContinue, onCancel }) {
             ))}
             <div className="flex flex-row justify-center pt-10 text-[12px]">
                 <button
-                    onClick={onCancel}
+                    onClick={onClose}
                     className="bg-white shadow px-3 py-2 rounded-md ml-2 mr-2"
                 >
                     Cancel
                 </button>
                 <button
                     onClick={onContinue}
-                    className="bg-blue shadow px-5 py-2 rounded-md ml-2 mr-2"
+                    className="bg-blue text-white shadow px-5 py-2 rounded-md ml-2 mr-2"
                 >
                     Next
                 </button>
@@ -95,7 +104,7 @@ function Step2({ onContinue, onBack }) {
                 </button>
                 <button
                     onClick={onContinue}
-                    className="bg-blue shadow px-5 py-2 rounded-md ml-2 mr-2"
+                    className="bg-blue text-white shadow px-5 py-2 rounded-md ml-2 mr-2"
                 >
                     Next
                 </button>
@@ -106,9 +115,7 @@ function Step2({ onContinue, onBack }) {
 
 function Step3({ onDone, onBack }) {
     return (
-
         <div>
-
             <p className="text-[18px] flex justify-center mb-7 font-semibold">
                 Liability for Damages
             </p>

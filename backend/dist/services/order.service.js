@@ -321,34 +321,36 @@ const updateOrder = (orderId, updatedOrder) => __awaiter(void 0, void 0, void 0,
             },
         });
         if (!order) {
-            throw new error_utils_1.NotFoundError(`Order with ID ${orderId} does not exist.`);
+            throw new error_utils_1.NotFoundError('Failed to update order. Order does not exist.');
         }
         else if (order.orderStatus === client_1.OrderStatus.COMPLETED) {
-            throw new error_utils_1.BadRequestError(`Order with ID ${orderId} has already been completed.`);
+            throw new error_utils_1.BadRequestError('Failed to update order. Order has already been completed.');
         }
         else if (order.orderStatus === client_1.OrderStatus.CANCELLED) {
-            throw new error_utils_1.BadRequestError(`Order with ID ${orderId} has already been cancelled.`);
+            throw new error_utils_1.BadRequestError('Failed to update order. Order has been cancelled.');
         }
         if (updatedOrder.data.orderStatus === client_1.OrderStatus.COLLECTED) {
             if (order.orderStatus !== client_1.OrderStatus.CONFIRMED) {
-                throw new error_utils_1.BadRequestError(`Order with ID ${orderId} has not been confirmed.`);
+                throw new error_utils_1.BadRequestError('Failed to update order. Order has not been confirmed.');
             }
+            /*
             if (order.offer.startDate > new Date()) {
-                throw new error_utils_1.BadRequestError(`Collection date for order with ID ${orderId} is not yet due.`);
+                throw new BadRequestError('Failed to update order. Collection date has not arrived yet.');
             }
             if (order.offer.endDate < new Date()) {
-                yield prismaclient_utils_1.default.order.update({
+                await prisma.order.update({
                     where: {
                         id: orderId
                     },
                     data: {
-                        orderStatus: client_1.OrderStatus.CANCELLED,
+                        orderStatus: OrderStatus.CANCELLED,
                     },
                 });
-                throw new error_utils_1.BadRequestError(`Return date for order with ID ${orderId} has already passed.`);
+                throw new BadRequestError('Failed to update order. Collection date has passed.');
             }
+            */
             if (order.offer.listing.listingStatus === client_1.ListingStatus.ON_LOAN) {
-                throw new error_utils_1.BadRequestError(`Listing with ID ${order.offer.listing.id} is currently out on loan.`);
+                throw new error_utils_1.BadRequestError('Failed to update order. Item is already on loan.');
             }
             else if (order.offer.listing.listingStatus === client_1.ListingStatus.AVAILABLE) {
                 yield prismaclient_utils_1.default.listing.update({
@@ -371,7 +373,7 @@ const updateOrder = (orderId, updatedOrder) => __awaiter(void 0, void 0, void 0,
         }
         else if (updatedOrder.data.orderStatus === client_1.OrderStatus.RETURNED) {
             if (order.orderStatus !== client_1.OrderStatus.COLLECTED) {
-                throw new error_utils_1.BadRequestError(`Order with ID ${orderId} cannot be returned. Current status is ${order.orderStatus}.`);
+                throw new error_utils_1.BadRequestError('Failed to update order. Order has not been collected yet.');
             }
             if (order.offer.listing.listingStatus === client_1.ListingStatus.ON_LOAN) {
                 yield prismaclient_utils_1.default.listing.update({
@@ -394,7 +396,7 @@ const updateOrder = (orderId, updatedOrder) => __awaiter(void 0, void 0, void 0,
         }
         else if (updatedOrder.data.orderStatus === client_1.OrderStatus.COMPLETED) {
             if (order.orderStatus !== client_1.OrderStatus.RETURNED) {
-                throw new error_utils_1.BadRequestError(`Order with ID ${orderId} cannot be completed. Current status is ${order.orderStatus}.`);
+                throw new error_utils_1.BadRequestError('Failed to update order. Order has not been returned yet.');
             }
         }
         yield updatedOrder.validate();
@@ -416,7 +418,7 @@ const updateOrder = (orderId, updatedOrder) => __awaiter(void 0, void 0, void 0,
     catch (error) {
         console.error(`Error updating order with ID ${orderId}`, error);
         if (error instanceof library_1.PrismaClientKnownRequestError && error.code === 'P2025') {
-            throw new error_utils_1.NotFoundError(`Order with ID ${orderId} does not exist.`);
+            throw new error_utils_1.NotFoundError('Failed to update order. Order does not exist.');
         }
         throw error;
     }

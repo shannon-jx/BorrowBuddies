@@ -1,8 +1,28 @@
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import axios from '../api/axios.js';
 import { DEFAULT_LISTING_PICTURE } from "../constants/constants";
 import { OfferStatus } from "../types/enums.ts";
 import OfferActions from "./OfferActions";
 
 function OfferItem({ offer, fetchOffers }) {
+
+    const navigate = useNavigate();
+
+    const [listingImageURL, setListingImageURL] = useState(DEFAULT_LISTING_PICTURE);
+
+    useEffect(() => {
+        const fetchListingImage = async () => {
+            try {
+                const imageResponse = await axios.get(`/images/listings/${offer.listing.id}`);
+                if (imageResponse.data.images.length > 0) {
+                    setListingImageURL(imageResponse.data.images[0]);
+                }
+            } catch (error) {
+            }
+        };
+        fetchListingImage();
+    }, [offer]);
 
     const statusStyles = (currentStatus) => {
         switch (currentStatus) {
@@ -25,15 +45,16 @@ function OfferItem({ offer, fetchOffers }) {
         <div className="bg-offwhite w-[85%] md:w-[70%] flex relative border">
             <div className="flex flex-col w-full sm:flex-row my-3 md:my-5 items-center justify-between">
                 <div className="flex">
-                    <div className="flex mr-2 ml-4 md:mr-8 md:ml-8">
+                    <div className="flex mr-2 ml-4 md:mr-8 md:ml-8 w-[140px]">
                         <img
-                            className="h-[50px] md:h-[150px]"
-                            src={DEFAULT_LISTING_PICTURE}
+                            className="object-cover flex flex-grow h-[50px] md:h-[150px] bg-dark-blue cursor-pointer"
+                            onClick={() => navigate(`/listing-detail/${offer.listing.id}`)}
+                            src={listingImageURL}
                             alt="listing"
                         />
                     </div>
                     <div className="flex flex-col justify-center mr-2 md:mr-8">
-                        <p className="md:text-[24px] text-[10px] font-semibold text-dark-blue">
+                        <p className="md:text-[24px] text-[10px] font-semibold cursor-pointer text-dark-blue hover:text-blue-900 hover:underline" onClick={() => navigate(`/listing-detail/${offer.listing.id}`)}>
                             {offer.listing.itemName}
                         </p>
                         <p className="text-dark-blue md:text-[16px] text-[10px]">

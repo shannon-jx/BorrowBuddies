@@ -2,17 +2,15 @@ import React, { useState } from "react";
 import { toast } from "react-toastify";
 import axios from "../../api/axios.js";
 import CustomButton from "../../components/CustomButton";
-import DialogBox from "../../components/DialogBox";
-import DialogBox2 from "../../components/DialogBox2";
-import ReviewDialog from "../../components/ReviewDialog";
+import CollectionDialog from "../../components/CollectionDialog.js";
+import ReturnDialog from "../../components/ReturnDialog.js";
 import { OrderStatus } from "../../types/enums.ts";
-import { useNavigate } from "react-router-dom";
 
 export const BorrowerOrderDetailsActions = ({ order, fetchOrderData }) => {
 
-    const [open, setOpen] = useState(false);
-    const [open2, setOpen2] = useState(false);
-    const [openReview, setOpenReview] = useState(false);
+    const [showCollectionDialog, setShowCollectionDialog] = useState(false);
+
+    const [showReturnDialog, setShowReturnDialog] = useState(false);
 
     const handleCancelOrder = async () => {
         try {
@@ -25,40 +23,25 @@ export const BorrowerOrderDetailsActions = ({ order, fetchOrderData }) => {
         }
     };
 
-    const handleClickToOpen = () => {
-        setOpen(true);
-    };
+    const toggleCollectionDialog = () => setShowCollectionDialog(!showCollectionDialog);
 
-    const handleToClose = () => {
-        setOpen(false);
-    };
-
-    const handleClickToOpen2 = () => {
-        setOpen2(true);
-    };
-
-    const handleToClose2 = () => {
-        setOpen2(false);
-    };
-
-    const handleClickToOpenReview = () => {
-        setOpenReview(true);
-    }
-
-    const handleToCloseReview = () => {
-        setOpenReview(false);
-    }
+    const toggleReturnDialog = () => setShowReturnDialog(!showReturnDialog);
 
     return (
         <>
-            {open && <DialogBox open={open} onClose={handleToClose} />}
-            {open2 && <DialogBox2 open={open2} onClose={handleToClose2} />}
-            {openReview && <ReviewDialog open={openReview} onClose={handleToCloseReview} />}
+            {showCollectionDialog && (
+                <CollectionDialog orderId={order.id} onClose={toggleCollectionDialog} fetchOrderData={fetchOrderData} />
+            )}
+            {showReturnDialog && (
+                <ReturnDialog orderId={order.id} onClose={toggleReturnDialog} fetchOrderData={fetchOrderData} />
+            )}
             {order.orderStatus === OrderStatus.CONFIRMED ? (
                 <>
-                    <CustomButton className="bg-green text-white" onClick={handleClickToOpen}>
-                        Ready to Collect
-                    </CustomButton>
+                    <div onClick={toggleCollectionDialog}>
+                        <CustomButton className="bg-green text-white">
+                            Ready to Collect
+                        </CustomButton>
+                    </div>
                     <div className="h-[7px]" />
                     <div onClick={handleCancelOrder}>
                         <CustomButton className="bg-[#E74040] text-white">
@@ -67,12 +50,13 @@ export const BorrowerOrderDetailsActions = ({ order, fetchOrderData }) => {
                     </div>
                 </>
             ) : order.orderStatus === OrderStatus.COLLECTED ? (
-                <CustomButton className="bg-blue text-white" onClick={handleClickToOpen2}>
-                    Ready to Return
-                </CustomButton>
-
+                <div onClick={toggleReturnDialog}>
+                    <CustomButton className="bg-blue text-white">
+                        Ready to Return
+                    </CustomButton>
+                </div>
             ) : (
-                null
+                <></>
             )}
         </>
     );
@@ -91,6 +75,17 @@ export const LenderOrderDetailsActions = ({ order, fetchOrderData }) => {
         }
     };
 
+    const handleConfirmReturnedOrder = async () => {
+        try {
+            await axios.put(`/orders/${order.id}`, {
+                orderStatus: OrderStatus.COMPLETED,
+            });
+            fetchOrderData();
+        } catch (error) {
+            console.error("Failed to update order status:", error);
+            toast.error(error.response.data.message || "Failed to update order status");
+        }
+    };
 
     return (
         <>
@@ -104,9 +99,11 @@ export const LenderOrderDetailsActions = ({ order, fetchOrderData }) => {
                 <div></div>
             ) : order.orderStatus === OrderStatus.RETURNED ? (
                 <>
-                    <CustomButton className="bg-green text-white whitespace-nowrap">
-                        Confirm Returned
-                    </CustomButton>
+                    <div onClick={handleConfirmReturnedOrder}>
+                        <CustomButton className="bg-green text-white whitespace-nowrap">
+                            Confirm Returned
+                        </CustomButton>
+                    </div>
                     <div className="h-[7px]" />
                     <CustomButton className="bg-red text-white">Dispute</CustomButton>
                 </>

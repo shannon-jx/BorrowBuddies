@@ -26,6 +26,8 @@ const OrderDetails = () => {
 
     const [order, setOrder] = useState(null);
 
+    const [listingImageURL, setListingImageURL] = useState(DEFAULT_LISTING_PICTURE);
+
     const [profilePictureURL, setProfilePictureURL] = useState(DEFAULT_PROFILE_PICTURE);
 
     const [openReview, setOpenReview] = useState(false);
@@ -33,7 +35,6 @@ const OrderDetails = () => {
     const [isLoading, setIsLoading] = useState(true);
 
     const fetchOrderData = useCallback(async () => {
-        setIsLoading(true);
         try {
             const orderResponse = await axios.get(`/orders/${id}`);
             setOrder(orderResponse.data.order);
@@ -49,6 +50,15 @@ const OrderDetails = () => {
     }, [fetchOrderData]);
 
     useEffect(() => {
+        const fetchListingImage = async () => {
+            try {
+                const listingImageResponse = await axios.get(`/images/listings/${order.listing.id}`);
+                if (listingImageResponse.data.images.length > 0) {
+                    setListingImageURL(listingImageResponse.data.images[0]);
+                }
+            } catch (error) {
+            }
+        };
         const fetchProfilePicture = async () => {
             try {
                 if (order.offer.borrower.id === user.id) {
@@ -59,13 +69,13 @@ const OrderDetails = () => {
                     setProfilePictureURL(profilePictureResponse.data.image);
                 }
             } catch (error) {
-                console.error(error);
             }
         };
         if (order) {
+            fetchListingImage();
             fetchProfilePicture();
         }
-    }, [order]);
+    }, [order, user.id]);
 
     const handleOpenReview = () => {
         setOpenReview(true);
@@ -75,10 +85,22 @@ const OrderDetails = () => {
         setOpenReview(false);
     }
 
-    const handlePrint = () => {
-        console.log("Print button clicked");
-        window.print();
-    };
+    const handleChat = () => {
+        const userId = order.offer.lender.id !== user.id
+            ? order.offer.lender.id
+            : order.offer.borrower.id;
+        navigate(`/chat/${userId}/${id}`);
+    }
+
+    useEffect(() => {
+        if (isLoading) {
+            const timeout = setTimeout(() => {
+                window.location.reload();
+            }, 1000);
+
+            return () => clearTimeout(timeout);
+        }
+    }, [isLoading]);
 
     if (isLoading) {
         return <LoadingSpinner />
@@ -103,7 +125,9 @@ const OrderDetails = () => {
                         <p className="text-[20px] font-bold">Order #{id}</p>
                         <Card>
                             <div className="flex flex-row">
-                                <img src={DEFAULT_LISTING_PICTURE} alt="Product" width={150} height={150} className="px-[10px]" />
+                                <div className="flex mr-8 ml-1 w-[140px]">
+                                    <img src={listingImageURL} alt="Product" width={150} height={150} className="object-cover flex flex-grow h-[50px] md:h-[150px] bg-dark-blue" />
+                                </div>
                                 <div className="flex-col grow">
                                     <OrderStatusPill orderStatus={order.orderStatus} />
                                     <div className="text-[20px] font-medium">{order.listing.itemName}</div>
@@ -142,7 +166,10 @@ const OrderDetails = () => {
                                         </CustomButton>
                                     </div>
                                 }
-                                <CustomButton className="bg-[#F3F3F3] text-[#252B42] border border-[#252B42] h-[35px] flex flex-row justify-center items-center mx-[5px]" >
+                                <CustomButton
+                                    className="bg-[#F3F3F3] text-[#252B42] border border-[#252B42] h-[35px] flex flex-row justify-center items-center mx-[5px]"
+                                    onClick={handleChat}
+                                >
                                     <img src={chatIcon} alt="Chat Icon" width={14} height={8} />
                                     <span className="pl-[5px] pt-[2px]">Chat</span>
                                 </CustomButton>
@@ -186,7 +213,7 @@ const OrderDetails = () => {
                                     <span className="text-[#737373]">Amount on Hold:</span>
                                     <span className="text-[#E77C40] font-bold">${order.offer.depositAmount.toFixed(2)}</span>
                                 </div>
-                                <CustomButton className="bg-white text-[#1B4B66] border-[2px] border-[#1B4B66] rounded-[10px] h-[35px]" onClick={handlePrint}>
+                                <CustomButton className="bg-white text-[#1B4B66] border-[2px] border-[#1B4B66] rounded-[10px] h-[35px]">
                                     Print Receipt
                                 </CustomButton>
                             </div>

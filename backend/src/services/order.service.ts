@@ -317,19 +317,20 @@ export const updateOrder = async (orderId: number, updatedOrder: UpdateOrderDTO)
             },
         });
         if (!order) {
-            throw new NotFoundError(`Order with ID ${orderId} does not exist.`);
+            throw new NotFoundError('Failed to update order. Order does not exist.');
         } else if (order.orderStatus === OrderStatus.COMPLETED) {
-            throw new BadRequestError(`Order with ID ${orderId} has already been completed.`);
+            throw new BadRequestError('Failed to update order. Order has already been completed.');
         } else if (order.orderStatus === OrderStatus.CANCELLED) {
-            throw new BadRequestError(`Order with ID ${orderId} has already been cancelled.`);
+            throw new BadRequestError('Failed to update order. Order has been cancelled.');
         }
 
         if (updatedOrder.data.orderStatus === OrderStatus.COLLECTED) {
             if (order.orderStatus !== OrderStatus.CONFIRMED) {
-                throw new BadRequestError(`Order with ID ${orderId} has not been confirmed.`);
+                throw new BadRequestError('Failed to update order. Order has not been confirmed.');
             }
+            /*
             if (order.offer.startDate > new Date()) {
-                throw new BadRequestError(`Collection date for order with ID ${orderId} is not yet due.`);
+                throw new BadRequestError('Failed to update order. Collection date has not arrived yet.');
             }
             if (order.offer.endDate < new Date()) {
                 await prisma.order.update({
@@ -340,10 +341,11 @@ export const updateOrder = async (orderId: number, updatedOrder: UpdateOrderDTO)
                         orderStatus: OrderStatus.CANCELLED,
                     },
                 });
-                throw new BadRequestError(`Return date for order with ID ${orderId} has already passed.`);
+                throw new BadRequestError('Failed to update order. Collection date has passed.');
             }
+            */
             if (order.offer.listing.listingStatus === ListingStatus.ON_LOAN) {
-                throw new BadRequestError(`Listing with ID ${order.offer.listing.id} is currently out on loan.`);
+                throw new BadRequestError('Failed to update order. Item is already on loan.');
             } else if (order.offer.listing.listingStatus === ListingStatus.AVAILABLE) {
                 await prisma.listing.update({
                     where: {
@@ -364,7 +366,7 @@ export const updateOrder = async (orderId: number, updatedOrder: UpdateOrderDTO)
             });
         } else if (updatedOrder.data.orderStatus === OrderStatus.RETURNED) {
             if (order.orderStatus !== OrderStatus.COLLECTED) {
-                throw new BadRequestError(`Order with ID ${orderId} cannot be returned. Current status is ${order.orderStatus}.`);
+                throw new BadRequestError('Failed to update order. Order has not been collected yet.');
             }
             if (order.offer.listing.listingStatus === ListingStatus.ON_LOAN) {
                 await prisma.listing.update({
@@ -386,7 +388,7 @@ export const updateOrder = async (orderId: number, updatedOrder: UpdateOrderDTO)
             });
         } else if (updatedOrder.data.orderStatus === OrderStatus.COMPLETED) {
             if (order.orderStatus !== OrderStatus.RETURNED) {
-                throw new BadRequestError(`Order with ID ${orderId} cannot be completed. Current status is ${order.orderStatus}.`);
+                throw new BadRequestError('Failed to update order. Order has not been returned yet.');
             }
         }
 
@@ -408,7 +410,7 @@ export const updateOrder = async (orderId: number, updatedOrder: UpdateOrderDTO)
     } catch (error) {
         console.error(`Error updating order with ID ${orderId}`, error);
         if (error instanceof PrismaClientKnownRequestError && error.code === 'P2025') {
-            throw new NotFoundError(`Order with ID ${orderId} does not exist.`);
+            throw new NotFoundError('Failed to update order. Order does not exist.');
         }
         throw error;
     }
