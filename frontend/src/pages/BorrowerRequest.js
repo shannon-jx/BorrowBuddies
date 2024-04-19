@@ -20,8 +20,9 @@ const BorrowerRequestSchema = Yup.object().shape({
 });
 
 function BorrowerRequest({ existingData = null }) {
+    
     const { user } = useAuth();
-
+    
     const fileInputRef = useRef();
 
     const initialValues = {
@@ -32,6 +33,7 @@ function BorrowerRequest({ existingData = null }) {
         condition: existingData?.condition || "",
         postalCode: existingData?.postalCode || "",
         images: existingData?.images || [],
+        imagePreviews: [],
     };
 
     const productCategoryOptions = Object.values(ProductCategory).map(
@@ -42,17 +44,13 @@ function BorrowerRequest({ existingData = null }) {
     );
 
     function revertCategoryFormat(formattedCategory) {
-        // Replace hyphens with spaces
         if (formattedCategory && formattedCategory !== "") {
             const stringWithSpaces = formattedCategory.replace(/_/g, " ");
-
-            // Capitalize words
             const originalCategory = stringWithSpaces
                 .toLowerCase()
                 .split(" ")
                 .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
                 .join(" ");
-
             return originalCategory;
         }
         return "";
@@ -70,24 +68,51 @@ function BorrowerRequest({ existingData = null }) {
                 ...values,
             });
             console.log("Form submitted successfully:", response.data);
-            setSubmitting(false);
+            const listingId = response.data.listing.id;
+            if (values.images.length > 0) {
+                await uploadImages(listingId, values.images);
+            }
             toast.success("Listing created successfully!");
+            setSubmitting(false);
         } catch (error) {
             console.error("Failed to process form:", error.response.data.message);
             setErrors({ submit: "An error occurred while submitting your form." });
-            toast.error(
-                error.response.data.message ||
-                "An error occurred while submitting your form."
-            );
+            toast.error(error.response.data.message || "An error occurred while submitting your form.");
             setSubmitting(false);
         }
     };
 
-    const handleFileChange = (setFieldValue) => (event) => {
-        const files = Array.from(event.target.files).map((file) =>
-            URL.createObjectURL(file)
-        );
-        setFieldValue("images", files);
+    const uploadImages = async (listingId, images) => {
+        for (let image of images) {
+            const formData = new FormData();
+            formData.append("image", image);
+            try {
+                await axios.post(`/images/listings/${listingId}`, formData, {
+                    headers: {
+                        'Content-Type': 'multipart/form-data',
+                    },
+                });
+                console.log("Image uploaded successfully");
+            } catch (error) {
+                console.error("Failed to upload image:", error);
+                toast.error(error.response?.data?.message || "Failed to upload one or more images.");
+            }
+        }
+    };
+    
+    const handleFileChange = (setFieldValue, values) => (event) => {
+        const files = Array.from(event.target.files);
+        const existingFiles = values.images || [];
+        const existingImagePreviews = values.imagePreviews || [];
+        if (files.length + existingFiles.length > 5) {
+            toast.error("You can only upload up to 5 images.");
+            return;
+        }
+        const newFiles = [...existingFiles, ...files];
+        const newImageUrls = files.map(file => URL.createObjectURL(file));
+        const newImagePreviews = [...existingImagePreviews, ...newImageUrls];
+        setFieldValue("images", newFiles);
+        setFieldValue("imagePreviews", newImagePreviews);
     };
 
     return (
@@ -133,35 +158,35 @@ function BorrowerRequest({ existingData = null }) {
                                                 multiple
                                                 accept="image/*"
                                                 ref={fileInputRef}
-                                                onChange={handleFileChange(setFieldValue)}
+                                                onChange={(e) => handleFileChange(setFieldValue, values)(e)}
                                                 className="hidden"
                                             />
-                                            <IoImagesOutline
-                                                className="z-10"
-                                                color="#23A6F0"
-                                                size="3rem"
-                                            />
-                                            <span className="relative z-12 pt-2 flex flex-row text-[12px] font-poppins">
-                                                Drop your images here, or{" "}
-                                                <p className="font-semibold text-light-blue">
-                                                    {" "}
-                                                    &nbsp;Browse
-                                                </p>
-                                            </span>
-                                            <div className="relative pt-1 text-[10px] text-gray-400 font-poppins">
-                                                Up to 5 photos
-                                            </div>
+                                            {values.imagePreviews.length === 0 ? (
+                                                <>
+                                                    <IoImagesOutline
+                                                        className="z-10"
+                                                        color="#23A6F0"
+                                                        size="3rem"
+                                                    />
+                                                    <span className="relative z-12 pt-2 flex flex-row text-[12px] font-poppins">
+                                                        Drop your images here, or{" "}
+                                                        <p className="font-semibold text-light-blue">
+                                                            {" "}
+                                                            &nbsp;Browse
+                                                        </p>
+                                                    </span>
+                                                    <div className="relative pt-1 text-[10px] text-gray-400 font-poppins">
+                                                        Up to 5 photos
+                                                    </div>
+                                                </>
+                                            ) : (
+                                                <div className="flex flex-row flex-wrap mt-5 justify-center items-center sm:w-[527px] w-[360px]">
+                                                    {values.imagePreviews.map((image, index) => (
+                                                        <img key={index} src={image} alt={`Uploaded ${index + 1}`} className="w-20 h-20 mr-2 mb-2" />
+                                                    ))}
+                                                </div>
+                                            )}
                                         </div>
-                                    </div>
-                                    <div className="flex flex-row flex-wrap mt-5 justify-center items-center sm:w-[527px] w-[360px]">
-                                        {values.images.map((image, index) => (
-                                            <img
-                                                key={index}
-                                                src={image}
-                                                alt={`Uploaded ${index + 1}`}
-                                                className="w-24 h-24 mr-2 mb-2"
-                                            />
-                                        ))}
                                     </div>
                                 </div>
                                 <div className="pt-7 flex flex-col relative items-center">
