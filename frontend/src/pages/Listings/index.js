@@ -102,16 +102,6 @@ const Listings = () => {
         setCurrentPage(pageNumber);
       };
 
-    useEffect(() => {
-        if (isLoading) {
-            const timeout = setTimeout(() => {
-                window.location.reload();
-            }, 1000);
-
-            return () => clearTimeout(timeout);
-        }
-    }, [isLoading]);
-
     if (isLoading) {
         return <LoadingSpinner />;
     }

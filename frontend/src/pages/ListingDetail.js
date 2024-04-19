@@ -98,16 +98,6 @@ function ListingDetail() {
         fetchListingImages();
     }, [id, user]);
 
-    useEffect(() => {
-        if (isLoading || !item) {
-            const timeout = setTimeout(() => {
-                window.location.reload();
-            }, 1000);
-
-            return () => clearTimeout(timeout);
-        }
-    }, [isLoading]);
-
     if (isLoading) {
         return <LoadingSpinner />;
     }

@@ -92,16 +92,6 @@ const OrderDetails = () => {
         navigate(`/chat/${userId}/${id}`);
     }
 
-    useEffect(() => {
-        if (isLoading) {
-            const timeout = setTimeout(() => {
-                window.location.reload();
-            }, 1000);
-
-            return () => clearTimeout(timeout);
-        }
-    }, [isLoading]);
-
     if (isLoading) {
         return <LoadingSpinner />
     }

@@ -37,16 +37,6 @@ const Wishlist = () => {
         setCurrentPage(page);
     };
 
-    useEffect(() => {
-        if (isLoading) {
-            const timeout = setTimeout(() => {
-                window.location.reload();
-            }, 1000);
-
-            return () => clearTimeout(timeout);
-        }
-    }, [isLoading]);
-
     return (
         <div>
             <ToastContainer position="top-right" />
