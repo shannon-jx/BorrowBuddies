@@ -38,7 +38,7 @@ const Sidebar = () => {
 
   useEffect(() => {
     fetchUserData();
-  }, [user, fetchUserData, otherPersonId]);
+  }, [user]);
 
   useEffect(() => {
     const uid = userData.id + "";
