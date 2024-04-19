@@ -7,6 +7,7 @@ import * as Yup from 'yup';
 import axios from '../../api/axios.js';
 import Background from '../../assets/images/auth_background.png';
 import { useAuth } from '../../context/AuthContext.js';
+import LoadingSpinner from '../../components/Loading/Loading.js';
 
 const LoginSchema = Yup.object().shape({
     email: Yup.string().email('Invalid email').required('Email is required'),
@@ -21,6 +22,8 @@ const Login = ({ setRegister }) => {
     const navigate = useNavigate();
 
     const [serverError, setServerError] = useState('');
+
+    const [isLoading, setIsLoading] = useState(true);
 
     const handleRegister = () => {
         setRegister(true);
@@ -39,8 +42,14 @@ const Login = ({ setRegister }) => {
                 setServerError(error.response.data.message || 'An error occurred. Please try again.');
             }
             setSubmitting(false);
+        } finally {
+            setIsLoading(false);
         }
     };
+
+    if (isLoading) {
+        return <LoadingSpinner />;
+    }
 
     return (
         <Formik

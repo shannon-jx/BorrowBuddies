@@ -31,6 +31,8 @@ const Register = ({ setRegister }) => {
 
     const [serverError, setServerError] = useState('');
 
+    const [isLoading, setIsLoading] = useState(true);
+
     const genderOptions = Object.values(Gender).map(gender => (
         <option key={gender} value={gender}>
             {formatGenderOption(gender)}
@@ -53,6 +55,8 @@ const Register = ({ setRegister }) => {
                 setServerError(error.response.data.message || 'An error occurred. Please try again.');
             }
             setSubmitting(false);
+        } finally {
+            setIsLoading(false);
         }
     };
 

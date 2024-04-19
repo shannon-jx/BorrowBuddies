@@ -263,6 +263,10 @@ const Home = () => {
         return () => { };
     }, []); 
 
+    if (isLoading) {
+        return <LoadingSpinner />;
+    }
+
     return (
         <div>
             <ToastContainer position="top-right" autoClose={1000} />
