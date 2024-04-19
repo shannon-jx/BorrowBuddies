@@ -50,13 +50,14 @@ function OrderItem({ order, onItemClick }) {
                 <div className="flex">
                     <div className="flex mr-2 ml-4 md:mr-8 md:ml-8 w-[140px]">
                         <img
-                            className="object-cover flex flex-grow h-[50px] md:h-[150px] bg-dark-blue"
+                            className="object-cover flex flex-grow h-[50px] md:h-[150px] bg-dark-blue cursor-pointer"
+                            onClick={() => navigate(`/listing-detail/${order.listing.id}`)}
                             src={listingImageURL}
-                            alt="Gucci Bag"
+                            alt="listing"
                         />
                     </div>
                     <div className="flex flex-col justify-center mr-2 md:mr-8">
-                        <p className="md:text-[24px] text-[10px] font-semibold text-dark-blue">
+                        <p className="md:text-[24px] text-[10px] font-semibold cursor-pointer text-dark-blue hover:text-blue-900 hover:underline" onClick={() => navigate(`/listing-detail/${order.listing.id}`)}>
                             {order.listing.itemName}
                         </p>
                         <p className="text-dark-blue md:text-[16px] text-[10px]">
