@@ -1,0 +1,22 @@
+{
+    "version": 2,
+    "builds": [
+        {
+            "src": "backend/package.json",
+            "use": "@vercel/node",
+            "config": {
+                "distDir": "dist"
+            }
+        }
+    ],
+    "routes": [
+        {
+            "src": "/api/(.*)",
+            "dest": "backend/dist/api/$1"
+        },
+        {
+            "src": "/(.*)",
+            "dest": "backend/dist/$1"
+        }
+    ]
+}
