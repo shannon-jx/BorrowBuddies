@@ -83,7 +83,7 @@ async function main() {
             description: 'A nearly new DJI Mavic Air 2. Comes with extra batteries and carrying case.',
             condition: 'Like New',
             productCategory: 'ELECTRONICS_GADGETS',
-            images: ["https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcRgpRq-0nVG61tf9gdp7V5SM9YZSaLqD9bwxjiSSBeXsGQtFoYQVcY_yIMk_aiDHwe0mpxVg6DhvSi-iKRsps47pqA8yKeHRazwVrUa026UanOJYGbYLoS1RQMS&usqp=CAE"],
+            images: [],
             pricePerDay: 15.0,
             postalCode: '038988',
             latitude: 1.2931,
