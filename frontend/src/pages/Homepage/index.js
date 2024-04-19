@@ -8,6 +8,7 @@ import Pagination from "../../components/Pagination";
 import SearchBar from "../../components/SearchBar/SearchBar";
 import axios from "../../api/axios";
 import { ToastContainer } from "react-toastify";
+import LoadingSpinner from "../../components/Loading/Loading";
 
 const Home = () => {
 
@@ -20,6 +21,8 @@ const Home = () => {
     const [activeTab, setActiveTab] = useState("VIEW_ALL");
 
     const [currentPage, setCurrentPage] = useState(1);
+
+    const [isLoading, setIsLoading] = useState(true);
 
     function revertCategoryFormat(formattedCategory) {
         if (formattedCategory && formattedCategory !== "") {
@@ -46,6 +49,8 @@ const Home = () => {
                 setItemList(response.data.listings);
             } catch (error) {
                 console.error("Error fetching listings:", error);
+            } finally {
+                setIsLoading(false);
             }
         };
         fetchListings();
@@ -222,6 +227,20 @@ const Home = () => {
         // If element with ID "downArrow" is not found, return a no-op function
         return () => { };
     }, []); // Empty dependency array to run only once on mount
+
+    useEffect(() => {
+        if (isLoading) {
+          const timeout = setTimeout(() => {
+            window.location.reload();
+          }, 1000);
+    
+          return () => clearTimeout(timeout);
+        }
+      }, [isLoading]);
+
+    if (isLoading) {
+        return <LoadingSpinner />;
+    }
 
     return (
         <div>

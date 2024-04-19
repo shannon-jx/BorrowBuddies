@@ -119,8 +119,6 @@ const ProfilePage = () => {
         return <LoadingSpinner/>;
     }
 
-    
-
     return (
         <div>
             {/* Navigation Bar */}
@@ -164,7 +162,7 @@ const ProfilePage = () => {
                             <div className="font-semibold text-black text-3xl mb-[20px]">
                                 {isEditing ? (
                                     <input
-                                        className="border border-gray-300 rounded px-2 py-1"
+                                        className="border border-gray-300 rounded px-2 py-1 cursor-text"
                                         value={userData.firstName}
                                         onChange={(e) => {
                                             setUserData({ ...userData, firstName: e.target.value });
@@ -182,7 +180,7 @@ const ProfilePage = () => {
                             <div className="font-medium text-black text-xl mb-[20px]">
                                 {isEditing ? (
                                     <input
-                                        className="border border-gray-300 rounded px-2 py-1"
+                                        className="border border-gray-300 rounded px-2 py-1 cursor-text"
                                         value={userData.lastName}
                                         onChange={(e) => {
                                             setUserData({ ...userData, lastName: e.target.value });
@@ -201,7 +199,7 @@ const ProfilePage = () => {
                                 {isEditing ? (
                                     <input
                                         type="date"
-                                        className="border border-gray-300 rounded px-2 py-1"
+                                        className="border border-gray-300 rounded px-2 py-1 cursor-text"
                                         value={userData.birthday ? new Date(userData.birthday).toISOString().split('T')[0] : ""}
                                         onChange={(e) => setUserData({ ...userData, birthday: returnDateISO(e.target.value) })}
                                     />
@@ -219,7 +217,7 @@ const ProfilePage = () => {
                                     <select
                                         value={userData.gender}
                                         onChange={(e) => setUserData({ ...userData, gender: e.target.value })}
-                                        className="border border-gray-300 rounded px-2 py-1"
+                                        className="border border-gray-300 rounded px-2 py-1 cursor-pointer"
                                     >
                                         {Object.keys(Gender).map((key) => (
                                             <option key={key} value={Gender[key]}>
@@ -243,7 +241,7 @@ const ProfilePage = () => {
                             <div className="font-medium text-black text-xl mb-[20px]">
                                 {isEditing ? (
                                     <input
-                                        className="border border-gray-300 rounded px-2 py-1"
+                                        className="border border-gray-300 rounded px-2 py-1 cursor-text"
                                         value={userData.contactNumber}
                                         onChange={(e) => {
                                             setUserData({

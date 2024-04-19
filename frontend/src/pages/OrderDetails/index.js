@@ -33,7 +33,6 @@ const OrderDetails = () => {
     const [isLoading, setIsLoading] = useState(true);
 
     const fetchOrderData = useCallback(async () => {
-        setIsLoading(true);
         try {
             const orderResponse = await axios.get(`/orders/${id}`);
             setOrder(orderResponse.data.order);
@@ -81,6 +80,16 @@ const OrderDetails = () => {
             : order.offer.borrower.id;
         navigate(`/chat/${userId}/${id}`);
     }
+
+    useEffect(() => {
+        if (isLoading) {
+            const timeout = setTimeout(() => {
+                window.location.reload();
+            }, 1000);
+
+            return () => clearTimeout(timeout);
+        }
+    }, [isLoading]);
 
     if (isLoading) {
         return <LoadingSpinner />

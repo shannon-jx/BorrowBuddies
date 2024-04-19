@@ -26,7 +26,6 @@ const NavBar = () => {
         setUserData(userResponse.data.user);
         setError("");
       } catch (error) {
-        console.error("Failed to fetch user data:", error);
         setError("Failed to fetch user data.");
       }
       try {
@@ -34,7 +33,6 @@ const NavBar = () => {
         setProfilePictureURL(imageResponse.data.image);
         setError("");
       } catch (error) {
-        console.error("User has no profile picture:", error);
         setError("");
       }
     };
