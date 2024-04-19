@@ -73,7 +73,7 @@ const ListItem = ({ item }) => {
                     alt="Listing"
                     className="object-cover flex flex-grow w-full h-60" />
 
-                <div className="bg-[#E6E8EC] p-4">
+                <div className="bg-[#E6E8EC] p-4 h-56">
                     <div className="text-sm font-bold">{item.itemName}</div>
                     <div className="flex flex-row">
                         <div className="text-sm ml-2 italic">Category:</div>
