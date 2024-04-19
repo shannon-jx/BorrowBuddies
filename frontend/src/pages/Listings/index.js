@@ -30,6 +30,8 @@ const Listings = () => {
 
     const [isLoading, setIsLoading] = useState(true);
 
+    const [currentPage, setCurrentPage] = useState(1);
+
     useEffect(() => {
         const fetchUserData = async () => {
             try {
@@ -95,11 +97,10 @@ const Listings = () => {
 
     // Sample filteredItems, itemsPerPage, currentPage, and handlePageChange
     const itemsPerPage = 10; // Number of items per page
-    const currentPage = 1; // Current page number
 
     const handlePageChange = (pageNumber) => {
-        // Handle page change logic here
-    };
+        setCurrentPage(pageNumber);
+      };
 
     useEffect(() => {
         if (isLoading) {
