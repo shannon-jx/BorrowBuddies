@@ -75,6 +75,11 @@ const OrderDetails = () => {
         setOpenReview(false);
     }
 
+    const handlePrint = () => {
+        console.log("Print button clicked");
+        window.print();
+    };
+
     if (isLoading) {
         return <LoadingSpinner />
     }
@@ -181,7 +186,7 @@ const OrderDetails = () => {
                                     <span className="text-[#737373]">Amount on Hold:</span>
                                     <span className="text-[#E77C40] font-bold">${order.offer.depositAmount.toFixed(2)}</span>
                                 </div>
-                                <CustomButton className="bg-white text-[#1B4B66] border-[2px] border-[#1B4B66] rounded-[10px] h-[35px]" >
+                                <CustomButton className="bg-white text-[#1B4B66] border-[2px] border-[#1B4B66] rounded-[10px] h-[35px]" onClick={handlePrint}>
                                     Print Receipt
                                 </CustomButton>
                             </div>

@@ -259,7 +259,7 @@ function BorrowerRequest({ existingData = null }) {
                       <Field
                         name="postalCode"
                         type="text"
-                        placeholder="Enter Postal Code"
+                        placeholder="Enter Postal Code or Address"
                         className="items-center w-[90%] ml-7 h-7 rounded-md border border-gray-200 p-2 text-[10px] mb-3"
                       />
                       

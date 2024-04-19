@@ -5,6 +5,7 @@
   "dependencies": {
     "@maptiler/geocoding-control": "^1.2.1",
     "@maptiler/sdk": "^1.2.1",
+    "@remix-run/router": "^1.15.3",
     "@testing-library/jest-dom": "^5.17.0",
     "@testing-library/react": "^13.4.0",
     "@testing-library/user-event": "^13.5.0",
@@ -20,9 +21,9 @@
     "react-responsive": "^9.0.2",
     "react-router-dom": "^6.22.1",
     "react-scripts": "5.0.1",
+    "react-toastify": "^10.0.5",
     "web-vitals": "^2.1.4",
-    "yup": "^1.4.0",
-    "react-toastify": "^10.0.5"
+    "yup": "^1.4.0"
   },
   "scripts": {
     "start": "react-scripts start",

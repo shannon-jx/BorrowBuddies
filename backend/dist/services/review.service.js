@@ -24,7 +24,6 @@ const createReview = (data) => __awaiter(void 0, void 0, void 0, function* () {
         const reviewerId = parseInt(data.reviewerId);
         if (isNaN(orderId)) {
             throw new error_utils_1.BadRequestError('Failed to submit review. Invalid order ID.');
-            ;
         }
         else if (isNaN(reviewerId)) {
             throw new error_utils_1.BadRequestError('Failed to submit review. Invalid reviewer ID.');
@@ -76,7 +75,7 @@ const createReview = (data) => __awaiter(void 0, void 0, void 0, function* () {
     catch (error) {
         console.error('Error creating review:', error);
         if (error instanceof library_1.PrismaClientKnownRequestError && error.code === 'P2002') {
-            throw new error_utils_1.ConflictError('Failed to submit review. You\'ve already submitted a review for this order.');
+            throw new error_utils_1.ConflictError('Failed to submit review. You have already reviewed this order.');
         }
         throw error;
     }

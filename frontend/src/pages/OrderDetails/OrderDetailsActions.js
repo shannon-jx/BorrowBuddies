@@ -72,7 +72,7 @@ export const BorrowerOrderDetailsActions = ({ order, fetchOrderData }) => {
                 </CustomButton>
 
             ) : (
-                <CustomButton className="bg-blue text-white" onClick={handleClickToOpenReview}>Write Review</CustomButton>
+                null
             )}
         </>
     );
