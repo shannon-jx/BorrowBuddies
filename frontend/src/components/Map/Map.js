@@ -57,7 +57,7 @@ export default function Map({ latitude, longitude, newZoom, itemList }) {
             // Create popup content using JSX
             const popupContent = (
                 <div className="w-52">
-                    <a href={`http://localhost:3000/listing-detail/${item.id}`}
+                    <a href={`https://borrowbuddies.vercel.app/listing-detail/${item.id}`}
                         className="relative flex flex-col border border-gray-200 bg-dark-blue rounded cursor-pointer"
                     >
                         <div className="absolute flex flex-row p-2 items-start justify-between w-full">
