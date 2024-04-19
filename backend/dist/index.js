@@ -11,6 +11,10 @@ require('dotenv').config();
 const app = (0, express_1.default)();
 app.use((0, cors_1.default)());
 app.use(express_1.default.json());
+app.use((req, res, next) => {
+    console.log(`Incoming request: ${req.method} ${req.originalUrl}`);
+    next();
+});
 app.use('/api', routes_1.default);
 app.get('/', (req, res) => {
     res.json({ status: 'API is running' });
