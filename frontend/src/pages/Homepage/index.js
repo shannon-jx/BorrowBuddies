@@ -239,12 +239,15 @@ const Home = () => {
         setCurrentPage(1);
     }, [searchQuery, itemList]);
 
+
+
     const scrollToSection = () => {
         const section = document.getElementById("trendingSection");
         if (section) {
             section.scrollIntoView({ behavior: "smooth" });
         }
     };
+    
 
     useEffect(() => {
         const downArrowElement = document.getElementById("downArrow");
@@ -257,23 +260,8 @@ const Home = () => {
             };
         }
 
-        // If element with ID "downArrow" is not found, return a no-op function
         return () => { };
-    }, []); // Empty dependency array to run only once on mount
-
-    useEffect(() => {
-        if (isLoading) {
-            const timeout = setTimeout(() => {
-                window.location.reload();
-            }, 1000);
-
-            return () => clearTimeout(timeout);
-        }
-    }, [isLoading]);
-
-    if (isLoading) {
-        return <LoadingSpinner />;
-    }
+    }, []); 
 
     return (
         <div>
