@@ -8,7 +8,7 @@ const Chat = () => {
 
     return (
         <div>
-            <div className="flex flex-col overflow-y-auto">
+            <div className="flex flex-col">
                 <div className="sticky top-0 z-50">
                     <Nav />
                 </div>
@@ -16,7 +16,7 @@ const Chat = () => {
 
             <div className="App-chat mt-[75px]">
                 <Sidebar />
-                <div className="main-content">
+                <div className="main-content overflow-y-auto">
                     <NavBar />
                     <ChatBox />
                 </div>

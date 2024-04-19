@@ -57,7 +57,7 @@ const Sidebar = () => {
   }, [userData]);
 
   return (
-    <div className="sidebar">
+    <div className="sidebar overflow-y-hidden">
       <h1 className="text-[20px] font-bold mb-[15px] ml-[20px]">Chats</h1>
       {chats.length === undefined ? (
         <p>Loading...</p>
