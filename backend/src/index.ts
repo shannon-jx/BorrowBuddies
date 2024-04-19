@@ -12,9 +12,9 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-app.use((req, res, next) => {
-    console.log(`Incoming request: ${req.method} ${req.originalUrl}`);
-    next();
+app.get('/test', (req, res) => {
+    console.log('Test endpoint hit');
+    res.status(200).json({ message: 'Test endpoint is working' });
 });
 
 app.use('/api', routes);
