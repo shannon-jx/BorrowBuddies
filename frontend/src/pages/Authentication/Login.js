@@ -23,13 +23,14 @@ const Login = ({ setRegister }) => {
 
     const [serverError, setServerError] = useState('');
 
-    const [isLoading, setIsLoading] = useState(true);
+    const [isLoading, setIsLoading] = useState(false);
 
     const handleRegister = () => {
         setRegister(true);
     };
 
     const handleSubmit = async (values, { setSubmitting }) => {
+        setIsLoading(true);
         try {
             const response = await axios.post('/users/login', values);
             setServerError('');

@@ -5,6 +5,7 @@ import * as Yup from 'yup';
 
 import axios from '../../api/axios.js';
 import Background from '../../assets/images/auth_background.png';
+import LoadingSpinner from '../../components/Loading/Loading.js';
 import { Gender } from '../../types/enums.ts';
 
 const RegistrationSchema = Yup.object().shape({
@@ -31,7 +32,7 @@ const Register = ({ setRegister }) => {
 
     const [serverError, setServerError] = useState('');
 
-    const [isLoading, setIsLoading] = useState(true);
+    const [isLoading, setIsLoading] = useState(false);
 
     const genderOptions = Object.values(Gender).map(gender => (
         <option key={gender} value={gender}>
@@ -41,6 +42,7 @@ const Register = ({ setRegister }) => {
 
     const handleSubmit = async (values, { setSubmitting }) => {
         setServerError('');
+        setIsLoading(true);
         try {
             const formattedValues = {
                 ...values,
@@ -59,6 +61,10 @@ const Register = ({ setRegister }) => {
             setIsLoading(false);
         }
     };
+
+    if (isLoading) {
+        return <LoadingSpinner />;
+    }
 
     return (
         <Formik
