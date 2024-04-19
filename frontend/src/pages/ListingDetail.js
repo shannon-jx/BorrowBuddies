@@ -175,6 +175,14 @@ function ListingDetail() {
                             <p className="text-dark-grey font-semibold font-poppins text-[16px]">
                                 ${item.pricePerDay.toFixed(2)}/day
                             </p>
+                            <div className="flex flex-row items-center">
+                                <p className="text-black font-poppins font-regular text-[13px] pr-1 pt-2">
+                                    by
+                                </p>
+                                <p className="text-black font-poppins text-[14px] font-semibold pt-2 cursor-pointer hover:text-blue-900 hover:underline" onClick={() => navigate(`/user/${item.user.id}`)}>
+                                    @{item.user.username}
+                                </p>
+                            </div>
                             <p className="text-black font-poppins text-[14px] font-semibold pt-5">
                                 Description
                             </p>

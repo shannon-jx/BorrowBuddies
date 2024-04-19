@@ -4,10 +4,11 @@ import 'react-toastify/dist/ReactToastify.css';
 import axios from "../../api/axios.js";
 import { useAuth } from "../../context/AuthContext.js";
 import { ListingType } from "../../types/enums.ts";
+import LoadingSpinner from "../Loading/Loading.js";
 
 const OfferDialog = ({ listingId, ownerId, listingType, onClose, isOpen }) => {
 
-    const { user } = useAuth(); // Use the useAuth hook to get the current user
+    const { user } = useAuth();
 
     const [pricePerDay, setPricePerDay] = useState("");
 
@@ -17,12 +18,15 @@ const OfferDialog = ({ listingId, ownerId, listingType, onClose, isOpen }) => {
 
     const [depositAmount, setDepositAmount] = useState("");
 
+    const [isLoading, setIsLoading] = useState(false);
+
     const handleCancelOffer = () => {
         onClose();
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        setIsLoading(true);
         const formattedValues = {
             pricePerDay,
             startDate: new Date(startDate).toISOString(),
@@ -41,13 +45,19 @@ const OfferDialog = ({ listingId, ownerId, listingType, onClose, isOpen }) => {
                 lenderId: listingType === ListingType.LENDER ? ownerId : user.id,
                 borrowerId: listingType === ListingType.BORROWER ? ownerId : user.id,
                 ...formattedValues
+            }, {
+                timeout: 5000,
             });
-            console.log("Offer created:", response.data);
             toast.success('Offer created successfully!');
             onClose();
         } catch (error) {
-            console.error("Error creating offer:", error);
-            toast.error(error.response.data.message || 'Failed to create offer');
+            if (error.code === 'ECONNABORTED') {
+                toast.error("Request timed out. Please try again.");
+            } else {
+                toast.error(error.response?.data.message || 'Failed to create offer');
+            }
+        } finally {
+            setIsLoading(false);
         }
     };
 
