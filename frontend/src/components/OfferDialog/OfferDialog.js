@@ -46,7 +46,7 @@ const OfferDialog = ({ listingId, ownerId, listingType, onClose, isOpen }) => {
                 borrowerId: listingType === ListingType.BORROWER ? ownerId : user.id,
                 ...formattedValues
             }, {
-                timeout: 5000,
+                timeout: 10000,
             });
             toast.success('Offer created successfully!');
             onClose();

@@ -79,7 +79,7 @@ function LenderRequest({ existingData = null }) {
                 listingType: ListingType.LENDER,
                 ...values,
             }, {
-                timeout: 5000,
+                timeout: 10000,
             });
             console.log("Form submitted successfully:", response.data);
             const listingId = response.data.listing.id;
@@ -113,7 +113,7 @@ function LenderRequest({ existingData = null }) {
                         'Content-Type': 'multipart/form-data',
                     },
                 }, {
-                    timeout: 3000,
+                    timeout: 10000,
                 });
                 console.log("Image uploaded successfully");
             } catch (error) {
