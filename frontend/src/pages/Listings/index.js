@@ -8,6 +8,7 @@ import ReviewComponent from "../../components/ReviewComponent";
 import ReviewPagination from "../../components/ReviewPagination";
 import { DEFAULT_PROFILE_PICTURE } from "../../constants/constants.js";
 import LoadingSpinner from "../../components/Loading/Loading.js";
+import { ToastContainer } from "react-toastify";
 
 const Listings = () => {
 
@@ -116,6 +117,8 @@ const Listings = () => {
 
     return (
         <div>
+            <ToastContainer position="top-right" autoClose={1000} />
+
             {/* Main Navigation Bar */}
             <div className="sticky top-0 z-50">
                 <Nav />

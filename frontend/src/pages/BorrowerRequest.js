@@ -1,14 +1,15 @@
 import { Field, Form, Formik } from "formik";
 import { useRef, useState } from "react";
 import { IoImagesOutline } from "react-icons/io5";
+import { useNavigate } from "react-router-dom";
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 import * as Yup from "yup";
 import axios from "../api/axios.js";
 import Nav from "../components/Nav";
 import { useAuth } from "../context/AuthContext.js";
 import { geolocatorService } from "../hooks/geolocatorService";
 import { ListingType, ProductCategory } from "../types/enums.ts";
-import { toast, ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
 
 const BorrowerRequestSchema = Yup.object().shape({
     itemName: Yup.string().required("Product title is required"),
@@ -20,9 +21,11 @@ const BorrowerRequestSchema = Yup.object().shape({
 });
 
 function BorrowerRequest({ existingData = null }) {
-    
+
     const { user } = useAuth();
-    
+
+    const navigate = useNavigate();
+
     const fileInputRef = useRef();
 
     const initialValues = {
@@ -74,6 +77,7 @@ function BorrowerRequest({ existingData = null }) {
             }
             toast.success("Listing created successfully!");
             setSubmitting(false);
+            navigate(`/user/${user.id}`)
         } catch (error) {
             console.error("Failed to process form:", error.response.data.message);
             setErrors({ submit: "An error occurred while submitting your form." });
@@ -99,7 +103,7 @@ function BorrowerRequest({ existingData = null }) {
             }
         }
     };
-    
+
     const handleFileChange = (setFieldValue, values) => (event) => {
         const files = Array.from(event.target.files);
         const existingFiles = values.images || [];

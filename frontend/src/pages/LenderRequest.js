@@ -9,6 +9,7 @@ import { geolocatorService } from "../hooks/geolocatorService";
 import { ListingType, ProductCategory } from "../types/enums.ts";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { useNavigate } from "react-router-dom";
 
 const LenderRequestSchema = Yup.object().shape({
     itemName: Yup.string().required("Product title is required"),
@@ -23,6 +24,8 @@ const LenderRequestSchema = Yup.object().shape({
 function LenderRequest({ existingData = null }) {
     
     const { user } = useAuth();
+
+    const navigate = useNavigate();
 
     const fileInputRef = useRef();
 
@@ -77,6 +80,7 @@ function LenderRequest({ existingData = null }) {
             }
             toast.success("Listing created successfully!");
             setSubmitting(false);
+            navigate(`/user/${user.id}`)
         } catch (error) {
             console.error("Failed to process form:", error.response.data.message);
             setErrors({ submit: "An error occurred while submitting your form." });
